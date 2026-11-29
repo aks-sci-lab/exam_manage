@@ -1,7 +1,7 @@
 {
- "app": "20.0",
+ "app": "21.0",
  "exe": "20",
  "exeMin": "20",
  "exeUrl": "https://github.com/aks-sci-lab/exam_manage/raw/main/release/EvalAI.zip",
- "notes": "v20: 설정의 [Claude Code 연결]·[Gemini CLI 연결] — 없으면 공식 방법으로 설치, 로그인 창, 시험 질문으로 확인."
+ "notes": "v21: 설정은 첫 화면 메뉴의 팝업, 시험 설계 팝업·문항 화면 바로 시작, 출제 오른쪽 AI 채팅(문항 만들기·고치기 바로 적용), 이전/다음 문항(Alt+↑↓)."
 }
