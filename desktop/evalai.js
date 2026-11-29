@@ -31,7 +31,7 @@ function findCli(n){const env=n==='claude'?process.env.CLAUDE_CMD:process.env.GE
   try{const o=execSync('where '+n,{windowsHide:true,stdio:['ignore','pipe','ignore']}).toString().split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const pick=o.find(x=>/\.exe$/i.test(x))||o.find(x=>/\.cmd$/i.test(x))||o[0];if(pick)return pick}catch{}
   return null}
  return has(n)?n:(fs.existsSync(path.join(os.homedir(),'.local','bin',n))?path.join(os.homedir(),'.local','bin',n):null)}
-const VER='19';let CLIP={},HAS={},HAST=0;
+const VER='20';let CLIP={},HAS={},HAST=0;
 const recheck=(force)=>{if(force||Date.now()-HAST>60000||!HAS.claude&&!HAS.gemini){CLIP={claude:findCli('claude'),gemini:findCli('gemini')};HAS={claude:!!CLIP.claude,gemini:!!CLIP.gemini};HAST=Date.now()}};recheck(true);/* 중계를 켠 뒤 CLI를 설치해도 알아챔 */
 const models=()=>{recheck();return[...(HAS.claude?['claude-cli/sonnet','claude-cli/opus','claude-cli/haiku']:[]),...(HAS.gemini?['gemini-cli/gemini-2.5-pro','gemini-cli/gemini-2.5-flash']:[])]};
 /* 짝짓기 허용 창: Windows는 맨 위 메시지 상자, macOS는 osascript, 리눅스는 zenity — 없으면 이 창(터미널)에서 y/n */
@@ -81,6 +81,40 @@ async function chat(body){const id=String(body.model||'');const[tool,model]=id.s
   else{if(imgs.length)prompt+='\n\n[첨부 이미지] '+imgs.map(f=>'@'+f).join(' ');prompt+='\n\n(다른 설명 없이 요청한 형식의 답만 출력하세요.)';
    out=await exec(GEMINI,['-m',model,'-p','아래 입력의 지시를 따르세요.'],prompt,dir);return{text:out.trim(),usage:{prompt_tokens:0,completion_tokens:0}}}}
  finally{try{fs.rmSync(dir,{recursive:true,force:true})}catch{}}}
+/* v20: CLI [연결] — 없으면 공식 방법으로 설치(보이는 창) → 시험 질문 → 로그인이 필요하면 로그인 창(브라우저 로그인) → 다시 시험 질문 */
+const SET={claude:{step:'idle',msg:''},gemini:{step:'idle',msg:''}};
+const PS_REFRESH="$env:Path=[Environment]::GetEnvironmentVariable('Path','Machine')+';'+[Environment]::GetEnvironmentVariable('Path','User');";
+const INST={
+ claude:`$ErrorActionPreference='Continue';[Console]::OutputEncoding=[Text.Encoding]::UTF8;Write-Host 'Claude Code를 설치합니다(공식 설치 스크립트 claude.ai/install.ps1). 몇 분 걸릴 수 있습니다.' -f Cyan;
+if(-not (Get-Command git -ea 0) -and -not (Test-Path "$env:ProgramFiles\\Git\\bin\\bash.exe")){if(Get-Command winget -ea 0){Write-Host 'Claude Code에 필요한 Git for Windows를 먼저 설치합니다.' -f Cyan;winget install --id Git.Git -e --source winget --accept-package-agreements --accept-source-agreements}else{Write-Host 'Git for Windows가 필요합니다: https://git-scm.com/download/win' -f Yellow}}
+irm https://claude.ai/install.ps1 | iex;${PS_REFRESH}Write-Host '';Write-Host '설치 단계가 끝났습니다. 이 창은 잠시 뒤 닫힙니다.' -f Green;Start-Sleep 4`,
+ gemini:`$ErrorActionPreference='Continue';[Console]::OutputEncoding=[Text.Encoding]::UTF8;Write-Host 'Gemini CLI를 설치합니다(npm 패키지 @google/gemini-cli).' -f Cyan;
+if(-not (Get-Command npm -ea 0)){if(Get-Command winget -ea 0){Write-Host 'Gemini CLI에 필요한 Node.js(LTS)를 먼저 설치합니다.' -f Cyan;winget install --id OpenJS.NodeJS.LTS -e --source winget --accept-package-agreements --accept-source-agreements;${PS_REFRESH}}else{Write-Host 'Node.js가 필요합니다: https://nodejs.org' -f Yellow}}
+npm install -g @google/gemini-cli;${PS_REFRESH}Write-Host '';Write-Host '설치 단계가 끝났습니다. 이 창은 잠시 뒤 닫힙니다.' -f Green;Start-Sleep 4`};
+const NAME={claude:'Claude Code',gemini:'Gemini CLI'};
+/* Windows: 새 콘솔 창을 띄우고 그 창이 닫힐 때까지 기다림 */
+function winWindow(title,inner){return new Promise(ok=>{const p=spawn(process.env.ComSpec||'cmd.exe',['/d','/s','/c',`"start "${title}" /wait ${inner}"`],{windowsHide:true,windowsVerbatimArguments:true,env:process.env});p.on('close',ok);p.on('error',()=>ok(-1))})}
+const psEnc=s=>`powershell -NoProfile -ExecutionPolicy Bypass -EncodedCommand ${Buffer.from(s,'utf16le').toString('base64')}`;
+function refreshPath(){if(!WIN)return;try{const o=execSync(`powershell -NoProfile -Command "[Environment]::GetEnvironmentVariable('Path','Machine')+';'+[Environment]::GetEnvironmentVariable('Path','User')"`,{windowsHide:true,stdio:['ignore','pipe','ignore']}).toString().trim();const all=[...new Set([...(process.env.PATH||'').split(';'),...o.split(';')].filter(Boolean))].join(';');process.env.PATH=all;process.env.Path=all}catch{}fixPath()}
+async function probeCli(n){try{const r=await Promise.race([chat({model:n==='claude'?'claude-cli/haiku':'gemini-cli/gemini-2.5-flash',messages:[{role:'user',content:'연결 확인입니다. OK 두 글자만 답하세요.'}]}),new Promise((_,no)=>setTimeout(()=>no(new Error('시험 질문이 2분 안에 끝나지 않았습니다')),120000))]);return{ok:/ok/i.test(r.text),text:String(r.text).slice(0,80)}}catch(e){return{ok:false,err:e.message}}}
+const needLogin=m=>/login|log in|auth|api key|credential|unauthori|401|403|인증|로그인|oauth|token/i.test(m||'');
+async function cliConnect(n){const S=SET[n],st=(step,msg)=>{S.step=step;S.msg=msg;console.log(`[연결 ${n}] ${step} ${msg}`)};
+ try{recheck(true);
+  if(!HAS[n]){if(!WIN)return st('fail',`${NAME[n]}가 없습니다. 터미널에서 설치하세요: ${n==='claude'?'curl -fsSL https://claude.ai/install.sh | bash':'npm install -g @google/gemini-cli'}`);
+   st('ask',`이 컴퓨터 화면에서 ${NAME[n]} 설치를 허용하세요.`);
+   if(!await ask(`${NAME[n]}가 이 컴퓨터에 없습니다.\n공식 방법으로 설치할까요?\n(${n==='claude'?'claude.ai/install.ps1, 필요하면 Git for Windows':'npm @google/gemini-cli, 필요하면 Node.js'})\n\n설치 창이 열리고 몇 분 걸릴 수 있습니다.`))return st('fail','설치를 취소했습니다.');
+   st('install',`${NAME[n]} 설치 창이 열렸습니다. 끝날 때까지 기다려 주세요.`);await winWindow(`${NAME[n]} 설치`,psEnc(INST[n]));refreshPath();recheck(true);
+   if(!HAS[n])return st('fail',`설치 뒤에도 ${NAME[n]}를 찾지 못했습니다. 설치 창의 오류를 확인하거나 경로를 직접 지정하세요.`)}
+  st('test','시험 질문을 보내 연결을 확인하는 중…');let r=await probeCli(n);
+  if(!r.ok){if(!WIN)return st('fail',`시험 질문 실패: ${r.err||r.text}. 터미널에서 ${n}를 실행해 로그인한 뒤 다시 누르세요.`);
+   st('login',`로그인 창이 열렸습니다. 브라우저에서 로그인하고, 끝나면 그 창을 닫으세요.${r.err&&!needLogin(r.err)?' (시험 질문 오류: '+r.err.slice(0,120)+')':''}`);
+   const exe=CLIP[n],msg=n==='claude'?'Claude Code 로그인: 처음이면 화면 테마를 고르고, 로그인 방법에서 Claude 계정(구독)을 고르면 브라우저가 열립니다. 로그인이 끝나면 /exit 를 입력하거나 이 창을 닫으세요.':'Gemini CLI 로그인: 인증 방법에서 Login with Google을 고르면 브라우저가 열립니다. 로그인이 끝나면 /quit 를 입력하거나 이 창을 닫으세요.';
+   const lf=path.join(D,`login-${n}.cmd`);fs.writeFileSync(lf,['@echo off','chcp 65001 >nul',`title ${NAME[n]} 로그인`,'echo.',`echo  ${msg.replace(/[&|<>^()]/g,'')}`,'echo.','cd /d "%USERPROFILE%"',`"${exe}"`,''].join('\r\n'));
+   await winWindow(`${NAME[n]} 로그인`,`cmd /d /c "${lf}"`);
+   st('test','로그인 뒤 시험 질문을 다시 보내는 중…');r=await probeCli(n)}
+  if(r.ok)return st('ok',`${NAME[n]} 연결 완료 — 시험 질문에 "${r.text}"라고 답했습니다.`);
+  st('fail',`시험 질문 실패: ${(r.err||r.text||'').slice(0,240)}`)}
+ catch(e){st('fail',e.message)}}
 function serve(){
 http.createServer((req,res)=>{if(req.method==='OPTIONS')return send(res,204,{});
  /* v18 데스크톱 앱: 앱 화면(HTML)을 이 프로그램이 직접 줌. 다른 사이트가 읽지 못하게 CORS 없이, 주소창 이름(Host)도 확인 */
@@ -100,6 +134,8 @@ http.createServer((req,res)=>{if(req.method==='OPTIONS')return send(res,204,{});
  if(req.method==='POST'&&url==='/approve'&&/^[a-z0-9]{16,64}$/.test(code)){OKC.set(code,Date.now());for(const[k,v]of OKC)if(Date.now()-v>120000)OKC.delete(k);return send(res,200,{ok:true})}
  if(req.method==='POST'&&url==='/setcli'){let b='';req.on('data',d=>b+=d);req.on('end',()=>{let j={};try{j=JSON.parse(b)}catch{}const n=j.name==='gemini'?'gemini':'claude',p=String(j.path||'').trim().replace(/^"|"$/g,'');
    if(p&&!fs.existsSync(p))return err(res,400,'그 경로에 파일이 없습니다: '+p);try{if(p)fs.writeFileSync(CLIF(n),p);else fs.unlinkSync(CLIF(n))}catch{}recheck(true);console.log(`CLI 경로 지정: ${n} = ${p||'(자동)'}`);send(res,200,{ok:true,cli:HAS,path:CLIP[n]||''})});return}
+ if(req.method==='POST'&&url==='/cli/connect'){let b='';req.on('data',d=>b+=d);req.on('end',()=>{let j={};try{j=JSON.parse(b)}catch{}const n=j.name==='gemini'?'gemini':'claude';if(!/^(ask|install|login|test)$/.test(SET[n].step)){SET[n]={step:'start',msg:'시작'};cliConnect(n)}send(res,200,{ok:true,state:SET[n]})});return}
+ if(req.method==='GET'&&url==='/cli/status'){recheck();return send(res,200,{state:SET,cli:HAS,path:CLIP})}
  if(req.method==='POST'&&url==='/quit'){send(res,200,{ok:true});console.log('끄기 요청');setTimeout(()=>process.exit(0),200);return}
  if(req.method==='GET'&&url==='/v1/models')return send(res,200,{object:'list',data:models().map(id=>({id,object:'model'}))});
  if(req.method==='POST'&&url==='/v1/chat/completions'){let b='';req.on('data',d=>{b+=d;if(b.length>60e6)req.destroy()});
