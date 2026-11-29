@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>통합 평가 도우미</title>
-<meta name="evalai-ver" content="22.0">
+<meta name="evalai-ver" content="23.0">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -309,6 +309,7 @@ body.nolist #listoff{padding:12px 20px;margin:12px 20px;text-align:left;font-siz
 @media(max-width:700px){.stdr{grid-template-columns:auto minmax(0,1fr)}}
 
 /* v21: 설정은 첫 화면 메뉴의 팝업, 시험 설계도 팝업(문항 화면이 기본), 출제 오른쪽 AI 채팅(XA), 이전/다음 문항·Alt+↑↓ */
+/* v23: 목록에서 문항 고르면 채팅칸에 커서, 자동 배점(난이도·문항 수 바뀌면 다시 나눔, 직접 고치면 끔) */
 /* v22: 빈 칸에 AI 문항 넣기·한 줄 칸 Enter=다음 칸·설계 때 배점 자동·빈 문항 표시 */
 /* v20: CLI [연결] 버튼 — 없으면 설치 → 로그인 창 → 시험 질문 */
 /* v19: 데스크톱에서 Claude Code 찾기 강화(설치 위치·레지스트리 PATH·경로 지정), 주소·암호 칸 숨김 */
@@ -3360,7 +3361,7 @@ const XM={
  foc(){setTimeout(()=>{const e=document.querySelector('.xed [contenteditable="true"]');if(e)e.focus()},60)},
  go(d){const L=XC.items,k=L.findIndex(i=>i.id===XSEL)+d;if(k<0||k>=L.length)return;XSEL=L[k].id;XM.body();XM.foc()},
  tab(k){XTAB=k;XM.render()},
- body(){if(XTAB==='design')XTAB='items';const dd=$('#xdesd');if(dd?.open)$('#xdesb').innerHTML=XM.designHtml();const b=$('#xbody');if(!b)return;if(XTAB==='items')b.innerHTML=XM.itemsHtml();else b.innerHTML=XM.exportHtml();if(XTAB==='items')XM.pv()},
+ body(){if(XTAB==='design')XTAB='items';const dd=$('#xdesd');if(dd?.open)$('#xdesb').innerHTML=XM.designHtml();const b=$('#xbody');if(!b)return;{const ae=document.activeElement;if(ae&&b.contains(ae)&&!XM._bl){XM._bl=1;try{ae.blur()}finally{XM._bl=0}}}if(XTAB==='items')b.innerHTML=XM.itemsHtml();else b.innerHTML=XM.exportHtml();if(XTAB==='items')XM.pv()},
  /* ① 설계 */
  designHtml(){const I=XC.info,D=XC.dz,MC=XC.items.filter(i=>i.kind==='mc'),SA=XC.items.filter(i=>i.kind==='sa');
   const inp=(k,ph,w=90,t='text')=>`<input type="${t}" value="${esc(I[k]??'')}" placeholder="${ph}" style="width:${w}px" onchange="XM.setInfo('${k}',this.value)">`;
@@ -3398,7 +3399,7 @@ const XM={
  setInfo(k,v){XC.info[k]=v;XM.save();if(k!=='date'&&k!=='period'&&k!=='code'&&k!=='pages')XM.render()},
  setDz(k,v){XC.dz[k]=+v||0;XM.save();XM.body()},setW(k,v){XC.dz.w=XC.dz.w||{};XC.dz.w[k]=+v||1;XM.save()},
  ratio(a,b){XC.dz.mcPts=a;XC.dz.saPts=b;if(!a)XC.dz.mcN=0;if(!b)XC.dz.saN=0;XM.save();XM.body()},
- distribute(){const MC=XC.items.filter(i=>i.kind==='mc');if(!MC.length)return alert('객관식 문항이 없습니다. 먼저 "문항 칸 맞추기"를 누르세요.');const w=XC.dz.w||{},T=Math.round(XC.dz.mcPts*10);
+ distribute(){const MC=XC.items.filter(i=>i.kind==='mc');if(MC.length)XC.dz.auto=true;if(!MC.length)return alert('객관식 문항이 없습니다. 먼저 "문항 칸 맞추기"를 누르세요.');const w=XC.dz.w||{},T=Math.round(XC.dz.mcPts*10);
   const dOf=i=>i.diff||'중',wOf=d=>+w[d]||1;const ws=MC.map(i=>wOf(dOf(i))),S0=ws.reduce((a,b)=>a+b,0);
   /* 같은 난이도는 같은 배점: 난이도별 점수(0.1점 단위)를 찾아 합이 정확히 맞는 조합 중 비율에 가장 가까운 것 */
   const Ls=[...new Set(MC.map(dOf))].sort((a,b)=>wOf(a)-wOf(b)),n=Ls.map(d=>MC.filter(i=>dOf(i)===d).length),id=Ls.map(d=>T*wOf(d)/S0);let best=null;
@@ -3408,7 +3409,7 @@ const XM={
   if(best){MC.forEach(i=>i.pts=best.P[Ls.indexOf(dOf(i))]/10);XM.save();XM.body();msg?.('객관식 배점을 나눴습니다: '+Ls.map((d,k)=>`${d} ${XM.fmt(best.P[k]/10)}점`).join(' · '));return}
   let P=ws.map(x=>Math.round(T*x/S0));let diff=T-P.reduce((a,b)=>a+b,0);
   const ord=[...MC.keys()].sort((a,b)=>ws[b]-ws[a]);let g=0;while(diff!==0&&g++<1000){const k=ord[(g-1)%ord.length];if(diff>0){P[k]++;diff--}else if(P[k]>1){P[k]--;diff++}}
-  MC.forEach((i,k)=>i.pts=P[k]/10);XM.save();XM.body();alert('난이도마다 같은 점수로는 합을 정확히 맞출 수 없어, 일부 문항에 0.1점씩 더하거나 뺐습니다. 필요하면 배점을 직접 고치세요.')},
+  MC.forEach((i,k)=>i.pts=P[k]/10);XM.save();XM.body();(XM._q?msg:alert)('난이도마다 같은 점수로는 합을 정확히 맞출 수 없어, 일부 문항에 0.1점씩 더하거나 뺐습니다. 필요하면 배점을 직접 고치세요.')},
  fill(q){const D=XC.dz;let a=0;while(XC.items.filter(i=>i.kind==='mc').length<D.mcN){const k=XC.items.filter(i=>i.kind==='mc').length;XC.items.splice(k,0,XM.newItem('mc'));a++}while(XC.items.filter(i=>i.kind==='sa').length<D.saN){XC.items.push(XM.newItem('sa'));a++}XC.items.sort((x,y)=>(x.kind==='sa')-(y.kind==='sa'));XSEL=XSEL||XC.items[0]?.id;XM.save();XM.body();if(q)return a;alert(a?`빈 문항 ${a}개를 만들었습니다. ② 문항에서 채우세요.`:'이미 설계한 수만큼 문항이 있습니다.')},
  memAdd(){XC.members.push({id:uid(),name:'',role:XC.members.length?'출제':'총괄'});XM.save();XM.body()},mem(k,f,v){XC.members[k][f]=v;XM.save();if(f==='role')XM.body()},memDel(k){XC.members.splice(k,1);XM.save();XM.body()},
  saPts:i=>(i.subs||[]).length?(i.subs||[]).reduce((a,s)=>a+(+s.pts||0),0):(+i.pts||0),
@@ -3419,8 +3420,8 @@ const XM={
   return`${XM.xrwBar()}<div class="xitems"${XC.xrw?' style="margin-top:10px"':''}><aside class="xlist"><div class="f"><button class="btn sm" onclick="XM.add('mc')">+ 객관식</button><button class="btn sm vio" onclick="XM.add('sa')">+ 서술형</button></div>
    ${MC.map((i,k)=>row(i,k+1+'번')).join('')}${SA.length?'<div class="hmg">서술형</div>':''}${SA.map((i,k)=>row(i,'서술 '+(k+1))).join('')}${XC.items.length?'':'<p class="hint">아직 문항이 없습니다.</p><button class="btn vio sm" onclick="XM.desGo()">설계대로 빈 문항 만들기</button><p class="hint">또는 오른쪽 💬 AI에게 "객관식 3문항 만들어 줘"처럼 부탁하세요.</p>'}</aside>
    <section class="xed">${it?XM.xrwItem(it)+XM.edHtml(it)+`<div class="xnav"><button class="btn ghost sm" onclick="XM.go(-1)">◀ 이전 문항</button><small class="hint">Alt+↑/↓ 로도 넘깁니다</small><span class="xsp"></span><button class="btn sm" onclick="XM.go(1)">다음 문항 ▶</button></div>`:'<p class="hint">왼쪽에서 문항을 고르세요.</p>'}</section></div>`},
- sel(id){XSEL=id;XM.body()},
- add(kind){const it=XM.newItem(kind);if(kind==='mc'){const k=XC.items.filter(i=>i.kind==='mc').length;XC.items.splice(k,0,it)}else XC.items.push(it);XSEL=it.id;XM.save();XM.body();XM.foc()},
+ sel(id){XSEL=id;XM.body();if(XA.open)setTimeout(()=>{const t=$('#xain');if(t&&!document.querySelector('dialog[open]'))t.focus()},30)},
+ add(kind){const it=XM.newItem(kind);if(kind==='mc'){const k=XC.items.filter(i=>i.kind==='mc').length;XC.items.splice(k,0,it)}else XC.items.push(it);XSEL=it.id;if(kind==='mc')XM.redist();else{XM.save();XM.body()}XM.foc()},
  done(it){if(it.kind==='sa')return!!(String(it.stem).trim()||it.subs.some(s=>String(s.t).trim()))&&XM.saPts(it)>0;const ch=XM.choiceList(it);return!!XM.askText(it)&&(XM.chNum(it)||ch.every(c=>String(c).trim()))&&it.ans>=1&&+it.pts>0},
  no(it){const L=XC.items.filter(i=>i.kind===it.kind);return L.indexOf(it)+1},
  rf(it,path,ph,cls=''){const v=XM.get(it,path);return`<div class="xf ${cls}" contenteditable="true" data-i="${it.id}" data-p="${path}" data-ph="${esc(ph||'')}" onfocus="XM.ff(this)" oninput="XM.fin(this)" onpaste="XM.paste(event)" onclick="XM.chipClick(event)" onkeydown="XM.fkey(event)">${XM.rEdit(v)}</div>`},
@@ -3463,7 +3464,9 @@ const XM={
    <details class="menu xsym"><summary class="btn ghost sm">기호 ▾</summary><div class="xsyms"><b>보기·번호</b>${sp(['ㄱ. ','ㄴ. ','ㄷ. ','ㄹ. ','㉠','㉡','㉢','㉣','(가)','(나)','(다)','(라)','①','②','③','④','⑤'])}<b>과학·수학</b>${sp(['→','⇌','↑','↓','°','℃','Ω','μ','Δ','λ','∝','≒','×','÷','±','≤','≥','≠','∞','√','π','θ','·'])}<b>병음(중국어)</b>${sp(['ā','á','ǎ','à','ē','é','ě','è','ī','í','ǐ','ì','ō','ó','ǒ','ò','ū','ú','ǔ','ù','ǖ','ǘ','ǚ','ǜ','ü'])}<b>일본어</b>${sp(['「','」','『','』','・','ー','。','、','〜'])}</div></details>
    <small class="hint">글자 칸을 누른 뒤 쓰세요 · 빠른 수식: $x^2+1$처럼 $로 감싸 쓰기 · 수식·화학식은 칸 안의 그림을 누르면 고칩니다</small>`},
  setType(id,t){const it=XM.it(id);it.type=t;if(t==='box'&&!(it.box||[]).length)it.box=[{t:'',ok:false},{t:'',ok:false},{t:'',ok:false}];if(t==='dialog'&&it.boxT==='보기')it.boxT='';if(t!=='dialog'&&!it.boxT)it.boxT='보기';XM.autoCombo(it);XM.save();XM.body()},
- setv(id,k,v,re){const it=XM.it(id);it[k]=v;XM.autoCombo(it);XM.save();if(re)XM.body();else XM.pv()},
+ setv(id,k,v,re){const it=XM.it(id);it[k]=v;XM.autoCombo(it);if(k==='pts'&&it.kind==='mc'&&XC.dz.auto){XC.dz.auto=false;msg('배점을 직접 고쳐서 자동 배점을 껐습니다(⚙ 시험 설계 → 배점 나누기로 다시 켬).')}if(k==='diff'&&it.kind==='mc'&&XC.dz.auto)return XM.redist();XM.save();if(re)XM.body();else XM.pv()},
+ /* v23: 자동 배점이면 난이도·문항 수가 바뀔 때 저절로 다시 나눔 */
+ redist(){if(!XC?.dz?.auto||!XC.items.some(i=>i.kind==='mc')){XM.save();XM.body();return}XM._q=1;try{XM.distribute()}finally{XM._q=0}},
  boxOk(id,k,v){const it=XM.it(id);it.box[k].ok=v;XM.autoCombo(it);XM.save();XM.body()},boxAdd(id){XM.it(id).box.push({t:'',ok:false});XM.save();XM.body()},boxDel(id,k){const it=XM.it(id);it.box.splice(k,1);XM.autoCombo(it);XM.save();XM.body()},
  diaOk(id,k,v){const it=XM.it(id);it.dia[k].ok=v;XM.autoCombo(it);XM.save();XM.body()},diaWho(id,k,v){XM.it(id).dia[k].who=v;XM.save();XM.body()},diaAdd(id){const it=XM.it(id);it.dia.push({who:'ABCDE'[it.dia.length]||'?',t:'',ok:false});XM.save();XM.body()},diaDel(id,k){const it=XM.it(id);it.dia.splice(k,1);XM.autoCombo(it);XM.save();XM.body()},
  comboNext(id){const it=XM.it(id);it.comboK=(it.comboK||0)+1;XM.autoCombo(it);XM.save();XM.body()},
@@ -4415,11 +4418,11 @@ JSON 하나만 출력하세요:
   for(const k2 of Object.keys(dst))delete dst[k2];Object.assign(dst,nw,keep);if(!(+dst.pts>0)&&+src.pts>0)dst.pts=+src.pts;if(dst.kind==='sa'&&src.subs?.some(s=>+s.pts>0))dst.subs=JSON.parse(JSON.stringify(src.subs));delete dst._st},
  add(mi,k){const m=XA.L()[mi],src=m?.items?.[k];if(!src)return;const s=XA.slot(src.kind);let it;
   if(s){XA.fillIn(s,src);it=s}else{it=JSON.parse(JSON.stringify(src));it.id=uid();delete it.why;delete it._st;if(it.kind==='mc'){const n=XC.items.filter(i=>i.kind==='mc').length;XC.items.splice(n,0,it)}else XC.items.push(it)}
-  src._st='added';XSEL=it.id;XM.save();XM.body();XA.draw();msg(`${QC.label(it)}에 넣었습니다 — 가운데에서 확인하고 고치세요.`)},
+  src._st='added';XSEL=it.id;if(it.kind==='mc')XM.redist();else{XM.save();XM.body()}XA.draw();msg(`${QC.label(it)}에 넣었습니다 — 가운데에서 확인하고 고치세요.`)},
  addAll(mi){const m=XA.L()[mi];(m?.items||[]).forEach((x,k)=>{if(!x._st)XA.add(mi,k)})},
  repl(mi,k){const m=XA.L()[mi],src=m?.items?.[k],cur=XM.it(XSEL);if(!src||!cur)return;if(src.kind!==cur.kind)return alert('지금 문항과 종류(객관식/서술형)가 달라 덮어쓸 수 없습니다. 새 문항으로 넣으세요.');
   if(!XM.isBlank(cur)&&!confirm(`지금 문항(${QC.label(cur)})의 내용을 이 제안으로 바꿀까요? 그림·성취기준·배점은 그대로 둡니다.`))return;
-  XA.fillIn(cur,src);src._st='repl';XM.save();XM.body();XA.draw();msg('지금 문항을 바꿨습니다.')},
+  XA.fillIn(cur,src);src._st='repl';if(cur.kind==='mc')XM.redist();else{XM.save();XM.body()}XA.draw();msg('지금 문항을 바꿨습니다.')},
  edit(mi,k){const m=XA.L()[mi],e=m?.edits?.[k],it=XM.it(m?.on||XSEL);if(!e||!it)return alert('그 문항을 찾지 못했습니다.');const v=QC.newVal(it,e);
   if(v==null)return alert('그 칸에서 바꿀 글을 찾지 못했습니다(그 사이 글이 바뀌었을 수 있습니다). 고친 글을 직접 옮겨 넣으세요.');
   e.prev=e.field==='ans'?it.ans:String(XM.get(it,e.field)??'');if(e.field==='ans')it.ans=v;else XM.put(it,e.field,v);e.st='done';XM.autoCombo(it);XSEL=it.id;XM.save();XM.body();XA.draw()},

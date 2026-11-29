@@ -1,7 +1,7 @@
 {
- "app": "22.0",
+ "app": "23.0",
  "exe": "20",
  "exeMin": "20",
  "exeUrl": "https://github.com/aks-sci-lab/exam_manage/raw/main/release/EvalAI.zip",
- "notes": "v22: AI 문항을 설계로 만든 빈 칸에 바로 넣기, 한 줄 칸 Enter=다음 칸, 설계 때 배점 자동, 빈 문항 표시."
+ "notes": "v23: 목록에서 문항 고르면 AI 채팅칸에 바로 입력, 난이도·문항 수가 바뀌면 배점 자동으로 다시 나눔(직접 고치면 자동 끔)."
 }
