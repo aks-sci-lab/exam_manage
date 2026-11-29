@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>통합 평가 도우미</title>
-<meta name="evalai-ver" content="21.0">
+<meta name="evalai-ver" content="22.0">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -309,6 +309,7 @@ body.nolist #listoff{padding:12px 20px;margin:12px 20px;text-align:left;font-siz
 @media(max-width:700px){.stdr{grid-template-columns:auto minmax(0,1fr)}}
 
 /* v21: 설정은 첫 화면 메뉴의 팝업, 시험 설계도 팝업(문항 화면이 기본), 출제 오른쪽 AI 채팅(XA), 이전/다음 문항·Alt+↑↓ */
+/* v22: 빈 칸에 AI 문항 넣기·한 줄 칸 Enter=다음 칸·설계 때 배점 자동·빈 문항 표시 */
 /* v20: CLI [연결] 버튼 — 없으면 설치 → 로그인 창 → 시험 질문 */
 /* v19: 데스크톱에서 Claude Code 찾기 강화(설치 위치·레지스트리 PATH·경로 지정), 주소·암호 칸 숨김 */
 /* v18: 데스크톱 exe(EvalAI.exe)로 열면 Claude CLI 바로 연결 · GitHub에서 앱 화면 자동 업데이트 */
@@ -3297,6 +3298,8 @@ const XM={
  ser(el){let s='';const w=(n,top)=>{for(const c of n.childNodes){if(c.nodeType===3)s+=c.nodeValue.replace(/\u00a0/g,' ').replace(/\u200b/g,'');else if(c.nodeType===1){if(c.dataset?.t){s+=c.dataset.t;continue}if(c.tagName==='BR'){s+='\n';continue}const blk=/^(DIV|P)$/.test(c.tagName);if(blk&&s&&!s.endsWith('\n'))s+='\n';w(c);}}};w(el,true);return s.replace(/\n+$/,'')},
  stdCodes(it,br){return(it.std||[]).map(id=>STDL.list.find(s=>s.id===id)).filter(Boolean).map(s=>s.code?(br&&!/^\s*\[/.test(s.code)?`[${s.code.trim()}]`:s.code):s.text.slice(0,20)).join(', ')},
  it:id=>XC?.items.find(i=>i.id===id),
+ /* v22: 아직 아무것도 안 쓴 칸(설계로 만든 빈 문항) */
+ isBlank(it){const T=x=>String(x??'').trim();if(!it)return false;if((it.imgs||[]).length||T(it.stem)||T(it.ask)||T(it.tbl))return false;if(it.kind==='sa')return!(it.subs||[]).some(s=>T(s.t)||T(s.ans)||T(s.crit));return!(it.box||[]).some(b=>T(b.t))&&!(it.dia||[]).some(d=>T(d.t))&&!(it.ch||[]).some(c=>T(c))&&!T(it.exp)},
  defType(){return XC?.opt?.defType||(/수학|영어|국어|english|math/i.test(XC?.info?.subj||'')?'simple':'box')},
  newItem(kind,type){return{id:uid(),kind,type:type||(kind==='sa'?'sa':XM.defType()),stem:'',imgs:[],tbl:'',ask:'',askPos:'before',uline:true,boxT:'보기',box:kind==='mc'?[{t:'',ok:false},{t:'',ok:false},{t:'',ok:false}]:[],dia:[{who:'A',t:'',ok:false},{who:'B',t:'',ok:false},{who:'C',t:'',ok:false}],expT:'실험 과정',exp:'',
   chMode:'auto',ch:['','','','',''],combo:null,comboK:0,blanks:['(가)','(나)'],chb:[['',''],['',''],['',''],['',''],['','']],ans:0,pts:0,diff:'중',std:[],area:'',by:'',subs:kind==='sa'?[{t:'',pts:0,lines:3,ans:'',crit:''}]:[],lines:3}},
@@ -3353,7 +3356,7 @@ const XM={
  /* v21: 시험 설계는 팝업(한 번 정하면 다시 볼 일이 적음) */
  des(){let d=$('#xdesd');if(!d){d=document.createElement('dialog');d.id='xdesd';d.style.width='min(1150px,96vw)';d.innerHTML=`<div class="f" style="align-items:center"><h3 style="margin:0">⚙ 시험 설계</h3><small class="hint">시험 정보·고사 방식·배점·출제 교사. 한 번 정하면 됩니다.</small><span class="xsp"></span><button class="btn ghost sm" onclick="$('#xdesd').close()">✕</button></div><div id="xdesb" style="max-height:72vh;overflow:auto;margin-top:8px"></div><div class="f" style="margin-top:10px;align-items:center"><span class="xsp"></span><button class="btn vio" onclick="XM.desGo()">설계대로 빈 문항 만들고 시작</button><button class="btn" onclick="$('#xdesd').close()">확인</button></div>`;document.body.appendChild(d);d.addEventListener('close',()=>{if(XC)XM.body()})}
   $('#xdesb').innerHTML=XM.designHtml();if(!d.open)d.showModal()},
- desGo(){const a=XM.fill(1);$('#xdesd').close();msg(a?`빈 문항 ${a}개를 만들었습니다. 왼쪽에서 고르고 채우거나, 오른쪽 AI에게 맡기세요.`:'이미 설계한 수만큼 문항이 있습니다.');XM.foc()},
+ desGo(){const a=XM.fill(1);if(a&&XC.items.filter(i=>i.kind==='mc').every(i=>!(+i.pts>0)))XM.distribute();$('#xdesd').close();msg(a?`빈 문항 ${a}개를 만들었습니다. 왼쪽에서 고르고 채우거나, 오른쪽 AI에게 맡기세요.`:'이미 설계한 수만큼 문항이 있습니다.');XM.foc()},
  foc(){setTimeout(()=>{const e=document.querySelector('.xed [contenteditable="true"]');if(e)e.focus()},60)},
  go(d){const L=XC.items,k=L.findIndex(i=>i.id===XSEL)+d;if(k<0||k>=L.length)return;XSEL=L[k].id;XM.body();XM.foc()},
  tab(k){XTAB=k;XM.render()},
@@ -3411,7 +3414,7 @@ const XM={
  saPts:i=>(i.subs||[]).length?(i.subs||[]).reduce((a,s)=>a+(+s.pts||0),0):(+i.pts||0),
  /* ② 문항 */
  itemsHtml(){const MC=XC.items.filter(i=>i.kind==='mc'),SA=XC.items.filter(i=>i.kind==='sa');if(!XSEL||!XM.it(XSEL))XSEL=XC.items[0]?.id||'';
-  const row=(it,lab)=>{const ok=XM.done(it);return`<button class="xli${it.id===XSEL?' on':''}" onclick="XM.sel('${it.id}')"><b>${lab}</b><span>${esc(XM.plain(it.stem||XM.askText(it)).slice(0,28))||'<i>(비어 있음)</i>'}</span><small>${it.kind==='mc'?(it.ans?'①②③④⑤'[it.ans-1]:'정답?'):''} ${XM.fmt(it.kind==='sa'?XM.saPts(it):it.pts)}점 ${ok?'✓':'…'}${XC.xrw?.items?.[it.id]?' 💬':''}</small></button>`};
+  const row=(it,lab)=>{const ok=XM.done(it);return`<button class="xli${it.id===XSEL?' on':''}" onclick="XM.sel('${it.id}')"><b>${lab}</b><span>${XM.isBlank(it)?'<i>(비어 있음)</i>':esc(XM.plain(it.stem||XM.askText(it)).slice(0,28))||'<i>(비어 있음)</i>'}</span><small>${it.kind==='mc'?(it.ans?'①②③④⑤'[it.ans-1]:'정답?'):''} ${XM.fmt(it.kind==='sa'?XM.saPts(it):it.pts)}점 ${ok?'✓':'…'}${XC.xrw?.items?.[it.id]?' 💬':''}</small></button>`};
   const it=XM.it(XSEL);
   return`${XM.xrwBar()}<div class="xitems"${XC.xrw?' style="margin-top:10px"':''}><aside class="xlist"><div class="f"><button class="btn sm" onclick="XM.add('mc')">+ 객관식</button><button class="btn sm vio" onclick="XM.add('sa')">+ 서술형</button></div>
    ${MC.map((i,k)=>row(i,k+1+'번')).join('')}${SA.length?'<div class="hmg">서술형</div>':''}${SA.map((i,k)=>row(i,'서술 '+(k+1))).join('')}${XC.items.length?'':'<p class="hint">아직 문항이 없습니다.</p><button class="btn vio sm" onclick="XM.desGo()">설계대로 빈 문항 만들기</button><p class="hint">또는 오른쪽 💬 AI에게 "객관식 3문항 만들어 줘"처럼 부탁하세요.</p>'}</aside>
@@ -3487,7 +3490,7 @@ const XM={
   /* 빠른 수식: 글 칸에 $x^2+1$처럼 $로 감싸 쓰면 바로 수식으로 바꾼다(간이 표기) */
   if(!XM._qm&&!el.closest('.xnoqm')){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(n.parentElement.closest('.xc'))continue;const m=/\$([^$\n]+)\$/.exec(n.nodeValue);if(!m)continue;
    const r=document.createRange();r.setStart(n,m.index);r.setEnd(n,m.index+m[0].length);XFOC=el;XRNG=r;XM._qm=1;try{XM.insHtml(XM.tokHtml(`⟦m:${texTidy(easyTex(m[1].trim()))}⟧`))}finally{XM._qm=0}return}}XM.put(it,el.dataset.p,XM.ser(el));XM.autoCombo(it);XM.save();clearTimeout(XM._pt);XM._pt=setTimeout(()=>{XM.pv();if(/^(box|dia)\./.test(el.dataset.p)&&XM.isCombo(it)&&it.chMode!=='manual'){const c=$('.xchs');if(c)c.innerHTML=XM.choiceList(it).map((c,k)=>`<span class="${it.ans===k+1?'xa':''}">${'①②③④⑤'[k]} ${esc(c)}</span>`).join('')}},250)},
- fkey(e){if(e.key==='Enter'&&!e.target.classList.contains('xml')){e.preventDefault()}},
+ fkey(e){if(e.key==='Enter'&&!e.isComposing&&!e.target.classList.contains('xml')){e.preventDefault();/* v22: 한 줄 칸에서 Enter = 다음 칸으로 */const L=[...document.querySelectorAll('.xed [contenteditable="true"]')],k=L.indexOf(e.target);if(k>=0&&L[k+1]){e.target.blur();const id=L[k+1].dataset.i,p=L[k+1].dataset.p;setTimeout(()=>{const n=document.querySelector(`.xed [contenteditable="true"][data-i="${id}"][data-p="${p}"]`);if(n)n.focus()},30)}}},
  paste(e){e.preventDefault();let t=(e.clipboardData||window.clipboardData).getData('text/plain')||'';if(!e.target.closest('.xml'))t=t.replace(/\s*\n\s*/g,' ');document.execCommand('insertText',false,t)},
  saveRng(){const s=getSelection();if(s.rangeCount&&XFOC&&XFOC.contains(s.anchorNode))XRNG=s.getRangeAt(0).cloneRange()},
  insHtml(html){const el=XFOC;if(!el||!document.body.contains(el)){alert('먼저 넣을 글자 칸을 누르세요.');return}el.focus();const s=getSelection();if(XRNG&&el.contains(XRNG.startContainer)){s.removeAllRanges();s.addRange(XRNG)}else{const r=document.createRange();r.selectNodeContents(el);r.collapse(false);s.removeAllRanges();s.addRange(r)}
@@ -4371,6 +4374,7 @@ JSON 하나만 출력하세요:
  "items":[{"kind":"mc 또는 sa","type":"simple|box|dialog|data|exp","stem":"발문·자료 글","ask":"물음(예: …옳은 것은?)","box":["<보기> 진술(ㄱ 없이)"],"ok":[옳은 <보기> 진술 번호, 0부터],"dia":[{"who":"A","t":"학생 말","ok":true}],"ch":["선지1","선지2","선지3","선지4","선지5"],"ans":정답 번호 1~5,"diff":"상|중|하","subs":[{"t":"소문항 물음","ans":"모범답안","crit":"채점 기준(요소별 점수)","pts":0}],"why":"출제 의도·정답 근거"}]}
 규칙:
 - 지금 문항을 고치라는 요청이면 edits만, 새 문항을 만들라는 요청(붙여넣은 문제를 옮기는 것 포함)이면 items만 쓰세요. 질문·검토·상담이면 둘 다 빈 배열.
+- 지금 문항이 비어 있으면(아직 아무것도 안 쓴 칸) 그 칸을 채우는 것도 items로 쓰세요. 앱이 그 빈 칸에 넣습니다.
 - 객관식 box·dialog·exp형은 ch를 쓰지 말고 box(또는 dia)와 ok만 쓰세요(앱이 ㄱㄴㄷ 조합 선지와 정답을 만듭니다). simple·data형은 ch 5개와 ans.
 - 서술형(sa)은 subs에 소문항마다 물음·모범답안·채점 기준을 쓰세요.
 - 쓰지 않는 칸은 빼도 됩니다. 사실·계산이 확실하지 않으면 reply에 그렇다고 쓰세요.`},
@@ -4379,10 +4383,19 @@ JSON 하나만 출력하세요:
   const X=XC;XA.L().push({r:'u',t:q,at:Date.now()});t.value='';XA.busy=true;XA.draw();
   try{const d=await llm([{type:'text',text:XA.prompt(q)}],'think',false,{temp:.4});
    const items=[].concat(d?.items||[]).filter(x=>x&&typeof x==='object').slice(0,10).map(x=>{try{return XA.mk(x)}catch{return null}}).filter(Boolean);
-   const edits=[].concat(d?.edits||[]).filter(e=>e&&e.field&&e.after!=null).slice(0,12).map(e=>({field:String(e.field).replace(/[{}]/g,'').trim(),before:String(e.before??''),after:String(e.after??''),why:String(e.why||''),st:''}));
+   let edits=[].concat(d?.edits||[]).filter(e=>e&&e.field&&e.after!=null).slice(0,30).map(e=>({field:String(e.field).replace(/[{}]/g,'').trim(),before:String(e.before??''),after:String(e.after??''),why:String(e.why||''),st:''}));
+   /* 빈 칸을 edits로 채우려 한 경우: 고칠 글이 없으니 문항 하나로 바꿔 [빈 칸에 넣기]로 */
+   const cur=XM.it(XSEL);if(!items.length&&edits.length&&cur&&XM.isBlank(cur)){try{items.push(XA.mk(XA.fromEdits(cur,edits)));edits=[]}catch{}}
+   edits=edits.slice(0,12);
    X.chat.push({r:'a',t:String(d?.reply||(items.length||edits.length?'':'(빈 답)')),items,edits,on:XSEL,at:Date.now()})}
   catch(e){X.chat.push({r:'a',t:'⚠ '+e.message,err:true,at:Date.now()})}
   finally{XA.busy=false;if(X===XC){XM.save();XA.draw()}}},
+ fromEdits(cur,E){const d={kind:cur.kind,type:cur.type,diff:cur.diff,ch:[],box:[],ok:[],subs:[]};
+  for(const e of E){const p=e.field.split('.'),v=e.after;
+   if(p.length===1&&['stem','ask','exp','tbl'].includes(p[0]))d[p[0]]=v;else if(p[0]==='ans')d.ans=v;
+   else if(p[0]==='ch')d.ch[+p[1]]=v;else if(p[0]==='box'&&p[2]==='t')d.box[+p[1]]=v;else if(p[0]==='box'&&p[2]==='ok'){if(/true|옳|1/.test(v))d.ok.push(+p[1])}
+   else if(p[0]==='subs'){const k=+p[1];d.subs[k]=d.subs[k]||{};d.subs[k][p[2]]=p[2]==='pts'?+String(v).replace(/[^\d.]/g,''):v}}
+  d.ch=[...d.ch].map(x=>x||'');d.box=[...d.box].map(x=>x||'');d.subs=[...d.subs].map(x=>x||{});if(!d.box.length)delete d.box;return d},
  /* AI가 준 문항 → 앱 문항 */
  mk(d){const cv=s=>QC.conv('',String(s??'')),kind=d.kind==='sa'?'sa':'mc';let type=kind==='sa'?'sa':(['simple','box','dialog','data','exp'].includes(d.type)?d.type:'simple');
   const it=XM.newItem(kind,type);it.stem=cv(d.stem);it.ask=cv(d.ask);it.diff=['상','중','하'].includes(d.diff)?d.diff:'중';if(+d.pts>0)it.pts=+d.pts;it.why=String(d.why||'');
@@ -4395,24 +4408,29 @@ JSON 하나만 출력하세요:
    XM.autoCombo(it)}
   else{const S=Array.isArray(d.subs)&&d.subs.length?d.subs:[{t:d.ask||'',ans:d.ans||'',crit:''}];it.subs=S.slice(0,6).map(s=>({t:cv(s?.t),pts:+s?.pts||0,lines:3,ans:cv(s?.ans),crit:String(s?.crit||'')}))}
   return it},
- add(mi,k){const m=XA.L()[mi],src=m?.items?.[k];if(!src)return;const it=JSON.parse(JSON.stringify(src));it.id=uid();delete it.why;
-  if(it.kind==='mc'){const n=XC.items.filter(i=>i.kind==='mc').length;XC.items.splice(n,0,it)}else XC.items.push(it);src._st='added';XSEL=it.id;XM.save();XM.body();XA.draw();msg('새 문항으로 넣었습니다 — 가운데에서 확인하고 고치세요.')},
+ /* v22: 설계로 만든 빈 칸이 있으면 거기에(지금 고른 빈 칸 먼저), 없으면 끝에 새로 */
+ slot(kind){const cur=XM.it(XSEL);return cur&&cur.kind===kind&&XM.isBlank(cur)?cur:XC.items.find(i=>i.kind===kind&&XM.isBlank(i))||null},
+ tgt(kind){const s=XA.slot(kind);return s?`${QC.label(s)} 빈 칸에 넣기`:'새 문항으로 넣기'},
+ fillIn(dst,src){const keep={id:dst.id,imgs:dst.imgs,std:dst.std,area:dst.area,by:dst.by,pts:dst.pts,tbl:dst.tbl,grpN:dst.grpN};const nw=JSON.parse(JSON.stringify(src));delete nw.why;delete nw._st;
+  for(const k2 of Object.keys(dst))delete dst[k2];Object.assign(dst,nw,keep);if(!(+dst.pts>0)&&+src.pts>0)dst.pts=+src.pts;if(dst.kind==='sa'&&src.subs?.some(s=>+s.pts>0))dst.subs=JSON.parse(JSON.stringify(src.subs));delete dst._st},
+ add(mi,k){const m=XA.L()[mi],src=m?.items?.[k];if(!src)return;const s=XA.slot(src.kind);let it;
+  if(s){XA.fillIn(s,src);it=s}else{it=JSON.parse(JSON.stringify(src));it.id=uid();delete it.why;delete it._st;if(it.kind==='mc'){const n=XC.items.filter(i=>i.kind==='mc').length;XC.items.splice(n,0,it)}else XC.items.push(it)}
+  src._st='added';XSEL=it.id;XM.save();XM.body();XA.draw();msg(`${QC.label(it)}에 넣었습니다 — 가운데에서 확인하고 고치세요.`)},
  addAll(mi){const m=XA.L()[mi];(m?.items||[]).forEach((x,k)=>{if(!x._st)XA.add(mi,k)})},
  repl(mi,k){const m=XA.L()[mi],src=m?.items?.[k],cur=XM.it(XSEL);if(!src||!cur)return;if(src.kind!==cur.kind)return alert('지금 문항과 종류(객관식/서술형)가 달라 덮어쓸 수 없습니다. 새 문항으로 넣으세요.');
-  if(!confirm(`지금 문항(${QC.label(cur)})의 내용을 이 제안으로 바꿀까요? 그림·성취기준·배점은 그대로 둡니다.`))return;
-  const keep={id:cur.id,imgs:cur.imgs,std:cur.std,area:cur.area,by:cur.by,pts:cur.pts,tbl:cur.tbl,grpN:cur.grpN};const nw=JSON.parse(JSON.stringify(src));delete nw.why;
-  for(const k2 of Object.keys(cur))delete cur[k2];Object.assign(cur,nw,keep);if(cur.kind==='sa'&&src.subs?.some(s=>+s.pts>0))cur.subs=JSON.parse(JSON.stringify(src.subs));src._st='repl';XM.save();XM.body();XA.draw();msg('지금 문항을 바꿨습니다.')},
+  if(!XM.isBlank(cur)&&!confirm(`지금 문항(${QC.label(cur)})의 내용을 이 제안으로 바꿀까요? 그림·성취기준·배점은 그대로 둡니다.`))return;
+  XA.fillIn(cur,src);src._st='repl';XM.save();XM.body();XA.draw();msg('지금 문항을 바꿨습니다.')},
  edit(mi,k){const m=XA.L()[mi],e=m?.edits?.[k],it=XM.it(m?.on||XSEL);if(!e||!it)return alert('그 문항을 찾지 못했습니다.');const v=QC.newVal(it,e);
   if(v==null)return alert('그 칸에서 바꿀 글을 찾지 못했습니다(그 사이 글이 바뀌었을 수 있습니다). 고친 글을 직접 옮겨 넣으세요.');
   e.prev=e.field==='ans'?it.ans:String(XM.get(it,e.field)??'');if(e.field==='ans')it.ans=v;else XM.put(it,e.field,v);e.st='done';XM.autoCombo(it);XSEL=it.id;XM.save();XM.body();XA.draw()},
  undo(mi,k){const m=XA.L()[mi],e=m?.edits?.[k],it=XM.it(m?.on);if(!e||!it||e.st!=='done')return;if(e.field==='ans')it.ans=e.prev;else XM.put(it,e.field,e.prev);e.st='';XM.autoCombo(it);XM.save();XM.body();XA.draw()},
  editAll(mi){const m=XA.L()[mi];(m?.edits||[]).forEach((e,k)=>{if(!e.st)XA.edit(mi,k)})},
- pv(it){try{return XM.itemPv(it,false)}catch{return esc(XM.plain(it.stem||'')+' '+XM.plain(XM.askText(it)||''))}},
+ pv(it){try{return XM.itemPv(it,false).replace(/(>)\s*0\.\s*/,'$1').replace(/서술형 0\]/,'서술형]').replace(/(^|>|\s)0-(\d+)\)/g,'$1$2)')}catch{return esc(XM.plain(it.stem||'')+' '+XM.plain(XM.askText(it)||''))}},
  draw(){const e=$('#xalog');if(!e)return;const L=XA.L(),b=(t,f,c='ghost')=>`<button class="btn ${c} sm" onclick="${f}">${t}</button>`;
   e.innerHTML=(L.length?'':`<div class="xa-empty"><b>문항 개발을 AI와 대화로 하세요.</b><br>지금 보고 있는 문항과 시험 정보를 AI가 함께 봅니다. 아래 단추를 누르거나 원하는 것을 쓰세요.<br><br>예) "에너지 전환 성취기준으로 객관식 3문항 만들어 줘"<br>예) 한글에서 복사한 문제를 붙여넣고 "문항으로 넣어 줘"</div>`)+
    L.map((m,i)=>m.r==='u'?`<div class="xa-m u">${esc(m.t).replace(/\n/g,'<br>')}</div>`:`<div class="xa-m a${m.err?' err':''}">${esc(m.t).replace(/\n/g,'<br>')}
     ${(m.edits||[]).length?`<div class="xa-ed"><div class="f"><b>수정 제안 ${m.edits.length}곳</b>${XM.it(m.on)?` <small>(${esc(QC.label(XM.it(m.on)))})</small>`:''}<span class="xsp"></span>${m.edits.some(x=>!x.st)?b('모두 적용',`XA.editAll(${i})`,'vio'):''}</div>${m.edits.map((x,k)=>`<div class="xa-e${x.st?' done':''}"><small>${esc(XM.it(m.on)?QC.fname(XM.it(m.on),x.field):x.field)}${x.why?' — '+esc(x.why):''}</small>${x.before?`<del>${esc(x.before)}</del>`:''}<ins>${esc(x.after)}</ins>${x.st?b('↶ 되돌리기',`XA.undo(${i},${k})`):b('적용',`XA.edit(${i},${k})`)}</div>`).join('')}</div>`:''}
-    ${(m.items||[]).map((x,k)=>`<div class="xa-it${x._st?' done':''}"><div class="f"><b>제안 문항 ${k+1}</b><small>${x.kind==='sa'?'서술형':(XT.find(t=>t[0]===x.type)||[,''])[1]} · ${esc(x.diff||'')}</small><span class="xsp"></span>${x._st?`<small>${x._st==='added'?'✔ 넣음':'✔ 바꿈'}</small>`:b('➕ 새 문항으로',`XA.add(${i},${k})`,'vio')+b('지금 문항에 덮어쓰기',`XA.repl(${i},${k})`)}</div><div class="xa-pv">${XA.pv(x)}</div>${x.why?`<small class="hint">${esc(x.why)}</small>`:''}</div>`).join('')}
+    ${(m.items||[]).map((x,k)=>`<div class="xa-it${x._st?' done':''}"><div class="f"><b>제안 문항 ${k+1}</b><small>${x.kind==='sa'?'서술형':(XT.find(t=>t[0]===x.type)||[,''])[1]} · ${esc(x.diff||'')}</small><span class="xsp"></span>${x._st?`<small>${x._st==='added'?'✔ 넣음':'✔ 바꿈'}</small>`:b('➕ '+XA.tgt(x.kind),`XA.add(${i},${k})`,'vio')+(XM.it(XSEL)&&XM.it(XSEL).kind===x.kind&&XA.slot(x.kind)!==XM.it(XSEL)?b(`지금 문항(${esc(QC.label(XM.it(XSEL)))})에 덮어쓰기`,`XA.repl(${i},${k})`):'')}</div><div class="xa-pv">${XA.pv(x)}</div>${x.why?`<small class="hint">${esc(x.why)}</small>`:''}</div>`).join('')}
     ${(m.items||[]).filter(x=>!x._st).length>1?`<div class="f">${b('➕ 제안 문항 모두 넣기',`XA.addAll(${i})`,'vio')}</div>`:''}</div>`).join('')+
    (XA.busy?'<div class="xa-m a">⏳ 생각하는 중…</div>':'');
   e.scrollTop=e.scrollHeight;const s=$('#xasend');if(s)s.disabled=XA.busy;const n=$('#xam');if(n)n.textContent=XA.mname()}
