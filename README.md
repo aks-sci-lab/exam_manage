@@ -5,7 +5,7 @@
 ## 쓰는 법
 
 **데스크톱(권장, Windows)**
-1. [Releases](https://github.com/aks-sci-lab/exam_manage/releases/latest)에서 `EvalAI.zip`을 받아 압축을 풀고 `EvalAI.exe`를 실행합니다.
+1. [EvalAI.zip](https://github.com/aks-sci-lab/exam_manage/raw/main/release/EvalAI.zip)을 받아 압축을 풀고 `EvalAI.exe`를 실행합니다.
 2. 처음 한 번 "이 컴퓨터의 Claude Code를 쓰도록 할까요?"에 [예]를 누르면, 앱 창이 열리고 이 컴퓨터의 Claude Code(또는 Gemini CLI)에 바로 연결됩니다. API 키가 필요 없습니다.
    - Claude Code가 설치·로그인되어 있어야 합니다.
    - 서명이 없는 프로그램이라 Windows가 "PC 보호" 창을 띄우면 [추가 정보 → 실행]을 누르세요.
