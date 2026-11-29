@@ -1,1 +1,7 @@
-{"app":"18.0","exe":"18","exeMin":"18","exeUrl":"https://github.com/aks-sci-lab/exam_manage/raw/main/release/EvalAI.zip","notes":"v18: 데스크톱 exe(Claude CLI 바로 연결), 문제 코치, 자기 보고서·세특, 첫 화면 기초 설정"}
+{
+ "app": "19.0",
+ "exe": "19",
+ "exeMin": "19",
+ "exeUrl": "https://github.com/aks-sci-lab/exam_manage/raw/main/release/EvalAI.zip",
+ "notes": "v19: 데스크톱 앱이 Claude Code를 흔한 설치 위치·레지스트리 PATH에서 찾고, 못 찾으면 경로를 직접 지정. 주소·암호 칸 숨김."
+}
