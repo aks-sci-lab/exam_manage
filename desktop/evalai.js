@@ -1,0 +1,160 @@
+#!/usr/bin/env node
+/* 통합 평가 도우미 — CLI 중계 프로그램 (v16)
+   앱(브라우저)의 AI 요청을 이 컴퓨터의 Claude Code CLI(claude) 또는 Gemini CLI(gemini)로 넘깁니다.
+   - 이 컴퓨터 안(127.0.0.1)에서만 열립니다. 다른 컴퓨터에서는 접속할 수 없습니다.
+   - 연결(짝짓기): 앱이 처음 연결을 요청하면 이 컴퓨터 화면에 '허용할까요?' 창이 뜹니다. [예]를 누르면 앱이 중계 암호를 받아 저장합니다
+     (암호를 직접 옮길 필요 없음. 창을 띄울 수 없는 환경이면 아래 창에 나오는 암호를 앱 API 키 칸에 넣으세요).
+   - CLI는 읽기 도구(Read)만 쓰도록 실행합니다(명령 실행·파일 수정·웹 검색 막음). 작업 폴더는 임시 폴더입니다.
+   실행: node ai-cli-bridge.js   (Node.js 18 이상, claude 또는 gemini 명령이 설치·로그인되어 있어야 함)
+   설정(선택, 환경 변수): PORT=8787  CONC=2(동시에 돌릴 CLI 수)  TIMEOUT=600(초)  CLAUDE_CMD=claude  GEMINI_CMD=gemini */
+'use strict';
+const http=require('http'),fs=require('fs'),os=require('os'),path=require('path'),crypto=require('crypto'),{spawn,execSync}=require('child_process');
+const PORT=+process.env.PORT||8787,CONC=Math.max(1,+process.env.CONC||2),TIMEOUT=(+process.env.TIMEOUT||600)*1000;
+const CLAUDE=process.env.CLAUDE_CMD||'claude',GEMINI=process.env.GEMINI_CMD||'gemini',WIN=process.platform==='win32';
+/* 중계 암호: 처음 한 번 만들어 이 파일 옆에 저장(다시 켜도 같음) */
+const D=WIN?path.join(process.env.LOCALAPPDATA||os.homedir(),'EvalAI-CLI'):path.join(os.homedir(),'.evalai-cli');try{fs.mkdirSync(D,{recursive:true})}catch{}
+const TF=path.join(D,'ai-cli-bridge-token.txt');let TOKEN='';
+try{TOKEN=fs.readFileSync(TF,'utf8').trim()}catch{}
+if(!/^[a-f0-9]{16,}$/.test(TOKEN)){TOKEN=crypto.randomBytes(12).toString('hex');try{fs.writeFileSync(TF,TOKEN)}catch{}}
+const has=c=>{try{execSync((WIN?'where ':'command -v ')+c,{stdio:'ignore',shell:true,windowsHide:true});return true}catch{return false}};
+const VER='18';let HAS={claude:has(CLAUDE),gemini:has(GEMINI)},HAST=Date.now();
+const recheck=()=>{if(Date.now()-HAST>60000||!HAS.claude&&!HAS.gemini){HAS={claude:has(CLAUDE),gemini:has(GEMINI)};HAST=Date.now()}};/* 중계를 켠 뒤 CLI를 설치해도 알아챔 */
+const models=()=>{recheck();return[...(HAS.claude?['claude-cli/sonnet','claude-cli/opus','claude-cli/haiku']:[]),...(HAS.gemini?['gemini-cli/gemini-2.5-pro','gemini-cli/gemini-2.5-flash']:[])]};
+/* 짝짓기 허용 창: Windows는 맨 위 메시지 상자, macOS는 osascript, 리눅스는 zenity — 없으면 이 창(터미널)에서 y/n */
+let PAIR=null,PAIRNO=0;const OKC=new Map();
+function ask(msg){return new Promise(ok=>{const done=c=>ok(c===0);let p;
+ try{if(WIN){const ps=`Add-Type -AssemblyName System.Windows.Forms;$f=New-Object System.Windows.Forms.Form -Property @{TopMost=$true;ShowInTaskbar=$false};$r=[System.Windows.Forms.MessageBox]::Show($f,'${msg.replace(/'/g,"''")}','통합 평가 도우미 CLI 중계','YesNo','Question');if($r -eq 'Yes'){exit 0}else{exit 1}`;
+   p=spawn('powershell',['-NoProfile','-STA','-WindowStyle','Hidden','-EncodedCommand',Buffer.from(ps,'utf16le').toString('base64')],{windowsHide:true})}
+  else if(process.platform==='darwin')p=spawn('osascript',['-e',`display dialog "${msg.replace(/["\\]/g,'')}" with title "통합 평가 도우미 CLI 중계" buttons {"거부","허용"} default button "허용"`,'-e','if button returned of result is "허용" then return "ok"']);
+  else if(has('zenity'))p=spawn('zenity',['--question','--title=통합 평가 도우미 CLI 중계','--text='+msg]);
+  else if(process.stdin.isTTY){process.stdout.write('\n'+msg+' (y/n) ');process.stdin.resume();process.stdin.once('data',d=>{process.stdin.pause();ok(/^y/i.test(String(d).trim()))});return}
+  else return ok(false);
+  if(process.platform==='darwin'){let o='';p.stdout.on('data',d=>o+=d);p.on('close',()=>ok(/ok/.test(o)));p.on('error',()=>ok(false));return}
+  p.on('close',done);p.on('error',()=>ok(false))}catch{ok(false)}})}
+let LEGACY=false,run=0;const Q=[];const slot=()=>new Promise(r=>{if(run<CONC){run++;r()}else Q.push(r)}),free=()=>{const n=Q.shift();if(n)n();else run--};
+const send=(res,code,obj)=>{if(code===204){res.writeHead(204,{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Authorization, Content-Type, x-api-key, anthropic-version','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Private-Network':'true'});return res.end()}res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Authorization, Content-Type, x-api-key, anthropic-version','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Private-Network':'true'});res.end(JSON.stringify(obj))};
+const err=(res,code,m)=>send(res,code,{error:{message:m}});
+/* OpenAI 형식 메시지 → 글 + 이미지 파일 */
+function build(messages,dir){let txt='',n=0;const imgs=[];
+ for(const m of messages||[]){const C=Array.isArray(m.content)?m.content:[{type:'text',text:String(m.content??'')}];
+  for(const c of C){if(c.type==='text')txt+=(m.role==='system'?'[지시] ':'')+c.text+'\n\n';
+   else if(c.type==='image_url'){const u=String(c.image_url?.url||''),mm=/^data:image\/(png|jpe?g|gif|webp);base64,(.+)$/.exec(u);if(!mm)continue;const f=`image${++n}.${mm[1].replace('jpeg','jpg')}`;fs.writeFileSync(path.join(dir,f),Buffer.from(mm[2],'base64'));imgs.push(f)}}}
+ return{txt:txt.trim(),imgs}}
+function exec(cmd,args,input,cwd){return new Promise((ok,no)=>{const p=spawn(cmd,args,{cwd,shell:WIN,windowsHide:true,env:process.env});let out='',er='';
+ const t=setTimeout(()=>{p.kill();no(new Error(`CLI가 ${TIMEOUT/1000}초 안에 끝나지 않았습니다`))},TIMEOUT);
+ p.stdout.on('data',d=>out+=d);p.stderr.on('data',d=>er+=d);p.on('error',e=>{clearTimeout(t);no(e)});
+ p.on('close',c=>{clearTimeout(t);if(c!==0&&!out.trim())no(new Error(`CLI 오류(코드 ${c}): ${er.trim().slice(0,400)||'출력 없음'}`));else ok(out)});
+ p.stdin.on('error',()=>{});p.stdin.end(input,'utf8')})}
+async function chat(body){const id=String(body.model||'');const[tool,model]=id.split('/');
+ if(!/^(claude|gemini)-cli$/.test(tool||'')||!/^[\w.\-]+$/.test(model||''))throw Object.assign(new Error('모델 이름이 맞지 않습니다: '+id),{code:400});
+ const kind=tool.split('-')[0];if(!HAS[kind])throw Object.assign(new Error(`${kind} 명령을 찾지 못했습니다(설치·PATH 확인)`),{code:400});
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'eval-ai-'));
+ try{const{txt,imgs}=build(body.messages,dir);let prompt=txt,out='';
+  if(kind==='claude'){if(imgs.length)prompt+=`\n\n[첨부 이미지] 이 폴더의 다음 파일을 Read 도구로 열어 보고 답하세요: ${imgs.join(', ')}`;
+   prompt+='\n\n(다른 설명 없이 요청한 형식의 답만 출력하세요.)';
+   /* 새 Claude Code: 읽기 도구만 싣고(--tools) 짧은 시스템 지시로 바꿔 호출마다 드는 토큰을 크게 줄임. 예전 버전이면 옛 방식으로 */
+   const turns=String(imgs.length?imgs.length+3:2),A0=['-p','--output-format','json','--model',model,'--max-turns',turns];
+   const NEW=[...A0,'--system-prompt','학교 평가 도우미 앱의 AI입니다. 요청한 형식의 답만 출력하세요.','--tools','Read','--strict-mcp-config'],OLD=[...A0,'--allowedTools','Read','--disallowedTools','Bash','Edit','Write','WebFetch','WebSearch','NotebookEdit'];
+   if(!LEGACY){try{out=await exec(CLAUDE,NEW,prompt,dir)}catch(e){if(!/unknown option/i.test(e.message))throw e;LEGACY=true;console.log('(예전 Claude Code — 옛 방식으로 호출합니다. claude update 를 권장합니다)')}}
+   if(LEGACY)out=await exec(CLAUDE,OLD,prompt,dir);
+   let j=null;try{j=JSON.parse(out)}catch{}if(j&&j.is_error)throw new Error('Claude CLI: '+String(j.result||j.subtype||'오류').slice(0,300));
+   const text=j?String(j.result??''):out;const u=j?.usage||{};return{text,usage:{prompt_tokens:(u.input_tokens||0)+(u.cache_read_input_tokens||0)+(u.cache_creation_input_tokens||0),completion_tokens:u.output_tokens||0}}}
+  else{if(imgs.length)prompt+='\n\n[첨부 이미지] '+imgs.map(f=>'@'+f).join(' ');prompt+='\n\n(다른 설명 없이 요청한 형식의 답만 출력하세요.)';
+   out=await exec(GEMINI,['-m',model,'-p','아래 입력의 지시를 따르세요.'],prompt,dir);return{text:out.trim(),usage:{prompt_tokens:0,completion_tokens:0}}}}
+ finally{try{fs.rmSync(dir,{recursive:true,force:true})}catch{}}}
+function serve(){
+http.createServer((req,res)=>{if(req.method==='OPTIONS')return send(res,204,{});
+ /* v18 데스크톱 앱: 앱 화면(HTML)을 이 프로그램이 직접 줌. 다른 사이트가 읽지 못하게 CORS 없이, 주소창 이름(Host)도 확인 */
+ if(req.method==='GET'&&/^\/app(\/|$)/.test(req.url.replace(/\?.*$/,''))){const h=String(req.headers.host||'');if(h!==`127.0.0.1:${PORT}`&&h!==`localhost:${PORT}`){res.writeHead(403);return res.end()}const html=appHtml();if(!html){res.writeHead(404);return res.end('no app')}res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});return res.end(html.replace('<head>',`<head><script>window.EVALAI_DESKTOP={token:${JSON.stringify(TOKEN)},base:'http://127.0.0.1:${PORT}/v1',ver:'${VER}',exeNew:${JSON.stringify(UPD.exeNew)},exeUrl:${JSON.stringify(UPD.url||'')},appVer:${JSON.stringify(verOf(html))}}</script>`))}
+ const auth=String(req.headers.authorization||'').replace(/^Bearer\s+/i,'').trim()||String(req.headers['x-api-key']||'').trim();
+ const url=req.url.replace(/\?.*$/,'').replace(/\/+$/,'');
+ if(req.method==='GET'&&(url===''||url==='/')){const m=models();return send(res,200,{ok:true,app:'eval-ai-cli-bridge',ver:VER,cli:{claude:HAS.claude,gemini:HAS.gemini},ready:m.length>0,paired:auth===TOKEN})}
+ /* 짝짓기: 이 컴퓨터 화면에서 사람이 [예]를 눌러야 암호를 줌(웹사이트가 몰래 쓰지 못하게) */
+ const qs=new URLSearchParams((req.url.split('?')[1])||''),code=String(qs.get('code')||'');
+ /* 웹앱이 evalai-cli://connect/코드 를 열면(브라우저가 '열기'를 물음) 이 컴퓨터의 처리기가 /approve로 그 코드를 허락 → 웹앱이 /pair?code=로 암호를 받음 */
+ if(req.method==='POST'&&url==='/pair'&&/^[a-z0-9]{16,64}$/.test(code)){const t=OKC.get(code);if(t&&Date.now()-t<120000){OKC.delete(code);console.log(`[${new Date().toLocaleTimeString()}] 연결(주소 처리기 허락)`);return send(res,200,{token:TOKEN})}return send(res,202,{pending:true})}
+ if(req.method==='POST'&&url==='/pair'){if(auth===TOKEN)return send(res,200,{token:TOKEN});if(Date.now()-PAIRNO<20000)return err(res,429,'방금 거부되었습니다. 잠시 뒤 다시 시도하세요.');
+  const o=String(req.headers.origin||'(없음)');const who=o==='null'?'이 컴퓨터에서 연 통합 평가 도우미(HTML 파일)':o;
+  PAIR=PAIR||ask(`${who}가 CLI 중계에 연결하려고 합니다.\n허용하면 그 화면의 AI 요청이 이 컴퓨터의 Claude Code·Gemini CLI로 실행됩니다.\n\n직접 연결을 누른 경우에만 [예]를 누르세요.`).finally(()=>setTimeout(()=>PAIR=null,0));
+  PAIR.then(y=>{if(y){console.log(`[${new Date().toLocaleTimeString()}] 연결 허용: ${o}`);send(res,200,{token:TOKEN})}else{PAIRNO=Date.now();console.log('연결 거부: '+o);err(res,403,'이 컴퓨터에서 연결을 허용하지 않았습니다.')}});return}
+ if(auth!==TOKEN)return err(res,401,'중계 암호가 맞지 않습니다. 앱 설정의 API 키 칸에 중계 창에 나온 암호를 넣으세요.');
+ if(req.method==='POST'&&url==='/approve'&&/^[a-z0-9]{16,64}$/.test(code)){OKC.set(code,Date.now());for(const[k,v]of OKC)if(Date.now()-v>120000)OKC.delete(k);return send(res,200,{ok:true})}
+ if(req.method==='POST'&&url==='/quit'){send(res,200,{ok:true});console.log('끄기 요청');setTimeout(()=>process.exit(0),200);return}
+ if(req.method==='GET'&&url==='/v1/models')return send(res,200,{object:'list',data:models().map(id=>({id,object:'model'}))});
+ if(req.method==='POST'&&url==='/v1/chat/completions'){let b='';req.on('data',d=>{b+=d;if(b.length>60e6)req.destroy()});
+  req.on('end',async()=>{let body;try{body=JSON.parse(b)}catch{return err(res,400,'JSON 아님')}
+   await slot();const t0=Date.now();try{const r=await chat(body);console.log(`[${new Date().toLocaleTimeString()}] ${body.model} ${((Date.now()-t0)/1000).toFixed(1)}초 · 대기 ${Q.length}`);
+    send(res,200,{id:'cli-'+Date.now(),object:'chat.completion',model:body.model,choices:[{index:0,message:{role:'assistant',content:r.text},finish_reason:'stop'}],usage:{...r.usage,total_tokens:r.usage.prompt_tokens+r.usage.completion_tokens}})}
+   catch(e){console.log('오류: '+e.message);err(res,e.code||500,e.message)}finally{free()}});return}
+ err(res,404,'없는 주소')}).listen(PORT,'127.0.0.1',()=>{
+ console.log('──────────────────────────────────────────────');
+ console.log(` 통합 평가 도우미 CLI 중계(v${VER})가 켜졌습니다. ${new Date().toLocaleString()}`);
+ console.log(` 서버 주소 : http://127.0.0.1:${PORT}/v1`);
+ console.log(` 중계 암호 : ${TOKEN}   (앱의 🔗 연결 버튼이 자동으로 받아 갑니다)`);
+ console.log(` 쓸 수 있는 CLI: ${[HAS.claude&&'Claude Code(claude)',HAS.gemini&&'Gemini CLI(gemini)'].filter(Boolean).join(', ')||'없음 — claude 또는 gemini를 먼저 설치하세요'}`);
+ console.log('──────────────────────────────────────────────')}).on('error',e=>{console.error(e.code==='EADDRINUSE'?`포트 ${PORT}을(를) 이미 쓰고 있습니다. 중계가 이미 켜져 있는지 확인하세요.`:e.message);process.exit(1)});}
+
+/* ===== v18: 통합 평가 도우미 데스크톱(EvalAI.exe 하나) =====
+   더블클릭 → (처음 한 번 확인) → 이 프로그램이 앱 화면과 Claude CLI 연결을 함께 맡고, Edge 앱 창으로 엽니다. 중계 설치·주소 확인·암호 없음.
+   다시 실행하면 이미 켜진 것을 찾아 창만 엽니다. 아래 v17 기능(--install 중계 설치, evalai-cli:// 주소)도 그대로 둠. */
+const SEA=(()=>{try{const s=require('node:sea');return s.isSea()?s:null}catch{return null}})();
+/* 업데이트: 켤 때 GitHub의 app/version.json을 보고 새 앱 화면(app/index.html)을 받아 %LOCALAPPDATA%\\EvalAI-CLI\\app-cache.html에 둠 → exe를 바꾸지 않아도 새 기능. 연결 프로그램 자체가 바뀌면(exeMin) 앱이 새 exe를 받으라고 알림 */
+const UPD_REPO=process.env.EVALAI_REPO||'aks-sci-lab/exam_manage',UPD_BRANCH='main',UPD_RAW=r=>`https://raw.githubusercontent.com/${UPD_REPO}/${UPD_BRANCH}/${r}`;
+const CACHE=path.join(D,'app-cache.html');let UPD={exeNew:'',notes:'',checked:false};
+const verOf=h=>(/<meta name="evalai-ver" content="([\d.]+)"/.exec(h||'')||[])[1]||'0';
+const vgt=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
+function get(u,ms=5000){return new Promise(ok=>{try{const r=require('https').get(u,{timeout:ms,headers:{'User-Agent':'evalai-desktop','Cache-Control':'no-cache'}},res=>{if(res.statusCode!==200){res.resume();return ok(null)}let b='';res.setEncoding('utf8');res.on('data',d=>b+=d);res.on('end',()=>ok(b))});r.on('timeout',()=>{r.destroy();ok(null)});r.on('error',()=>ok(null))}catch{ok(null)}})}
+async function update(){if(!/^[\w.-]+\/[\w.-]+$/.test(UPD_REPO))return;UPD.checked=true;const j=await get(UPD_RAW('app/version.json')+'?t='+Date.now(),4000);let v=null;try{v=JSON.parse(j)}catch{}if(!v)return;
+ if(v.exeMin&&vgt(v.exeMin,VER)){UPD.exeNew=String(v.exe||v.exeMin);UPD.url=String(v.exeUrl||`https://github.com/${UPD_REPO}/releases/latest`)}UPD.notes=String(v.notes||'');
+ const cur=verOf(appHtml());if(v.app&&vgt(v.app,cur)){const h=await get(UPD_RAW('app/index.html')+'?t='+Date.now(),20000);if(h&&verOf(h)===String(v.app)&&h.length>100000){try{fs.writeFileSync(CACHE+'.tmp',h);fs.renameSync(CACHE+'.tmp',CACHE);APPH=h;console.log('앱 화면 업데이트: '+cur+' → '+v.app)}catch(e){console.log('업데이트 저장 실패: '+e.message)}}}}
+let APPH=null;function appHtml(){if(APPH==null){let e='',c='';try{e=SEA?SEA.getAsset('app.html','utf8'):fs.readFileSync(process.env.EVALAI_HTML||path.join(__dirname,'app.html'),'utf8')}catch{}try{c=fs.readFileSync(CACHE,'utf8')}catch{}APPH=c&&vgt(verOf(c),verOf(e))?c:e}return APPH}
+function openWin(){const url=`http://127.0.0.1:${PORT}/app`;if(!WIN){try{spawn(process.platform==='darwin'?'open':'xdg-open',[url],{detached:true,stdio:'ignore'}).unref()}catch{}return url}
+ const C=[path.join(process.env['ProgramFiles(x86)']||'','Microsoft\\Edge\\Application\\msedge.exe'),path.join(process.env.ProgramFiles||'','Microsoft\\Edge\\Application\\msedge.exe'),path.join(process.env.LOCALAPPDATA||'','Microsoft\\Edge\\Application\\msedge.exe'),path.join(process.env.ProgramFiles||'','Google\\Chrome\\Application\\chrome.exe'),path.join(process.env['ProgramFiles(x86)']||'','Google\\Chrome\\Application\\chrome.exe'),path.join(process.env.LOCALAPPDATA||'','Google\\Chrome\\Application\\chrome.exe')];
+ const b=C.find(p=>{try{return fs.existsSync(p)}catch{return false}});
+ if(b)spawn(b,['--app='+url,'--window-size=1440,920'],{detached:true,stdio:'ignore'}).unref();else spawn('cmd',['/c','start','',url],{detached:true,stdio:'ignore',windowsHide:true}).unref();return url}
+async function desktop(){const CF=path.join(D,'desktop-ok.txt');
+ if(!fs.existsSync(CF)){const y=await ask('통합 평가 도우미(데스크톱)가 이 컴퓨터의 Claude Code를 쓰도록 할까요?\n\n· 출제·문제 코치·채점·세특의 AI 요청(문항, 그리고 채점·세특 때는 학생 답안·보고서)이 이 컴퓨터의 Claude Code(또는 Gemini CLI)를 거쳐 Anthropic·Google로 전송되고, 그 계정 사용량으로 계산됩니다.\n· 이 프로그램은 이 컴퓨터 안(127.0.0.1)에서만 열리고, CLI에는 읽기 도구만 줍니다.\n· 아니요를 누르면 앱은 열리고, AI는 설정에서 API 키로 쓸 수 있습니다.');try{fs.writeFileSync(CF,y?'yes':'no')}catch{}}
+ const i=await alive();if(i&&+i.ver>=18){openWin();return}
+ if(i)await stopIt();logToFile();await update();serve();setTimeout(openWin,400);setInterval(()=>update().catch(()=>{}),6*3600e3)}
+/* v17 중계 모드: --install 설치, --serve 중계만, evalai-cli://start|restart|stop|uninstall|connect, --uninstall */
+const EXE=path.join(D,'evalai-cli.exe'),LOG=path.join(D,'bridge-log.txt'),SELF=process.execPath,{execFileSync}=require('child_process');
+const box=(t,icon='Information')=>{if(!WIN){console.log(t);return}try{const ps=`Add-Type -AssemblyName System.Windows.Forms;$f=New-Object System.Windows.Forms.Form -Property @{TopMost=$true;ShowInTaskbar=$false};[void][System.Windows.Forms.MessageBox]::Show($f,'${t.replace(/'/g,"''")}','통합 평가 도우미 CLI 중계','OK','${icon}')`;execFileSync('powershell',['-NoProfile','-STA','-WindowStyle','Hidden','-EncodedCommand',Buffer.from(ps,'utf16le').toString('base64')],{windowsHide:true})}catch{}};
+const reg=(...a)=>{try{execFileSync('reg',a,{windowsHide:true,stdio:'ignore'});return true}catch{return false}};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function req(method,p){return new Promise(ok=>{let tok='';try{tok=fs.readFileSync(TF,'utf8').trim()}catch{}
+ const r=http.request({host:'127.0.0.1',port:PORT,path:p,method,headers:{Authorization:'Bearer '+tok},timeout:1500},res=>{let b='';res.on('data',d=>b+=d);res.on('end',()=>{try{ok(JSON.parse(b))}catch{ok(null)}})});r.on('error',()=>ok(null));r.on('timeout',()=>{r.destroy();ok(null)});r.end()})}
+const alive=async()=>{const d=await req('GET','/');return d&&d.app==='eval-ai-cli-bridge'?d:null};
+async function stopIt(){if(!await alive())return;await req('POST','/quit');for(let i=0;i<20&&await alive();i++)await sleep(200)}
+function startBg(){const exe=fs.existsSync(EXE)?EXE:SELF;spawn(exe,['--serve'],{detached:true,stdio:'ignore',windowsHide:true,cwd:D}).unref()}
+async function startIt(){if(await alive())return true;startBg();for(let i=0;i<25;i++){await sleep(200);if(await alive())return true}return false}
+function logToFile(){try{const st=fs.statSync(LOG);if(st.size>2e6)fs.renameSync(LOG,LOG+'.old')}catch{}const w=(...a)=>{try{fs.appendFileSync(LOG,a.map(String).join(' ')+'\n')}catch{}};console.log=w;console.error=w}
+async function install(){
+ if(!WIN){box('설치 프로그램은 Windows용입니다. macOS·리눅스에서는 node ai-cli-bridge.js로 실행하세요.');return}
+ if(!await ask('통합 평가 도우미 CLI 중계를 이 컴퓨터에 설치할까요?\n\n설치하면\n· Windows에 로그인할 때 중계가 자동으로 켜집니다(창 없음).\n· 웹앱의 [🔗 Claude CLI 연결] 버튼이 evalai-cli:// 주소로 중계를 켜고 연결합니다(그때 브라우저가 열기를 한 번 더 묻습니다).\n· 연결한 웹앱의 AI 요청이 이 컴퓨터의 Claude Code(또는 Gemini CLI)로 실행됩니다. 중계는 이 컴퓨터 안(127.0.0.1)에서만 열리고, CLI에는 읽기 도구만 줍니다.\n\n제거: Windows 설정 → 앱 → 통합 평가 도우미 CLI 중계'))return
+ await stopIt();
+ if(path.resolve(SELF).toLowerCase()!==path.resolve(EXE).toLowerCase()){let ok=false;for(let i=0;i<10&&!ok;i++){try{fs.copyFileSync(SELF,EXE);ok=true}catch{await sleep(400)}}if(!ok){box('설치 파일을 복사하지 못했습니다. 중계가 켜져 있으면 작업 관리자에서 evalai-cli를 끄고 다시 실행하세요.','Error');return}}
+ const q=`"${EXE}"`;
+ reg('add','HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run','/v','EvalAI-CLI','/t','REG_SZ','/d',`${q} --serve`,'/f');
+ reg('add','HKCU\\Software\\Classes\\evalai-cli','/ve','/t','REG_SZ','/d','URL:EvalAI CLI 중계','/f');
+ reg('add','HKCU\\Software\\Classes\\evalai-cli','/v','URL Protocol','/t','REG_SZ','/d','','/f');
+ reg('add','HKCU\\Software\\Classes\\evalai-cli\\shell\\open\\command','/ve','/t','REG_SZ','/d',`${q} "%1"`,'/f');
+ const U='HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\EvalAI-CLI';
+ reg('add',U,'/v','DisplayName','/t','REG_SZ','/d','통합 평가 도우미 CLI 중계','/f');reg('add',U,'/v','DisplayVersion','/t','REG_SZ','/d',VER,'/f');reg('add',U,'/v','Publisher','/t','REG_SZ','/d','통합 평가 도우미','/f');
+ reg('add',U,'/v','UninstallString','/t','REG_SZ','/d',`${q} --uninstall`,'/f');reg('add',U,'/v','DisplayIcon','/t','REG_SZ','/d',EXE,'/f');reg('add',U,'/v','NoModify','/t','REG_DWORD','/d','1','/f');
+ const on=await startIt();const cli=has(CLAUDE)||has(GEMINI);
+ box(`${on?'설치를 마쳤고 CLI 중계가 켜졌습니다.':'설치는 마쳤지만 중계가 켜지지 않았습니다. 앱의 [▶ 중계 켜기]를 눌러 보세요.'}\n\n앞으로 Windows에 로그인할 때마다 자동으로 켜지고, 웹앱의 버튼으로 켜고 끌 수 있습니다.\n\n${cli?'앱으로 돌아가 [🔗 이 앱과 연결]을 누른 뒤, 뜨는 허용 창에서 [예]를 누르세요.':'⚠ claude(Claude Code) 또는 gemini 명령을 찾지 못했습니다. Claude Code를 설치하고 한 번 로그인한 뒤 앱에서 [↻ 다시 찾기]를 누르세요.'}\n\n제거: Windows 설정 → 앱 → 통합 평가 도우미 CLI 중계`,on?'Information':'Warning')}
+async function uninstall(quiet){if(!WIN)return;await stopIt();
+ reg('delete','HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run','/v','EvalAI-CLI','/f');reg('delete','HKCU\\Software\\Classes\\evalai-cli','/f');reg('delete','HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\EvalAI-CLI','/f');
+ for(const f of[TF,LOG,LOG+'.old'])try{fs.unlinkSync(f)}catch{}
+ /* 실행 중인 자기 파일은 바로 못 지움 → 잠시 뒤 cmd가 폴더를 지움 */
+ spawn('cmd',['/c',`ping -n 3 127.0.0.1 >nul & rmdir /s /q "${D}"`],{detached:true,stdio:'ignore',windowsHide:true}).unref();
+ if(!quiet)box('CLI 중계를 끄고 지웠습니다.')}
+(async()=>{const a=process.argv.slice(2).filter(x=>!/^--?$/.test(x)),u=a.find(x=>/^evalai-cli:/i.test(x));
+ if(a.includes('--serve')){logToFile();return serve()}
+ if(a.includes('--install'))return install();
+ if(u){const act=(/^evalai-cli:\/*([a-z]+)/i.exec(u)||[])[1]?.toLowerCase()||'start';
+  if(act==='connect'){const c=(/^evalai-cli:\/*connect\/([a-z0-9]{16,64})/i.exec(u)||[])[1];const on=await startIt();if(on&&c){for(let i=0;i<5;i++){if(await req('POST','/approve?code='+c.toLowerCase()))break;await sleep(300)}}else if(!on)box('CLI 중계를 켜지 못했습니다. 다시 설치해 보세요.','Error');return}
+  if(act==='stop')return stopIt();if(act==='restart'){await stopIt();return startIt()}if(act==='uninstall')return uninstall();return startIt()}
+ if(a.includes('--uninstall'))return uninstall();
+ if(a.includes('--foreground')||!WIN)return serve();/* macOS·리눅스, 또는 화면에 기록을 보며 실행 */
+ return desktop()})();
