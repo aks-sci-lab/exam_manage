@@ -5,5 +5,5 @@
  "exeUrl": "https://github.com/aks-sci-lab/exam_manage/raw/main/release/EvalAI.zip",
  "notes": "v24 보안 업데이트: 조작한 PDF 막기, 외부 라이브러리 무결성 확인, 업데이트 서명 확인, CLI 경로 지정 제한, 다른 사이트 요청 거부, 예전 CLI 중계 자동 정리. 데스크톱 프로그램(exe)도 새로 받아야 합니다.",
  "sha256": "f0c6291cf66fc545c57aa874beddd29a386b7f5b6cccca21a60865d49bae2463",
- "exeZipSha256": "337a29f9255f1943fab13ff7205338a333bc827af8fe5b4d0d15ebcbe857d60d"
+ "exeZipSha256": "73a09d9c29098201258b92b0a2b1a733556ad77cd268a82f09202c0d7c57fcbd"
 }

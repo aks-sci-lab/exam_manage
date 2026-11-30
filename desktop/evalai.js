@@ -87,8 +87,9 @@ async function chat(body){const id=String(body.model||'');const[tool,model]=id.s
    let j=null;
    if(!LEGACY){try{out=await exec(CLAUDE,NEW,sj,dir);for(const l of out.split(/\r?\n/)){try{const o=JSON.parse(l);if(o&&o.type==='result')j=o}catch{}}if(!j)throw new Error('Claude CLI 응답을 읽지 못했습니다: '+out.slice(0,200))}
     catch(e){if(!/unknown option|input-format/i.test(e.message))throw e;LEGACY=true;console.log('(예전 Claude Code — 옛 방식으로 호출합니다. claude update 를 권장합니다)')}}
-   if(LEGACY){const p2=prompt+(imgs.length?`\n\n[첨부 이미지] 이 폴더의 다음 파일을 Read 도구로 열어 보고 답하세요: ${imgs.join(', ')}`:'');
-    out=await exec(CLAUDE,['-p','--output-format','json','--model',model,'--max-turns',String(imgs.length?imgs.length+3:2),'--allowedTools','Read','--disallowedTools','Bash','Edit','Write','WebFetch','WebSearch','NotebookEdit','Glob','Grep','Task'],p2,dir);try{j=JSON.parse(out)}catch{}}if(j&&j.is_error)throw new Error('Claude CLI: '+String(j.result||j.subtype||'오류').slice(0,300));
+   /* 아주 예전 Claude Code: 파일 읽기 도구까지 모두 막고 글만 보냄. 이미지는 보내지 않고 업데이트를 안내 */
+   if(LEGACY){if(imgs.length)throw Object.assign(new Error('이 컴퓨터의 Claude Code가 너무 예전 판이라 이미지를 안전하게 보낼 수 없습니다. 명령 프롬프트에서 claude update 를 실행한 뒤 다시 하세요.'),{code:400});
+    out=await exec(CLAUDE,['-p','--output-format','json','--model',model,'--max-turns','1','--disallowedTools','Read','Bash','Edit','Write','WebFetch','WebSearch','NotebookEdit','Glob','Grep','Task','LS','MultiEdit','TodoWrite'],prompt,dir);try{j=JSON.parse(out)}catch{}}if(j&&j.is_error)throw new Error('Claude CLI: '+String(j.result||j.subtype||'오류').slice(0,300));
    const text=j?String(j.result??''):out;const u=j?.usage||{};return{text,usage:{prompt_tokens:(u.input_tokens||0)+(u.cache_read_input_tokens||0)+(u.cache_creation_input_tokens||0),completion_tokens:u.output_tokens||0}}}
   else{/* v21: Gemini CLI도 명령 실행·파일 쓰기·웹 도구를 빼고 실행(작업 폴더 설정). 읽기는 Gemini가 작업 폴더(임시 폴더) 안으로 제한함 */
    const GX=['run_shell_command','write_file','replace','web_fetch','google_web_search','save_memory'];
