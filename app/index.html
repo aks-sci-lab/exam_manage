@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>통합 평가 도우미</title>
-<meta name="evalai-ver" content="38.0">
+<meta name="evalai-ver" content="38.1">
 <!-- v24 보안: 외부 라이브러리는 무결성 값(integrity)이 맞을 때만 실행, CSP로 허용한 곳에만 연결 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://api.anthropic.com https://generativelanguage.googleapis.com https://*.apigw.ntruss.com https://*.apigw.fin-ntruss.com https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css" integrity="sha384-STKhRt1NV3HXjdmg+AShIj4xPalD60MD7yH6ukZ6j92lz4b5f/7O/FB+LFVBipAU" crossorigin="anonymous">
@@ -1133,7 +1133,7 @@ function tg(i){const p=S.pages[i];p.skip=!p.skip;if(!p.skip&&p.blank){p.blank=nu
 const expN=c=>{if(S.pps>1)return S.pps;const M={};for(const p of S.pages)if(!p.skip&&clsOf(p)===c)M[pgN(p)]=(M[pgN(p)]||0)+1;const A=Object.entries(M).sort((a,b)=>b[1]-a[1]);return A.length?+A[0][0]:1};
 let ORD=new WeakMap(),PGI=null,PGW=false;const SIG=new Map();
 function pgIssues(i){const p=S.pages[i],W=[];if(!p||p.skip)return W;const n=pgN(p),e=expN(clsOf(p));
- if(n<e)W.push(`쪽 부족 (${n}/${e}쪽)`);if(pfOn()){const A=PF.absOf(p).filter(k=>S.sheet.use.includes(k));if(A.length)W.push(`📭 ${A.join('·')}쪽 미제출(차시) — 그 쪽 요소는 최저 수준으로 채점`)}if(n>e)W.push(`쪽이 많음 (${n}/${e}쪽) — 다른 학생 쪽이 섞였을 수 있음`);
+ if(n<e)W.push(`쪽 부족 (${n}/${e}쪽)`);if(pfOn()){const A=PF.absOf(p).filter(k=>S.sheet.use.includes(k));if(A.length)W.push(`📭 ${A.join('·')}쪽 미제출(차시) — 그 쪽 요소는 최저 수준으로 채점`)}if(n>e)W.push(`쪽이 많음 (${n}/${e}쪽) — 다른 학생 쪽이 섞였을 수 있음${S.pps>1&&rgNeed()?' (쪽수를 바꿨다면 위의 ↻ 다시 묶기)':''}`);
  const o=ORD.get(p);if(o?.bad?.length)W.push(`순서 의심: ${o.bad.map(([k,j])=>`${k}쪽이 ${j}쪽 양식과 더 비슷`).join(', ')}`);
  const L=layout(p);if(L)for(const q of S.qs){if(!L[q.id])continue;const r=p.res[q.id];if(r?.miss?.length)W.push(`${q.id}번 캡처 실패: ${r.miss.join('·')}쪽이 없음`);else if(r&&!r.crop&&r.key!==undefined)W.push(`${q.id}번 캡처 없음`)}
  return W}
@@ -1155,7 +1155,7 @@ function pgOpen(i){PGI=i??null;PGW=false;pgRender();if(!$('#pgd').open)$('#pgd')
 function pgRender(){const I=S.pages.map((p,i)=>i).filter(i=>{const p=S.pages[i];return(PGI==null?inCls(p):i===PGI)&&(PGW=='bk'?p.skip&&p.blank:!PGW||p.skip||pgIssues(i).length)});
  const nb=pgBad(),c=S.cur;
  $('#pgh').innerHTML=`${c?`<b>${esc(c)}</b>`:'<b>전체 학급</b>'} · 학생 ${S.pages.filter(p=>!p.skip&&inCls(p)).length}명 · 학생 한 명 ${S.pps>1?`<b>${S.pps}쪽</b>(3단계에서 정함)`:'쪽수: 학급에서 가장 많은 쪽수 기준'} · <span style="color:${nb?'#b45309':'#15803d'}">${nb?`⚠ 확인할 학생 ${nb}명`:'✔ 문제 없음'}</span>${(()=>{const b=S.pages.filter(p=>p.skip&&p.blank&&inCls(p)).length;return b?` · 🧻 빈 쪽으로 제거 ${b}쪽 <label><input type="checkbox" ${PGW=='bk'?'checked':''} onchange="PGW=this.checked?'bk':false;pgRender()"> 빈 쪽만 보기</label>`:''})()}
-  <span style="flex:1"></span>${PGI!=null?'<button class="btn ghost sm" onclick="pgOpen()">학급 전체 보기</button>':`<label><input type="checkbox" ${PGW===true?'checked':''} onchange="PGW=this.checked;pgRender()"> ⚠ 확인할 학생·제외 쪽만</label>`} <button class="btn ghost sm" onclick="go(async()=>{SIG.clear();await pgCheck();pgRender()})" title="같은 쪽 번호끼리 모양을 비교해 순서가 바뀐 쪽을 찾습니다(AI 호출 없음)">🔍 쪽 순서 다시 점검</button>`;
+  <span style="flex:1"></span>${PGI!=null?'<button class="btn ghost sm" onclick="pgOpen()">학급 전체 보기</button>':`<label><input type="checkbox" ${PGW===true?'checked':''} onchange="PGW=this.checked;pgRender()"> ⚠ 확인할 학생·제외 쪽만</label>`} ${PGI==null&&S.pps>=1&&rgNeed()?`<button class="btn sm" onclick="if(confirm('올린 답안지를 학생 한 명 '+S.pps+'쪽씩 다시 묶을까요? 손으로 고친 묶음도 다시 묶이고, 묶음이 바뀐 학생은 채점 결과를 비웁니다.'))go(async()=>{await regroup(S.pps)})" title="3단계에서 정한 쪽수(${S.pps}쪽)로 올린 순서대로 다시 묶습니다">↻ ${S.pps}쪽씩 다시 묶기</button> `:''}<button class="btn ghost sm" onclick="go(async()=>{SIG.clear();await pgCheck();pgRender()})" title="같은 쪽 번호끼리 모양을 비교해 순서가 바뀐 쪽을 찾습니다(AI 호출 없음)">🔍 쪽 순서 다시 점검</button>`;
  $('#pgb').innerHTML=I.map(i=>{const p=S.pages[i],G=pgsOf(p),W=pgIssues(i),o=ORD.get(p),bk=new Set((o?.bad||[]).map(x=>x[0]));
   if(p.skip&&p.blank)return`<div class="pgs sk bk"><div class="h"><img src="${p.img}" style="height:120px;cursor:zoom-in;border:1px solid var(--line2)" onclick="zoomPage(${i})" title="크게 보기 — 흐린 필기가 있는지 확인"><div style="display:grid;gap:2px"><b>🧻 빈 쪽으로 제거됨</b><small>${esc(clsOf(p))} · ${esc(p.file)} ${p.idx}쪽 · ${esc(BKWHY[p.blank.why]||'빈 쪽')} · 잉크 ${bkPct(p.blank.ink)}</small>${prevStu(i)>=0?`<small>앞 학생: ${esc(lab(prevStu(i)))}</small>`:''}</div><span style="flex:1"></span>${prevStu(i)>=0?`<button class="btn sm" onclick="pgAttach(${i})" title="빈 쪽이 아니면: 바로 앞 학생의 마지막 쪽으로 되돌립니다">↩ 복원 (앞 학생 끝에)</button>`:''}<button class="btn ghost sm" onclick="tg(${i});pgRender()" title="따로 한 학생으로 포함">포함(새 학생으로)</button></div></div>`;
   if(p.skip)return`<div class="pgs sk"><div class="h"><b>${esc(clsOf(p))} 제외 쪽</b><small>${esc(p.file)} ${p.idx}쪽</small><img src="${p.img}" style="height:60px;cursor:zoom-in" onclick="zoomPage(${i})"><span style="flex:1"></span><button class="btn ghost sm" onclick="pgAttach(${i})" title="이 쪽을 바로 앞 학생의 마지막 쪽으로 붙입니다">⤴ 앞 학생 끝에 붙이기</button><button class="btn ghost sm" onclick="tg(${i});pgRender()">포함(새 학생으로)</button></div></div>`;
@@ -1164,6 +1164,48 @@ function pgRender(){const I=S.pages.map((p,i)=>i).filter(i=>{const p=S.pages[i];
 const prevStu=i=>{const c=clsOf(S.pages[i]);for(let j=i-1;j>=0;j--){const p=S.pages[j];if(clsOf(p)!==c)continue;if(!p.skip)return j}return-1};
 const nextStu=i=>{const c=clsOf(S.pages[i]);for(let j=i+1;j<S.pages.length;j++){const p=S.pages[j];if(clsOf(p)!==c)continue;if(!p.skip)return j}return-1};
 const hasWork=p=>Object.values(p.res||{}).some(r=>r.text||r.rv||r.tok||r.idk);
+/* ===== v38.1 학생 한 명 쪽수를 바꾸면 이미 올린 답안지를 새 쪽수로 다시 묶기 =====
+   (예전에는 S.pps만 바뀌고 묶음은 그대로라 '쪽이 많음 (5/3쪽)' 경고가 학생마다 뜸)
+   수행평가는 활동지 양식의 쪽 자리(S.sheet)도 같은 수로 맞춤: 줄이면 채점에 쓰는 쪽을 먼저 남김.
+   쪽이 그대로인 학생(채점에 쓰는 쪽의 그림이 같은 자리)은 채점 결과를 그대로 두고, 바뀐 학생만 결과를 비움.
+   📭 미제출 자리 그림은 다시 묶을 때 버리고 새 자리 맞춤으로 다시 만듦. 제외한 쪽(빈 쪽 등)은 그대로 둠. */
+function sheetResize(P){const sh=S.sheet;if(!sh||!(P>=1))return null;const n=Math.max(sh.pps||0,sh.n||0,(sh.th||[]).length);
+ if(P===sh.pps||P>=n){sh.pps=P;return[...Array(Math.min(P,n)).keys()]}
+ const all=[...Array(n).keys()],U=sh.use||[],keep=[...all.filter(k=>U.includes(k+1)),...all.filter(k=>!U.includes(k+1))].slice(0,P).sort((a,b)=>a-b),nw=k=>keep.indexOf(k-1)+1;
+ sh.use=U.filter(k=>nw(k)>0).map(nw);if(!sh.use.length)sh.use=[1];
+ sh.masks=(sh.masks||[]).filter(m=>nw(m.pg)>0).map(m=>({...m,pg:nw(m.pg)}));
+ if(sh.th)sh.th=keep.map(k=>sh.th[k]).filter(Boolean);sh.n=Math.min(sh.n||P,P);sh.pps=P;sh.at=Date.now();PF.autoTpl();return keep}
+const rgNeed=()=>(S.grp||'seq')=='seq'&&(S.pps??1)>=1&&S.pages.some(p=>!p.skip&&pgN(p)!==(S.pps||1));
+async function regroup(N){if(!(N>=1))return;const keep=pfOn()?sheetResize(N):null,same=!keep||keep.every((k,j)=>k===j);
+ const U=pfOn()?S.sheet.use:[...Array(N).keys()].map(k=>k+1);
+ const st=new Map(),first=new Map(),out=[];let nOld=0;
+ const PFN=pfOn()&&N>=2,WB=PFN&&(S.sheet.th||[]).length>=N;/* 빈 쪽은 모든 자리에 양식 그림이 있을 때만 다시 넣음(그림 없는 새 자리는 다른 학생 쪽을 끌어올 수 있음) */
+ S.pages.forEach((p,i)=>{if(p.skip&&p.blank&&WB&&!p.more){const g=pgRec(p),c=clsOf(p),key=c+'\u0001'+(g.n>1?g.file:'');if(!st.has(key))st.set(key,[]);st.get(key).push({rec:g,cls:c,o:i,ink:p.blank.ink,wb:p});return}/* 빈 쪽으로 뺀 쪽도 다시 자리 맞춤에 넣음(빈 뒷면 자리가 생기면 들어가고, 아니면 다시 빠짐) */
+  if(p.skip){out.push({o:i,p});return}nOld++;const L=pgsOf(p).map(pgRec);first.set(L.find(g=>!g.absent)?.imgId,{p,L});
+  L.forEach((g,k)=>{if(g.absent)return;const c=clsOf(p),key=c+'\u0001'+(g.n>1?g.file:'');if(!st.has(key))st.set(key,[]);st.get(key).push({rec:g,cls:c,o:i+k/100})})});
+ let BK=0,XTR=0,ALF=0,chg=0,abs=0;const add=(L,cls,o)=>{const f=L.find(g=>!g.absent),old=first.get(f?.imgId);
+  if(old&&same&&(pfOn()||old.L.length===L.length)&&U.every(u=>{const a=old.L[u-1],b=L[u-1];return a&&b&&(a.absent?b.absent:a.imgId===b.imgId)})){setPgs(old.p,L);ORD.delete(old.p);out.push({o,p:old.p});return}
+  const p={cls,skip:false,layout:null,res:{},grp:1};setPgs(p,L);if(old&&old.L[0]?.imgId===L[0]?.imgId){for(const k of['stu','hd','cls'])if(old.p[k]!==undefined)p[k]=old.p[k]}
+  chg++;out.push({o,p})};
+ for(const A of st.values()){A.sort((a,b)=>(a.rec.n>1?a.rec.idx-b.rec.idx:0)||a.o-b.o);
+  if(PFN){const R=await PF.align(A,'seq',N);
+   if(R){const bt=PF.blankT(A.map(a=>a.ink));for(const it of R.drops){const bl=(it.ink??1)<bt;if(bl)BK++;else XTR++;out.push({o:it.o,p:{...it.rec,cls:it.cls,skip:true,layout:null,res:{},grp:1,...(bl?{blank:{ink:it.ink,why:'back'}}:{})}})}
+    for(const g of R.G){const f=g.find(Boolean),L=[];for(let k=0;k<N;k++){if(g[k])L.push(g[k].rec);else{L.push(await PF.absRec(f.rec.w,f.rec.h,k+1));abs++}}add(L,f.cls,f.o)}continue}
+   ALF++;/* 쪽 모양으로 못 맞추면: 빈 쪽을 빼야 N쪽씩 딱 나뉠 때만 빈 쪽을 빼고 N쪽씩 */
+   for(const it of A.filter(x=>x.wb)){A.splice(A.indexOf(it),1);out.push({o:it.o,p:it.wb})}/* 원래 빈 쪽으로 뺀 쪽은 그대로 뺌 */
+   if(A.length%N){const bt=PF.blankT(A.map(a=>a.ink)),B=A.filter(a=>(a.ink??1)<bt);if(B.length&&(A.length-B.length)%N===0){for(const it of B){A.splice(A.indexOf(it),1);BK++;out.push({o:it.o,p:{...it.rec,cls:it.cls,skip:true,layout:null,res:{},grp:1,blank:{ink:it.ink,why:'back'}}})}}}}
+  for(let k=0;k<A.length;k+=N){const g=A.slice(k,k+N);add(g.map(x=>x.rec),g[0].cls,g[0].o)}}
+ out.sort((a,b)=>a.o-b.o);S.pages=out.map(x=>x.p);ORD=new WeakMap();SIG.clear();
+ const P=S.pages.filter(p=>!p.skip);let n=0;for(const p of P){if(!p.res||Object.keys(p.res).length)continue;if(layout(p)){msg(`다시 묶은 학생 답안 캡처 중… ${++n}명`);await crop(p)}}
+ const ok=await save();if(ok)gcImgs();render();if($('#pgd').open)pgRender();
+ const odd=P.filter(p=>pgN(p)!==N).length;
+ msg(`학생 한 명 ${N}쪽으로 다시 묶었습니다: 학생 ${nOld}명 → ${P.length}명${chg?` · 묶음이 바뀐 학생 ${chg}명(채점 결과를 비움 — 다시 채점하세요)`:' · 채점 결과는 그대로'}${abs?` · 📭 빈 자리 ${abs}쪽`:''}${BK?` · 빈 뒷면 ${BK}쪽 뺌`:''}${XTR?` · ⚠ 자리를 못 찾은 쪽 ${XTR}쪽(제외 쪽으로 둠)`:''}${ALF?` · ⚠ 쪽 모양이 잘 구별되지 않아 올린 순서대로 ${N}쪽씩 묶음`:''}${odd?` · ⚠ 쪽수가 다른 학생 ${odd}명`:''}. 📑 쪽 묶음 확인에서 확인하세요.`);
+ return{chg,odd}}
+/* 3단계 '학생 한 명 답안지'를 바꿀 때: 이미 올린 답안지가 있으면 다시 묶을지 묻고 다시 묶음 */
+function ppsSet(v){const old=S.pps??1;S.pps=v;if(v<2&&(S.grp||'seq')=='seq')S.grp='seq';
+ if(v!==old&&v>=1&&rgNeed()){const n=S.pages.filter(p=>!p.skip).length,w=S.pages.some(p=>!p.skip&&hasWork(p));
+  if(confirm(`이미 올린 답안지(학생 ${n}명)를 학생 한 명 ${v}쪽으로 다시 묶을까요?\n\n· 올린 순서(파일·쪽 번호)대로 다시 묶습니다${pfOn()?'. 수행평가는 쪽 모양으로 자리를 맞추고 빈 뒷면은 뺍니다':''}.\n· 📑 쪽 묶음 확인에서 손으로 고친 묶음도 다시 묶입니다.${w?'\n· 채점에 쓰는 쪽이 그대로인 학생은 채점 결과를 그대로 두고, 묶음이 바뀐 학생만 결과를 비웁니다.':''}\n\n[취소]를 누르면 쪽수만 바꾸고 묶음은 그대로 둡니다(나중에 📑 쪽 묶음 확인의 "다시 묶기"로 할 수 있음).`))return go(async()=>{await regroup(v)})}
+ if(pfOn()&&v>=1&&!S.pages.some(p=>!p.skip))sheetResize(v);save();render()}/* 취소했으면 양식 자리는 그대로(다시 묶을 때 맞춤) */
 /* 쪽이 바뀐 학생: 캡처를 다시 자르고, 이미 전사했던 답은 '영역 바뀜'(다시 전사 대상)으로 */
 function pgDirty(P,note){for(const p of P){ORD.delete(p);p.grp=1;for(const r of Object.values(p.res||{}))if(r.key)r.key='~'+r.key}
  go(async()=>{for(const p of P)if(S.pages.includes(p)&&!p.skip&&layout(p))await crop(p);const ok=await save();if(ok)gcImgs();pgRender();msg((note||'쪽 묶음을 고쳤습니다.')+layApplied())})}
@@ -1745,7 +1787,7 @@ function stepPanelHtml(k){const I=stepInfo();
  case 3:{const N=S.pps??1,G=S.grp||'seq',nb=I.pages?pgBad():0,mp=S.pages.some(p=>!p.skip&&pgN(p)>1);
   const GD={seq:N>1?`학급 전체를 스캔한 PDF 한 파일이면 1~${N}쪽이 첫 학생, 다음 ${N}쪽이 둘째 학생… 순서로 묶습니다. 학생별 이미지 여러 장이면 파일 이름 순서대로 ${N}장씩 묶습니다.`:'한 쪽 = 학생 한 명(예전 방식). 여러 쪽짜리 PDF는 파일 이름이 학급 이름이 됩니다.',file:'학생 한 명의 답안지를 PDF 하나(또는 이미지 하나)로 스캔한 경우: 파일 하나 = 학생 한 명. 쪽수가 학생마다 달라도 됩니다.',name:'이미지 파일 이름 끝 번호를 쪽 번호로 봅니다: 3반_05_1.jpg · 3반_05_2.jpg → "3반_05" 학생의 1·2쪽.'};
   return H('답안지 업로드','학급별 PDF 또는 학생별 이미지 · 학생 한 명이 여러 쪽이어도 됩니다')+`<div class="d">올리기 전에 <b>학생 한 명의 답안지 쪽수</b>와 <b>묶는 방법</b>을 고르세요. 표지 등 제외할 쪽은 설정의 "제외할 쪽"에서 정합니다. 올린 뒤 <b>📑 쪽 묶음 확인</b>에서 쪽 순서를 바꾸거나, 다른 학생으로 옮기거나, 나누고 합칠 수 있습니다.</div>
-  <div class="f">학생 한 명 답안지 <select onchange="S.pps=+this.value;if(S.pps<2&&(S.grp||'seq')=='seq')S.grp='seq';save();render()">${[[1,'1쪽 (기본)'],[2,'2쪽'],[3,'3쪽'],[4,'4쪽'],[5,'5쪽'],[6,'6쪽'],[8,'8쪽'],[10,'10쪽'],[0,'학생마다 다름']].map(([v,t])=>`<option value="${v}"${N==v?' selected':''}>${t}</option>`).join('')}</select>
+  <div class="f">학생 한 명 답안지 <select onchange="ppsSet(+this.value)">${[[1,'1쪽 (기본)'],[2,'2쪽'],[3,'3쪽'],[4,'4쪽'],[5,'5쪽'],[6,'6쪽'],[8,'8쪽'],[10,'10쪽'],[0,'학생마다 다름']].map(([v,t])=>`<option value="${v}"${N==v?' selected':''}>${t}</option>`).join('')}</select>
    묶는 방법 <select onchange="S.grp=this.value;save();render()">${[['seq',N>1?`올린 순서대로 ${N}쪽씩`:'한 쪽 = 학생 한 명'],['file','파일 하나 = 학생 한 명'],['name','파일 이름으로 (…_1, …_2)']].map(([v,t])=>`<option value="${v}"${G==v?' selected':''}>${t}</option>`).join('')}</select></div>
   <p class="hint">${GD[G]}${N===0&&G=='seq'?' <b style="color:#b45309">쪽수가 학생마다 다르면 "파일 하나 = 학생 한 명"이나 "파일 이름으로"를 고르세요.</b>':''}</p>
   <div class="acts">${fileBtn('📥 답안지 업로드','','.pdf,image/*','upPages([...this.files]).then(()=>NM.run()).then(()=>DUP.scan()).then(()=>render())',1)}<button class="btn ghost" onclick="pgOpen()">📑 쪽 묶음 확인${nb?` ⚠${nb}`:''}</button><button class="btn ghost" onclick="skOpen()">쪽 선택(제외)…</button></div>${I.pages?`<div class="${nb?'warnl':'okl'}">${classes().length}개 학급 · 학생 ${I.pages}명${mp?` · 여러 쪽 학생 ${S.pages.filter(p=>!p.skip&&pgN(p)>1).length}명`:''}${nb?` · ⚠ 쪽 부족·순서 의심·캡처 실패 ${nb}명 — 📑 쪽 묶음 확인`:''}</div>`:''}`}
@@ -2804,7 +2846,8 @@ var PF={
  async edSave(){const E=PF.ED;if(!E.use.length)return alert('채점에 쓸 쪽을 하나 이상 고르세요.');if(Math.max(...E.use)>E.pps)return alert(`채점에 쓰는 쪽(${Math.max(...E.use)}쪽)이 학생 한 명 스캔 쪽수(${E.pps}쪽)보다 큽니다.`);
   if(!E.masks.length&&!confirm('개인정보 가림 칸이 없습니다. 학번·이름이 AI로 보내질 수 있습니다. 그대로 저장할까요?'))return;
   const old=S.sheet;S.sheet={name:E.name,n:E.n,pps:E.pps,use:E.use.slice().sort((a,b)=>a-b),masks:E.masks.map(m=>({pg:m.pg,x:+(+m.x).toFixed(4),y:+(+m.y).toFixed(4),w:+(+m.w).toFixed(4),h:+(+m.h).toFixed(4)})),th:E.th,text:E.text||old?.text||'',at:Date.now()};
-  S.pps=S.sheet.pps;S.grp=S.sheet.pps>1?'seq':(S.grp||'seq');PF.autoTpl();$('#pfd').close();await save();render();
+  const op=S.pps;S.pps=S.sheet.pps;S.grp=S.sheet.pps>1?'seq':(S.grp||'seq');PF.autoTpl();$('#pfd').close();await save();render();
+  if(op!==S.pps&&rgNeed()&&confirm(`학생 한 명 쪽수를 ${S.pps}쪽으로 바꿨습니다. 이미 올린 답안지도 ${S.pps}쪽씩 다시 묶을까요?\n(묶음이 바뀐 학생은 채점 결과를 비웁니다. [취소]하면 나중에 📑 쪽 묶음 확인의 "다시 묶기"로 할 수 있습니다.)`))await regroup(S.pps);
   if(S.pages.some(p=>!p.skip)){recropAll()}
   if(S.plan?.areas?.length>1&&!old){const k=PF.best(S.plan.areas);if(k!==S.plan.pick)PF.pick(k,true)}
   msg(`활동지 양식을 저장했습니다: 학생 한 명 ${S.sheet.pps}쪽 · 채점 ${S.sheet.use.join('·')}쪽 · 가림 ${S.sheet.masks.length}칸. 학생 활동지를 올리면 바로 채점합니다.`)},
