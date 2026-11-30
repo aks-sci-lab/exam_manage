@@ -13,6 +13,7 @@
 **웹(HTML 파일)**: `app/index.html`을 받아 브라우저로 열고, 첫 화면 ⚙ 기초 설정에서 API 키(Claude·Gemini) 또는 로컬 AI를 고릅니다.
 
 ## 업데이트
+- v36·데스크톱 v25부터: 앱 왼쪽 아래 판 번호 옆 [업데이트 확인]. 새 앱 화면은 [지금 적용](새로 고침만), 새 프로그램은 [지금 업데이트] 한 번 — 프로그램이 서명된 `exeZipSha256`과 같은 zip만 받아 지금 exe를 바꾸고 다시 켭니다(폴더에 쓸 수 없으면 %LOCALAPPDATA%\EvalAI-CLI\EvalAI.exe에 설치하고 바탕화면 바로 가기를 만듦). 앱은 한 시간마다 저절로 확인합니다.
 데스크톱 앱은 켤 때마다 이 저장소의 `app/version.json`을 확인해 새 앱 화면(`app/index.html`)을 받아 씁니다. v21부터는 `app/version.json.sig`의 전자 서명(ed25519)이 맞고 앱 화면의 SHA-256이 `version.json`의 `sha256`과 같을 때만 씁니다. 서명은 `node desktop/sign.js <서명 열쇠>`로 붙이며, 서명 열쇠는 이 저장소에 없습니다. 기능 업데이트는 exe를 바꿀 필요가 없습니다. 연결 프로그램 자체가 바뀔 때만(`exeMin`) 앱이 새 exe를 받으라고 알립니다.
 
 ## 보안 (v24 / 데스크톱 v21)
