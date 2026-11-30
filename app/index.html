@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>통합 평가 도우미</title>
-<meta name="evalai-ver" content="24.0">
+<meta name="evalai-ver" content="25.0">
 <!-- v24 보안: 외부 라이브러리는 무결성 값(integrity)이 맞을 때만 실행, CSP로 허용한 곳에만 연결 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob: https://cdn.jsdelivr.net https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://api.anthropic.com https://generativelanguage.googleapis.com https://*.apigw.ntruss.com https://*.apigw.fin-ntruss.com https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css" integrity="sha384-STKhRt1NV3HXjdmg+AShIj4xPalD60MD7yH6ukZ6j92lz4b5f/7O/FB+LFVBipAU" crossorigin="anonymous">
@@ -80,6 +80,15 @@ body.busy #runb{opacity:.55}
 .tag.ai{background:#ecfeff;color:#0e7490;border-color:#a5f3fc}.tag.man{background:#f5f3ff;color:#6d28d9;border-color:#ddd6fe}.tag.tpl{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}.tag.none{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
 .sum{font-weight:600;color:#065f46;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:999px;padding:1px 12px;font-size:15px}.sum b{font-size:17px}
 .sk{opacity:.6}
+.pfw .pfgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-top:8px}
+body.pfq #listoff{display:none}.pfc>*{min-width:0}.pfc select{max-width:100%}.pfc .acts>*{max-width:100%}.pfrub span{overflow-wrap:anywhere}
+.pfc{min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:8px;align-content:start;background:#fff}.pfc.on{border-color:var(--vio);box-shadow:0 0 0 2px #ede9fe}.pfc.dn{background:#f8fafc}
+.pfh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.pfh b{font-size:17px}.pfh small{color:var(--mut);font-size:13px;flex-basis:100%}.pfn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--vio);color:#fff;font-weight:700;font-size:14px}.pfc.dn .pfn{background:var(--grn)}
+.pfc .acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pfrub{display:grid;gap:2px;font-size:13px;max-height:150px;overflow:auto}.pfrub small{color:var(--mut)}.pfn2{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pfth{display:flex;gap:6px;overflow-x:auto}.pfpg{position:relative;width:92px;flex:none;cursor:pointer;border:1px solid var(--line2)}.pfpg img{width:100%;display:block}.pfpg.off{opacity:.45}.pfpg i{position:absolute;background:#dc262688;border:1px solid #dc2626}.pfpg small{position:absolute;left:0;right:0;bottom:0;background:#0f172acc;color:#fff;font-size:11px;text-align:center}
+.pfeg{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}.pfe{flex:none;width:min(275px,80vw)}.pfe.off .pfei{opacity:.45}.pfet{display:flex;gap:4px;align-items:center;font-size:14px;margin-bottom:3px;cursor:pointer}
+.pfei{position:relative;border:1px solid var(--line2);cursor:crosshair;touch-action:none;user-select:none}.pfei img{width:100%;display:block;pointer-events:none}.pfei i{position:absolute;background:#dc262666;border:2px solid #dc2626}.pfei i.tmp{background:#2563eb44;border-color:#2563eb}
+.pfei i button{position:absolute;right:-2px;top:-2px;border:0;background:#dc2626;color:#fff;font-weight:700;cursor:pointer;line-height:1;padding:2px 6px;border-radius:0 0 0 6px}
 .hd{position:relative;overflow:hidden;width:min(100%,520px);border:1px dashed #94a3b8;background:#f8fafc}
 .hdw{display:flex;gap:8px;align-items:end;margin:2px 0 6px}.hdw small{color:var(--mut)}.hd img{position:absolute;top:0;left:0;width:100%}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 250px;grid-template-areas:"cap cap" "txt sc" "cr sc";gap:6px 12px;border-top:1px solid var(--line);padding:8px 0;align-items:start}
@@ -477,7 +486,7 @@ details.xsub{display:block}details.xsub>*{margin-top:6px}
 <main id="main" tabindex="-1">
 <div id="dock">
 <div id="status"><span id="msg">준비됨.</span><div class="bar"><i id="pbar"></i></div><span id="pstat"></span><button class="btn ghost sm" onclick="$('#kbd').showModal()" title="키보드 단축키">⌨</button><button class="btn ghost sm" id="clst" onclick="clsTog()" title="왼쪽 목록(작업 단계·학급·문항)을 접거나 펼칩니다">◀ 목록 접기</button><button class="btn ghost sm" id="qpt" onclick="qpTog()" title="문항 채점기준 패널을 접거나 펼칩니다(접으면 문항을 골랐을 때 기준 요약만 표시)">▴ 채점기준 접기</button></div>
-<div class="filters">학생(장) <select id="pf"></select><span class="qfw"> 문항 <select id="qf"></select></span> 보기 <select id="ff"><option value="">전체 답안</option><option value="amb">⚠ 모호 표시만</option><option value="need">⚠ 모호·점수 변경 (확인 전)</option><option value="unv">✍ 전사 확인 전</option><option value="regr">↻ 재채점 필요</option><option value="smp">🎯 표본만</option></select> 태그 <select id="tf" title="모호 태그가 붙은 답안만 모아 보기"></select> <label title="학반·번호·이름 칸을 모두 펼칩니다(저장되지 않음)"><input type="checkbox" id="hdall"> 이름 칸 모두 보기</label> <span id="patf" class="patf"></span><span id="fstat" class="fstat"></span><button class="btn ghost sm" id="freset" onclick="fReset()" hidden title="학생·문항·보기·태그 필터를 모두 해제">✕ 필터 초기화</button> <small id="qinfo"></small></div>
+<div class="filters">학생(장) <select id="pf"></select><span class="qfw"> 문항 <select id="qf"></select></span> 보기 <select id="ff"><option value="">전체 답안</option><option value="amb">⚠ 모호 표시만</option><option value="need">⚠ 모호·점수 변경 (확인 전)</option><option value="unv">✍ 전사 확인 전</option><option value="regr">↻ 재채점 필요</option><option value="smp">🎯 표본만</option><option value="unc">❓ 판독 불확실 (?)</option></select> 태그 <select id="tf" title="모호 태그가 붙은 답안만 모아 보기"></select> <label title="학반·번호·이름 칸을 모두 펼칩니다(저장되지 않음)"><input type="checkbox" id="hdall"> 이름 칸 모두 보기</label> <span id="patf" class="patf"></span><span id="fstat" class="fstat"></span><button class="btn ghost sm" id="freset" onclick="fReset()" hidden title="학생·문항·보기·태그 필터를 모두 해제">✕ 필터 초기화</button> <small id="qinfo"></small></div>
 <div id="qstrip"></div>
 </div>
 <section id="stepPanel" aria-labelledby="stepTitle"></section>
@@ -550,6 +559,7 @@ details.xsub{display:block}details.xsub>*{margin-top:6px}
 <dialog id="pgd" style="width:min(1200px,97vw)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">📑 학생별 쪽 묶음 확인</h3><button class="btn ghost sm" onclick="$('#pgd').close()">닫기</button></div>
  <p style="margin:4px 0;color:var(--mut);font-size:14px">◀ ▶ 쪽 순서 바꾸기 · ⤴ ⤵ 앞·다음 학생으로 옮기기 · ✂ 여기서 나누기 · 🔗 합치기 · 🗑 쪽 지우기. 고친 학생은 캡처를 다시 자르고, 이미 전사한 답은 "영역 바뀜"으로 표시되어 ④ 전사 때 다시 읽습니다.</p>
  <div id="pgh" class="f" style="margin:6px 0;font-size:14px"></div><div id="pgb" style="max-height:68vh;overflow:auto"></div></dialog>
+<dialog id="pfd" style="width:min(1180px,96vw)"><h3 style="margin:0 0 6px">🗂 활동지 양식 — 쪽·개인정보 가림 <small style="font-weight:400;color:var(--mut)">(한 번 정하면 이 수행평가의 모든 학생에 그대로 씁니다)</small></h3><div id="pfdb"></div><p class="f" style="margin-top:10px"><span style="flex:1"></span><button class="btn ghost" onclick="$('#pfd').close()">취소</button><button class="btn" onclick="go(()=>PF.edSave())">💾 저장</button></p></dialog>
 <dialog id="sd"><h3>제외할 쪽 선택 (체크하면 인식·채점·내보내기에서 빠집니다)</h3><div id="sg" style="display:flex;flex-wrap:wrap;gap:10px"></div><p><button class="btn ghost" onclick="$('#sd').close()">닫기</button></p></dialog>
 <dialog id="ed"><h3>문항·채점기준 편집 <small style="font-weight:400;color:var(--mut)">(저장하면 기준이 바뀐 문항만 다시 채점할 수 있습니다)</small></h3><details class="texh"><summary>∑ 수식 쓰는 법</summary><div>수식은 <code>$...$</code> 안에 씁니다(따로 한 줄은 <code>$$...$$</code>). LaTeX를 몰라도 간이 표기로 쓰면 칸을 벗어날 때 LaTeX로 바뀌어 저장됩니다: <code>x^2</code> · <code>x^(n+1)</code> · <code>a/b</code> · <code>(a+b)/2</code> · <code>sqrt(x)</code> · <code>pi</code> · <code>theta</code> · <code>vec(F)</code> · <code>30deg</code> · <code>3*4</code>(×) · <code>&gt;=</code> · <code>+-</code>. 범위가 모호하면 괄호를 쓰고 아래 미리보기로 확인하세요.</div></details><div id="eb"></div>
  <p><button class="btn ghost" onclick="edAdd()">+ 문항 추가</button> <button class="btn vio" id="edmk" onclick="mkOpen()" title="성취기준으로 문항 초안을 여러 개 만들어 이 창에 넣습니다">✨ AI로 문항 출제</button> <button class="btn" onclick="edSave()">저장</button> <button class="btn ghost" onclick="edClose()" title="저장하지 않은 변경은 버립니다">닫기(취소)</button></p></dialog>
@@ -671,7 +681,7 @@ const PGF=['img','imgId','w','h','file','idx','n'],pgRec=x=>Object.fromEntries(P
 function setPgs(p,L){const R=L.map(pgRec);Object.assign(p,R[0]);if(R.length>1)p.more=R.slice(1);else delete p.more}
 const segs=b=>{if(!Array.isArray(b)||b.length<4)return[];if(b.length==4)return[{x:+b[0],y:+b[1],w:+b[2],h:+b[3],pg:1}];const o=[];for(let k=0;k+4<b.length;k+=5)o.push({x:+b[k],y:+b[k+1],w:+b[k+2],h:+b[k+3],pg:Math.max(1,Math.round(+b[k+4])||1)});return o};
 const unseg=G=>G.length==1&&G[0].pg==1?[G[0].x,G[0].y,G[0].w,G[0].h]:G.flatMap(s=>[s.x,s.y,s.w,s.h,s.pg]);
-const blindFor=pg=>pg>1&&String($('#blind2')?.value??'').trim()!==''?num('blind2'):num('blind');/* 2쪽부터 가림: 비우면 1쪽과 같게 */
+const blindFor=pg=>pfOn()?0:pg>1&&String($('#blind2')?.value??'').trim()!==''?num('blind2'):num('blind');/* 2쪽부터 가림: 비우면 1쪽과 같게 */
 const pgTxt=p=>pgN(p)>1?`${p.file} ${p.idx}쪽 외 ${pgN(p)-1}쪽`:`${p.file} ${p.idx}쪽`;
 const allImgIds=()=>[...new Set([S.tplImgId,...(S.tplMore||[]).map(m=>m.imgId),...S.pages.flatMap(p=>[p.imgId,...(p.more||[]).map(m=>m.imgId),...Object.values(p.res||{}).map(r=>r.cropId)])].filter(Boolean))];
 const COL=['#2563eb','#059669','#d97706','#7c3aed','#db2777','#0891b2','#65a30d','#ea580c'];
@@ -941,7 +951,7 @@ function parseRubric(t){t=t.replace(/\s+/g,' ');const ix=[...t.matchAll(/모\s*�
  return out.map((q,k)=>({id:ids[k]||String(k+1),idOk:!!ids[k],text:'',kw:'',...q})).filter(q=>q.ans)}
 async function upRubric(f){
  msg('문제·평가기준 분석 중…');let why='',note='';
- const isTxt=/\.(txt|md|json)$/i.test(f.name),txt=isTxt?await f.text():await pdfText(f).catch(()=>''),has=txt.trim().length>80;
+ const isTxt=/\.(txt|md|json)$/i.test(f.name),txt=await docText(f),has=txt.trim().length>80;/* v25: 한글(.hwp·.hwpx)도 */
  let qs=[];if(/\.json$/i.test(f.name)){try{qs=norm(JSON.parse(txt))}catch{}}
  if(!qs.length&&has)qs=parseExam(txt);const hasCrit=/채점\s*기준|평가\s*기준|모범\s*답안|예시\s*답안/.test(txt);
  const tbl=has?parseRubric(txt):[];
@@ -952,7 +962,7 @@ async function upRubric(f){
   else note+=`채점기준표 칸 수(${tbl.length})와 문항 수(${base.length})가 달라 AI로 읽었습니다.\n`}
  if(!qs.length||(hasCrit&&!qs.some(q=>q.crit||q.ans))){
   try{const c=[{type:'text',text:'문제지/평가기준표에서 서술형 문항을 모두 추출해 JSON만 출력. 소문항은 "2-1"처럼 문항번호를 쓰세요: {"questions":[{"id":"문항번호","pts":배점숫자,"text":"문제 요약","ans":"모범답안","sim":"유사답안 인정 기준","crit":"채점 기준·고려사항(부분점수, 없으면 빈 문자열)","kw":["핵심키워드"],"type":"text(일반 서술)|math(수식·계산)|fig(그림·그래프)|rubric(수행평가 루브릭)","rub":[{"name":"평가 요소","lv":[{"n":"상","pts":점수,"d":"이 수준의 기준"}]}]}]}\n수행평가 채점기준표(평가 요소 × 수준(상·중·하 등) × 점수 표)이면 type을 rubric으로 하고 rub에 평가 요소마다 수준·점수·기준을 그대로 옮기세요(서술형이면 rub는 빼세요).\n수식은 $...$ 안에 LaTeX로 쓰세요(JSON 문자열에서는 역슬래시를 \\\\로). 채점기준표가 [모범답안 / 유사답안 / 채점 기준 및 채점시 고려사항(부분정답) / 배점] 표라면 각 칸을 ans / sim / crit / pts에 그대로 옮기세요(①② 같은 번호 유지).'+(has?'\n\n[문서 텍스트]\n'+txt.slice(0,12000):'')}];
-   if(!has)(await toImgs(f,1.6,6)).forEach(u=>c.push(img(u)));
+   if(!has&&!HWPT.isHwp(f))(await toImgs(f,1.6,6)).forEach(u=>c.push(img(u)));
    const l=norm(await llm(c,has?'think':'ocr'));
    if(!l.length)throw new Error('AI가 문항을 반환하지 않았습니다.');
    if(qs.length)qs.forEach(q=>{const m=l.find(x=>x.id==q.id);if(m){q.crit=m.crit;q.kw=m.kw;q.ans=m.ans;q.sim=m.sim;if(m.rub){q.rub=m.rub;q.type='rubric';if(!(q.pts>0))q.pts=rubMax(m)}}});else qs=l}
@@ -978,13 +988,13 @@ async function upPages(fs){if(multiUp())return upPagesMulti(fs);const sc=+$('#sc
   const pre=fs.length>1?`[파일 ${k+1}/${fs.length}] `:'',im=await toImgs(f,sc,0,pre,true);let cls=base(f);
   if(im.length==1){if(oneCls===null){const d=S.cur||(fs.length==1?base(f):'학급'+(classes().length+1)),a=prompt('한 장짜리 파일(학생별 이미지·PDF)을 넣을 학급 이름\n(여러 쪽짜리 PDF는 파일 이름이 학급 이름이 됩니다)',d);
     if(a===null){msg('나머지 업로드를 취소했습니다(앞의 파일은 등록됨).');break}oneCls=a.trim()||d}cls=oneCls}
-  const sk=rng($('#skip').value,im.length);if(!C.includes(cls))C.push(cls);
+  const sk=rng(S.kind=='perf'?'':$('#skip').value,im.length);/* 수행평가는 1쪽·끝쪽 등 '제외할 쪽'을 쓰지 않음 */if(!C.includes(cls))C.push(cls);
   for(let i=0;i<im.length;i++){msg(`${pre}${f.name} ${i+1}/${im.length}쪽 등록`);const b=await storeBlob(im[i]),o=await load(b.url),p={file:f.name,cls,idx:i+1,n:im.length,img:b.url,imgId:b.id,w:o.width,h:o.height,skip:im.length>1&&sk.has(i+1),layout:null,res:{}};S.pages.push(p);n++;if(p.skip)SK.push(`${f.name} ${i+1}쪽`);if(!p.skip&&layout(p))await crop(p)}
   im.length=0;render();await save()}
  /* 빈 쪽 찾기: 학급 PDF는 파일마다, 낱장 이미지는 학급마다 올린 순서로(한 쪽 답안지를 양면 스캔하면 2쪽마다 빈 뒷면) */
  let BK=0;if(bkOn()){const st=new Map();for(const p of S.pages.slice(P0)){if(p.skip)continue;const k=p.n>1?'f'+p.file:'c'+p.cls;if(!st.has(k))st.set(k,[]);st.get(k).push(p)}let c=0;
   for(const A of st.values()){const ink=[];for(const p of A){if(++c%5==0)msg(`빈 쪽 찾는 중… ${c}쪽`);ink.push(await inkOf(p.img))}const{R}=bkPick(ink,1,'seq');
-   for(const[k,why]of R){const p=A[k];p.skip=true;p.blank={ink:ink[k],why};p.grp=1;p.res={};BK++}}if(BK)await save()}
+   for(const[k,why]of R){if(pfOn()&&why=='blank')continue;/* 수행평가 양식이 있으면 학생이 비워 둔 쪽을 빼지 않음(쪽 밀림 방지) — 양면 스캔 뒷면만 */const p=A[k];p.skip=true;p.blank={ink:ink[k],why};p.grp=1;p.res={};BK++}}if(BK)await save()}
  if(C.length)S.cur=C.length==1?C[0]:'';render();
  if(BK)setTimeout(()=>{alert(`🧻 빈 쪽 ${BK}쪽을 뺐습니다(양면 스캔 뒷면 등). 필기가 흐린 쪽이 빠졌을 수 있으니 📑 쪽 묶음 확인에서 "빈 쪽으로 제거됨"을 보고, 필요하면 "포함"을 누르세요.`);PGW=false;pgOpen()},60);
  if(SK.length)setTimeout(()=>alert(`설정의 "제외할 쪽"(${$('#skip').value})에 따라 ${SK.length}쪽을 제외했습니다:\n${SK.slice(0,12).join('\n')}${SK.length>12?'\n…':''}\n\n표지가 아니라 학생 답안이면 3단계 "쪽 선택(제외)…"에서 체크를 풀어 포함하세요.`),50);
@@ -1026,7 +1036,7 @@ async function upPagesMulti(fs){const sc=+$('#scale').value||2,N=S.pps??1,G=S.gr
   if(G=='seq'&&im.length>1)cls=base(f);/* 학급 전체를 스캔한 PDF: 파일 이름 = 학급 */
   else{if(ask===null){const d=S.cur||'학급'+(classes().length+1),a=prompt('학생별 파일(이미지·PDF)을 넣을 학급 이름\n(학급 전체를 스캔한 여러 쪽 PDF는 "올린 순서대로" 방식에서 파일 이름이 학급 이름이 됩니다)',d);
    if(a===null){msg('나머지 업로드를 취소했습니다(앞의 파일은 등록됨).');break}ask=a.trim()||d}cls=ask}
-  if(!C.includes(cls))C.push(cls);const sk=rng($('#skip').value,im.length);
+  if(!C.includes(cls))C.push(cls);const sk=rng(S.kind=='perf'?'':$('#skip').value,im.length);/* 수행평가는 1쪽·끝쪽 등 '제외할 쪽'을 쓰지 않음 */
   for(let i=0;i<im.length;i++){msg(`${pre}${f.name} ${i+1}/${im.length}쪽 저장`);const b=await storeBlob(im[i]),o=await load(b.url);
    items.push({rec:{img:b.url,imgId:b.id,w:o.width,h:o.height,file:f.name,idx:i+1,n:im.length},cls,skip:im.length>1&&sk.has(i+1),
     st:G=='file'?'f'+k:G=='name'?cls+'\u0001'+(im.length>1?f.name:nameKey(f.name)):im.length>1?'f'+k:'c'+cls,pno:G=='name'&&im.length==1?namePg(f.name):i+1,o:items.length})}
@@ -1035,7 +1045,7 @@ async function upPagesMulti(fs){const sc=+$('#scale').value||2,N=S.pps??1,G=S.gr
  let BK=0,BKB=0;const DUPS=[];
  if(bkOn()){const st=new Map();for(const it of items){if(it.skip)continue;if(!st.has(it.st))st.set(it.st,[]);st.get(it.st).push(it)}let n=0;const tot=items.filter(i=>!i.skip).length;
   for(const[key,A]of st){if(G=='name')A.sort((a,b)=>a.pno-b.pno||a.o-b.o);const ink=[];for(const it of A){if(++n%5==0)msg(`빈 쪽 찾는 중… ${n}/${tot}쪽`);ink.push(it.ink=await inkOf(it.rec.img))}
-   const{dup,R}=bkPick(ink,N,G=='seq'?'seq':'stu');for(const[k,why]of R){A[k].skip=true;A[k].blank={ink:ink[k],why};BK++;if(why=='back')BKB++}
+   const{dup,R}=bkPick(ink,N,G=='seq'?'seq':'stu');for(const[k,why]of R){if(pfOn()&&why=='blank')continue;A[k].skip=true;A[k].blank={ink:ink[k],why};BK++;if(why=='back')BKB++}
    if(dup){DUPS.push(key);A.forEach((it,k)=>{it.st=key+'\u0003'+Math.floor(k/dup);it.one=true})}}}
  /* 묶기: 같은 줄기(st)의 제외하지 않은 쪽을 순서대로(seq는 N쪽씩) */
  const out=[],SK=[],byS=new Map();
@@ -1048,8 +1058,9 @@ async function upPagesMulti(fs){const sc=+$('#scale').value||2,N=S.pps??1,G=S.gr
  const P=out.map(x=>x.p).filter(p=>!p.skip),D={};P.forEach(p=>D[pgN(p)]=(D[pgN(p)]||0)+1);
  const dist=Object.entries(D).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k}쪽 ${v}명`).join(', '),odd=N>=2?P.filter(p=>pgN(p)!==N).length:Object.keys(D).length>1?P.length-Math.max(...Object.values(D)):0;
  msg(`답안지 ${items.length}쪽을 학생 ${P.length}명으로 묶었습니다 (${dist}${SK.length?` · 제외 ${SK.length}쪽`:''}). 📑 쪽 묶음 확인에서 순서·누락을 확인하세요.`);
+ PF.lastOdd=odd;if(pfOn()&&!odd&&!BK&&!SK.length)return;/* v25 수행평가: 문제가 없으면 알림 창 없이 바로 채점으로 */
  setTimeout(()=>{alert(`답안지 ${items.length}쪽 → 학생 ${P.length}명 (${dist})${SK.length?`\n설정의 "제외할 쪽"에 따라 ${SK.length}쪽 제외`:''}${BK?`\n\n🧻 빈 쪽 ${BK}쪽을 뺐습니다${BKB?` (양면 스캔 뒷면 ${BKB}쪽${DUPS.length?` — ${N}쪽 답안지를 양면으로 스캔한 것으로 보고 ${N+1}쪽마다 묶음`:''})`:''}. 필기가 흐린 쪽이 빠졌을 수 있으니 📑 쪽 묶음 확인에서 "빈 쪽으로 제거됨"을 보고, 필요하면 복원하세요.`:''}${odd?`\n\n⚠ 쪽수가 다른 학생 ${odd}명 — 빠진 쪽이나 섞인 쪽이 있을 수 있습니다.`:''}\n\n3단계의 "📑 쪽 묶음 확인"에서 학생별 쪽 순서·누락을 확인하고 고칠 수 있습니다.`);if(odd||BK){PGW=false;pgOpen()}},50)}
-function applySkip(){const t=$('#skip').value;S.pages.forEach(p=>{if(p.n>1&&!p.grp&&!p.blank)p.skip=rng(t,p.n).has(p.idx)});render();save();msg(`제외 ${S.pages.filter(p=>p.skip).length}쪽 적용(여러 쪽짜리 PDF에만 적용, 낱장 이미지는 "쪽 선택…"에서 제외)`)}
+function applySkip(){if(S.kind=='perf')return msg('수행평가는 "제외할 쪽"을 쓰지 않습니다(활동지 양식의 "채점에 쓰는 쪽"으로 정함).');const t=$('#skip').value;S.pages.forEach(p=>{if(p.n>1&&!p.grp&&!p.blank)p.skip=rng(t,p.n).has(p.idx)});render();save();msg(`제외 ${S.pages.filter(p=>p.skip).length}쪽 적용(여러 쪽짜리 PDF에만 적용, 낱장 이미지는 "쪽 선택…"에서 제외)`)}
 function skOpen(){$('#sg').innerHTML=S.pages.map((p,i)=>`<label class="sgi"><img src="${p.img}">${esc(lab(i))} ${esc(pgTxt(p))}<br><input type="checkbox" ${p.skip?'checked':''} onchange="S.pages[${i}].skip=this.checked;render();save()"> 제외</label>`).join('')||'<p>올린 답안지가 없습니다.</p>';$('#sd').showModal()}
 function tg(i){const p=S.pages[i];p.skip=!p.skip;if(!p.skip&&p.blank){p.blank=null;if(layout(p))go(async()=>{await crop(p);await save();render()})}render();save()}
 /* ===== 📑 학생별 쪽 묶음 확인: 쪽 순서 바꾸기·옮기기·나누기·합치기·삭제, 쪽 부족·순서 의심·문항 캡처 실패 표시 ===== */
@@ -1107,24 +1118,25 @@ function pgAttach(i){const j=prevStu(i);if(j<0)return alert('앞에 붙일 학�
 /* 영역: 장별 지정(AI·직접) > 공통 템플릿 */
 const layout=p=>p.layout||(Object.keys(S.tpl||{}).length?S.tpl:null);
 async function detectImg(u,pg){
- const im=await load(u),c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height*blindFor(pg||1)/100);/* 가린 뒤 data URL로 전송 */
+ const im=await load(u),c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height*blindFor(pg||1)/100);PF.paintCtx(x,c.width,c.height,pg||1);/* 가린 뒤 data URL로 전송 */
  const d=await llm([{type:'text',text:`답안지 이미지에서 각 문항의 학생 손글씨 답안이 쓰인 영역(칸 전체, 문항번호·배점 인쇄 부분 제외)을 찾으세요. 양식은 매번 다를 수 있습니다. 문항: ${S.qs.map(q=>q.id).join(', ')}.${pg?` 이 이미지는 학생 답안지의 ${pg}쪽입니다. 이 쪽에 답안 칸이 없는 문항은 빼세요.`:''} JSON만: {"boxes":{"문항번호":[ymin,xmin,ymax,xmax]}} 좌표는 이미지 전체를 0~1000으로 정규화.`},img(c.toDataURL('image/jpeg',.8))]);
  const L={};for(const q of S.qs){const a=d.boxes?.[q.id];if(a?.length!=4)continue;let [y1,x1,y2,x2]=a.map(Number);
   if(Math.max(y1,x1,y2,x2)>1000){y1/=c.height;y2/=c.height;x1/=c.width;x2/=c.width}else{y1/=1000;y2/=1000;x1/=1000;x2/=1000}
   y1=Math.max(y1,blindFor(pg||1)/100);if(y2>y1&&x2>x1)L[q.id]=[x1,y1,x2-x1,y2-y1]}
  return L}
 async function ensureLayout(i,force){const p=S.pages[i];
+ if(!force&&pfOn()&&layout(p))return;/* v25 수행평가: 활동지 양식 영역(쪽 전체)을 그대로 — AI 영역 인식으로 쪽 이미지를 보내지 않음 */
  if(!force&&(p.layout||($('#mode').value=='tpl'&&layout(p))))return;
  const ref=!force&&!chk('per')&&S.pages.find(x=>x!==p&&x.layout&&x.lsrc=='ai');
  msg(`${lab(i)} 답안 영역 ${ref?'복사':'AI 인식'} 중…`);if(ref)p.layout=clone(ref.layout);else if(pgN(p)>1){const A={};for(const[k,g]of pgsOf(p).entries()){msg(`${lab(i)} ${k+1}/${pgN(p)}쪽 답안 영역 AI 인식 중…`);const L=await detectImg(g.img,k+1);for(const[id,b]of Object.entries(L))(A[id]=A[id]||[]).push({x:b[0],y:b[1],w:b[2],h:b[3],pg:k+1})}p.layout=Object.fromEntries(Object.entries(A).map(([id,G])=>[id,unseg(G)]))}else p.layout=await detectImg(p.img);p.lsrc='ai';
  if(!Object.keys(p.layout).length){p.layout=null;throw new Error(`${lab(i)}에서 답안 영역을 찾지 못했습니다. ③ 답안 영역 편집에서 직접 지정하세요.`)}}
 /* 영역이 바뀐 문항만 다시 잘라내고, 이미 판독한 답안이면 '영역 바뀜'으로 표시 */
-async function crop(p){const L=layout(p);if(!L)return;const PG=pgsOf(p),ys=num('ys')/100,bl=num('blind')/100,IM={},getIm=async k=>IM[k]||(IM[k]=await load(PG[k-1].img));
+async function crop(p){const L=layout(p);if(!L)return;const PG=pgsOf(p),ys=num('ys')/100,bl=num('blind')/100,IM={},getIm=async k=>IM[k]||(IM[k]=PF.paint(await load(PG[k-1].img),k));/* v25 수행평가: 활동지 가림 칸을 흰색으로 */
  for(const q of S.qs){const b=L[q.id],r=p.res[q.id]=p.res[q.id]||{};
   if(!b){if(r.crop){r.crop=null;r.cropId=null;r.key=''}delete r.miss;continue}
   const G=segs(b),multi=PG.length>1||G.some(s=>s.pg>1)||G.length>1,miss=[...new Set(G.filter(s=>!PG[s.pg-1]?.img).map(s=>s.pg))];
   /* 예전 1쪽 상자의 key는 예전과 똑같이(다시 전사 표시가 생기지 않게), 여러 쪽이면 쪽 이미지 id도 넣어 쪽을 바꾸면 다시 자름 */
-  const key=(b.length==4?b.map(v=>(+v).toFixed(4)).join(',')+'|'+ys+'|'+bl:G.map(s=>[s.x,s.y,s.w,s.h].map(v=>v.toFixed(4)).join(',')+'@'+s.pg+':'+blindFor(s.pg)).join(';')+'|'+ys)+(multi?'#'+G.map(s=>PG[s.pg-1]?.imgId||'-').join(','):'');
+  const key=(b.length==4?b.map(v=>(+v).toFixed(4)).join(',')+'|'+ys+'|'+bl:G.map(s=>[s.x,s.y,s.w,s.h].map(v=>v.toFixed(4)).join(',')+'@'+s.pg+':'+blindFor(s.pg)).join(';')+'|'+ys)+(multi?'#'+G.map(s=>PG[s.pg-1]?.imgId||'-').join(','):'')+(PF.sig()?'|M'+PF.sig():'');
   if(miss.length){if(r.key&&(r.text||r.rv||r.ocr))r.areaChanged=true;r.key='';r.miss=miss;if(r.crop?.startsWith('blob:'))URL.revokeObjectURL(r.crop);r.crop=null;r.cropId=null;continue}/* 이 학생 답안지에 그 쪽이 없음 → 쪽 묶음 확인에 표시 */
   delete r.miss;if(r.key===key&&r.crop)continue;
   if(r.key&&(r.text||r.rv||r.ocr))r.areaChanged=true;r.key=key;
@@ -1133,7 +1145,7 @@ async function crop(p){const L=layout(p);if(!L)return;const PG=pgsOf(p),ys=num('
   if(!parts.length){r.crop=null;r.cropId=null;continue}
   const W=Math.max(...parts.map(a=>a.sw)),gap=parts.length>1?Math.max(8,Math.round(W*.015)):0,H=parts.reduce((a,x)=>a+x.sh,0)+gap*(parts.length-1);
   const c=document.createElement('canvas');c.width=W;c.height=H;const cx=c.getContext('2d');if(parts.length>1){cx.fillStyle='#fff';cx.fillRect(0,0,W,H)}let oy=0;
-  for(const a of parts){cx.drawImage(a.im,a.sx,a.sy,a.sw,a.sh,0,oy,a.sw,a.sh);oy+=a.sh+gap}/* 여러 쪽에 걸친 답은 위에서부터 이어 붙여 한 장으로 */
+  for(const a of parts){cx.drawImage(a.im,a.sx,a.sy,a.sw,a.sh,0,oy,a.sw,a.sh);oy+=a.sh+gap}if(parts.length>1){r.parts=parts.map(a=>a.sh);r.gap=gap}else{delete r.parts;delete r.gap}/* 여러 쪽에 걸친 답은 위에서부터 이어 붙여 한 장으로 */
   const nb=await storeBlob(await toBlob(c),r.cropId);c.width=0;if(r.crop?.startsWith('blob:'))URL.revokeObjectURL(r.crop);r.crop=nb.url;r.cropId=nb.id}}
 function recropAll(){if(busy)return;go(async()=>{const P=S.pages.filter(p=>!p.skip&&layout(p));for(const [n,p] of P.entries()){setProg(n+1,P.length);await crop(p)}setProg(0,0);
  const c=S.pages.reduce((s,p)=>s+Object.values(p.res).filter(r=>r.areaChanged).length,0);msg('캡처 영역을 다시 잘랐습니다.'+(c?` 영역이 바뀐 답안 ${c}건은 ④ 실행 시 다시 전사합니다.`:''))})}
@@ -1229,7 +1241,7 @@ const ocrFig=`그림 규칙:
 7. 그림·그래프·도식(힘의 화살표, 그래프, 회로, 광선 경로 등)은 그 자리에 [그림: 무엇을 그렸는지, 화살표 방향·축·라벨·눈금 등 보이는 대로 간단히] 형식으로 쓰세요. 그림을 해석하거나 맞는지 판단하지 마세요.
 8. 수식이 있으면 $...$ 안에 LaTeX로, 학생이 쓴 그대로 쓰세요.
 `;
-async function doOcr(r,q,force){const P=await prep(r.crop);if(chk('blank')&&P.blank&&!force){r.text='';r.ocr=true;r.blank=true;return}r.blank=false;ocrN++;const t=typeOf(q);
+async function doOcr(r,q,force){if(isRub(q)&&r.parts?.length>1)return PF.ocr(r,q,force);const P=await prep(r.crop);if(chk('blank')&&P.blank&&!force){r.text='';r.ocr=true;r.blank=true;return}r.blank=false;ocrN++;const t=typeOf(q);
  if(useClova(q)){r.text=await clovaOcr(P.url,q.id);r.ocr=true;return}/* 네이버 클로바 OCR: 글자만 읽음(줄바꿈 유지) */
  const intro=`한국 고등학교 서술형 답안지 판독 보조. 이미지는 문항 ${q.id}의 학생 손글씨 답안 칸입니다. 채점하지 말고 전사만 하세요.\n[문제] ${q.text||'(없음)'}\n${ocrRule}`;
  if(t=='text')r.text=String((await llm([img(P.url),{type:'text',text:intro+'JSON만: {"text":"전사(줄바꿈은 \\n)"}'}],'ocr')).text||'');
@@ -1276,7 +1288,7 @@ async function clovaOcr(u,qid){const url=$('#cvUrl').value.trim(),key=$('#cvKey'
 async function cvTest(){const c=document.createElement('canvas');c.width=520;c.height=120;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,520,120);x.fillStyle='#000';x.font='bold 48px "Malgun Gothic",sans-serif';x.fillText('채점 테스트 123',20,80);
  msg('클로바 OCR 연결 테스트 중…');try{const t=await clovaOcr(c.toDataURL('image/jpeg',.92),'');msg(`✔ 클로바 OCR 연결 성공 — 읽은 글자: "${t}"`);alert(`✔ 클로바 OCR 연결 성공\n테스트 이미지에서 읽은 글자: "${t}"`)}catch(e){msg('✘ '+e.message);alert('✘ 연결 실패\n'+e.message)}}
 /* 채점 지시문 고정 부분(문항·기준·규칙). 학생 답안은 항상 맨 뒤에 붙여, 같은 문항이면 앞부분이 같아 API 자동 캐시가 걸리게 함 */
-const RUBRULE='요소별 수준: elems에 루브릭 평가 요소마다 하나씩 순서대로. no=요소 번호([1] 등), lv=고른 수준 이름(루브릭에 적힌 그대로), got=그 수준의 점수(루브릭에 있는 점수만), max=그 요소의 최고 점수, why=그 수준을 고른 근거 40자 이내. score=got의 합.\n';
+const RUBRULE='전사문의 (?)·□는 판독이 불확실한 글자입니다. 문맥상 가장 그럴듯한 뜻으로 읽어 채점하세요(그 글자 때문에 수준이 갈리면 amb).\n요소별 수준: elems에 루브릭 평가 요소마다 하나씩 순서대로. no=요소 번호([1] 등), lv=고른 수준 이름(루브릭에 적힌 그대로), got=그 수준의 점수(루브릭에 있는 점수만), max=그 요소의 최고 점수, why=그 수준을 고른 근거 40자 이내. score=got의 합.\n';
 function gParts(q){const ln=(k,v)=>String(v||'').trim()?`${k}: ${v}\n`:'',C=miniOf(q);
  if(isRub(q))return{head:`문항 ${q.id} (수행평가 · 루브릭 채점, 만점 ${q.pts}점)\n`+ln('활동',q.text)+(rubHasQ(q)?ln('문제지(과제 안내) — 참고',q.qtext)+ln('모범답안·예시 답안 — 참고(표현이 달라도 루브릭 수준 설명을 충족하면 그 수준으로 인정)',C.ans):'')+`루브릭(평가 요소별 수준과 점수):\n${rubTxt(q)}\n`+ln('채점 시 고려사항',C.crit)+ln('핵심키워드',q.kw)+
   `채점 방법: 학생 활동지(결과물)를 루브릭에 비추어 채점합니다.${rubHasQ(q)?' 문제지·모범답안은 과제 의도를 이해하는 참고 자료입니다.':' 문제지·모범답안이 없으니 루브릭의 수준 설명만을 기준으로 판단하세요.'} 평가 요소마다 학생 결과물에 가장 잘 들어맞는 수준 하나를 수준 설명에 비추어 고르세요. 요소마다 따로 판단하고 다른 요소의 수준에 끌려가지 마세요. 두 수준 사이에서 확실하지 않으면 낮은 수준을 고르고 amb를 true로 하세요. 전사 오류는 문맥으로 판단하되 쓰지 않은 내용을 있다고 보지 마세요.\n`,rules:`${AMBRULE}${tagRule(q)}${anchorTxt(q)}${learnTxt(q)}${RUBRULE}`};/* API에는 압축본(있고 원문과 맞을 때만), 화면·문서는 원문 */
@@ -1517,7 +1529,7 @@ ${R?`<input id="t${i}" placeholder="활동 이름 (선택, 예: 탐구 보고서
 const MP=q=>typeOf(q)!='text'?'<div class="mprev"></div>':'';/* 편집 창 수식 미리보기 자리(수식·그림 문항) */
 /* 루브릭 편집(편집 창 안): 입력하면 초안(ED)에 바로 들어가고, 창의 '저장'을 눌러야 반영 */
 const rubNewEl=prev=>({name:'',lv:prev?.lv?.length?prev.lv.map(l=>({n:l.n,pts:l.pts,d:''})):[{n:'상',pts:3,d:''},{n:'중',pts:2,d:''},{n:'하',pts:1,d:''}]});
-function rubEd(i){const q=ED[i],R=q.rub=q.rub||[];return`<div class="rbe"><div class="f"><b>루브릭</b><small>평가 요소마다 수준·점수·수준 기준 · 배점 = 요소별 최고 점수 합 <b id="rbm${i}">${rubMax(q)}</b>점</small><span style="flex:1"></span>${fileBtn('📷 채점기준표 사진·PDF로 읽기','ghost sm','.pdf,image/*',`rubImg(${i},this.files[0])`)}<button class="btn ghost sm" onclick="rubPasteOpen(${i})" title="엑셀·한셀·한글의 채점기준표를 복사해 붙여넣기">📋 표 붙여넣기</button><button class="btn ghost sm" onclick="rubAddEl(${i})">+ 평가 요소</button></div>`+
+function rubEd(i){const q=ED[i],R=q.rub=q.rub||[];return`<div class="rbe"><div class="f"><b>루브릭</b><small>평가 요소마다 수준·점수·수준 기준 · 배점 = 요소별 최고 점수 합 <b id="rbm${i}">${rubMax(q)}</b>점</small><span style="flex:1"></span>${fileBtn('📷 채점기준표 사진·PDF·한글로 읽기','ghost sm','.pdf,.hwp,.hwpx,image/*',`rubImg(${i},this.files[0])`)}<button class="btn ghost sm" onclick="rubPasteOpen(${i})" title="엑셀·한셀·한글의 채점기준표를 복사해 붙여넣기">📋 표 붙여넣기</button><button class="btn ghost sm" onclick="rubAddEl(${i})">+ 평가 요소</button></div>`+
  (R.length?R.map((el,k)=>`<div class="rbel"><div class="f"><b>${rubNo(el,k)}</b><input value="${esc(el.name)}" placeholder="평가 요소 (예: 탐구 설계)" style="flex:1" oninput="ED[${i}].rub[${k}].name=this.value"><small>최고 <b id="rbx${i}_${k}">${rubElMax(el)}</b>점</small><button class="btn ghost sm" onclick="rubAddLv(${i},${k})">+ 수준</button>${k?`<button class="btn ghost sm" onclick="rubMvEl(${i},${k})" title="위로">▲</button>`:''}<button class="btn ghost sm" style="color:var(--red)" onclick="rubDelEl(${i},${k})">요소 삭제</button></div>${el.lv.map((l,j)=>`<div class="rblv"><input value="${esc(l.n)}" class="w4" placeholder="수준" oninput="ED[${i}].rub[${k}].lv[${j}].n=this.value"><input type="number" step=".5" min="0" value="${l.pts}" class="w4${l.pts===''||l.pts==null?' need':''}" placeholder="점수?" title="${l.pts===''||l.pts==null?'채점기준표에 점수가 없어 비어 있습니다 — 입력하세요':''}" oninput="ED[${i}].rub[${k}].lv[${j}].pts=this.value===''?'':+this.value;this.classList.toggle('need',this.value==='');rubMaxUp(${i},${k})">점<textarea rows="1" placeholder="이 수준의 기준 (무엇을 하면 이 수준인지)" oninput="ED[${i}].rub[${k}].lv[${j}].d=this.value">${esc(l.d||'')}</textarea><button class="btn ghost sm" onclick="rubDelLv(${i},${k},${j})" title="이 수준 삭제">✕</button></div>`).join('')}</div>`).join(''):'<p class="hint">평가 요소가 없습니다. "+ 평가 요소"를 누르거나 채점기준표를 표째 붙여넣으세요.</p>')+'</div>'}
 function rubMaxUp(i,k){const q=ED[i],m=rubMax(q);$('#rbm'+i).textContent=m;$('#p'+i).value=m;const x=$(`#rbx${i}_${k}`);if(x)x.textContent=rubElMax(q.rub[k])}
 function rubQEd(i,q){const on=rubHasQ(q);return`<div class="rbq"><label class="f" style="gap:6px"><input type="checkbox" id="hq${i}"${on?' checked':''} onchange="$('#hqb${i}').hidden=!this.checked"> <b>문제지(과제 안내문)가 있음</b></label><small class="hint" style="margin:0">수행평가는 기본으로 <b>채점기준(루브릭)과 학생 활동지</b>만으로 채점합니다. 문제지가 있을 때만 켜고 문제와 모범답안을 넣으세요(AI 채점에 참고로 들어갑니다).</small>
@@ -1565,15 +1577,15 @@ function rubPrev(){const rows=rubRows($('#rbpt').value);rubMapUi(rows);const{R,W
 function rubPasteApply(){const R=RBR?.R||[];if(!R.length)return alert('읽은 평가 요소가 없습니다.');if((ED[RBI].rub||[]).some(e=>e.name||e.lv.some(l=>l.d))&&!confirm('지금 루브릭을 이 표로 바꿀까요?'))return;ED[RBI].rub=R;const nt=RBR.notes;if(nt&&!String(ED[RBI].crit||'').includes(nt))ED[RBI].crit=[ED[RBI].crit,nt].filter(Boolean).join('\n');ED[RBI].pts=rubMax(ED[RBI]);$('#rbp').close();edRender()}
 /* 채점기준표 사진·PDF → AI가 루브릭으로 읽음 → 미리보기 → 편집 창에서 교사가 확인·수정·확정 */
 async function rubImg(i,f){if(!f)return;edRead();RBI=i;msg('채점기준표를 읽는 중… (AI)');
- const txt=/\.pdf$/i.test(f.name)?await pdfText(f).catch(()=>''):'',c=[{type:'text',text:`수행평가 채점기준표(루브릭)를 읽어 JSON만 출력하세요.
+ const txt=await docText(f),c=[{type:'text',text:`수행평가 채점기준표(루브릭)를 읽어 JSON만 출력하세요.
 {"elements":[{"name":"평가 요소(영역·항목) 이름","weight":가중치 숫자 또는 null,"levels":[{"n":"수준 이름","pts":점수 숫자 또는 null,"range":"점수 구간(예: 9~10), 없으면 빈 문자열","d":"이 수준의 기준 문장"}]}],"notes":"표 아래 공통 규칙·유의사항(없으면 빈 문자열)"}
 규칙:
 - 표에 적힌 수준 이름을 그대로 쓰세요(상·중·하, A·B·C, 매우 우수…, 5단계, 1~4수준 등). 수준 개수는 요소마다 달라도 됩니다.
 - 점수가 구간이면(예: 9~10점) pts는 높은 쪽 숫자, range에 구간을 쓰세요.
 - 가중치가 있으면 weight에 쓰고, pts는 가중치를 반영한 최종 점수로 쓰세요(표에 최종 점수가 있으면 그것을 그대로).
 - 점수가 표에 없으면 pts는 null로 두세요. 점수를 지어내지 마세요.
-- 기준 문장은 표의 글을 그대로 옮기고, 없는 내용을 만들지 마세요. 학생 이름·번호 같은 개인정보는 옮기지 마세요.${txt.trim().length>80?'\n\n[PDF에서 뽑은 글자 — 표 모양은 이미지를 보세요]\n'+txt.slice(0,6000):''}`}];
- (await toImgs(f,1.8,4)).forEach(u=>c.push(img(u)));
+- 기준 문장은 표의 글을 그대로 옮기고, 없는 내용을 만들지 마세요. 학생 이름·번호 같은 개인정보는 옮기지 마세요.${txt.trim().length>80?'\n\n[문서에서 뽑은 글자 — 표는 한 줄이 한 행, 칸은 " | ". 이미지가 있으면 표 모양은 이미지를 보세요]\n'+txt.slice(0,6000):''}`}];
+ if(!HWPT.isHwp(f))(await toImgs(f,1.8,4)).forEach(u=>c.push(img(u)));
  const d=await llm(c,'ocr'),E=[].concat(d?.elements||d?.rub||d?.rubric||[]),R=rubNorm(E.map(e=>({name:e.name,lv:(e.levels||e.lv||[]).map(l=>({n:l.n??l.name,pts:l.pts,range:l.range,d:l.d}))}))),W=[];
  if(!R.length)throw new Error('채점기준표에서 평가 요소를 읽지 못했습니다. 사진이 흐리면 다시 찍거나, 표를 복사해 📋 표 붙여넣기를 쓰세요.');
  const miss=R.reduce((a,e)=>a+e.lv.filter(l=>l.pts==='').length,0);if(miss)W.push(`점수가 표에 없는 수준 ${miss}개는 비워 두었습니다 — 편집 창의 빨간 칸에 점수를 넣으세요.`);
@@ -1629,14 +1641,14 @@ function steps(){const I=stepInfo();return[
  {t:'답안 영역',st:I.area?'지정됨':'',done:I.area},
  {t:'빈칸·모름 확인',st:S.blankScan?`${I.bl}건${I.cand?` · 확인 ${I.cand}`:''}`:'',done:!!S.blankScan&&!I.cand,warn:I.cand>0},
  {t:'전사·내용 확인',st:I.n?`전사 ${pc(I.t,I.n)} · 확인 ${pc(I.k,I.t)}`:'',done:I.n>0&&I.t>=I.n&&I.k>=I.t},
- {t:'표본 채점·기준 검토',st:I.smp?`표본 ${I.smp}`:'',done:!!S.sampleDone},
+ S.kind=='perf'?{t:'표본 채점 (수행평가 없음)',st:'건너뜀',done:true}:{t:'표본 채점·기준 검토',st:I.smp?`표본 ${I.smp}`:'',done:!!S.sampleDone},
  {t:'전체 채점',st:I.gn?pc(I.g,I.gn):'',done:I.gn>0&&I.g>=I.gn},
  {t:'기준 검토·태그 정리',st:I.g?(I.amb?`모호 ${I.amb}`:'모호 없음'):'',done:I.g>0&&!I.amb,warn:I.amb>0},
  {t:'필요한 답안 재채점',st:I.g?(I.need?`${I.need}건`:'없음'):'',done:I.g>0&&!I.need,warn:I.need>0}]}
 const curStep=()=>{const L=steps();if(S.step>=1&&S.step<=10)return S.step;const k=L.findIndex(x=>!x.done);return k<0?10:k+1};
 /* 1~3단계(문제·채점기준·답안지 업로드)에서는 학생 답안 목록·학생 필터를 숨김 — 4단계 답안 영역부터 표시(지금 답안지 보기로 잠깐 표시 가능) */
 let LISTON=false;
-function setStep(k){S.step=k;LISTON=false;spOpen(true);render();save();$('#stepPanel').scrollIntoView?.({block:'nearest'});const b=$('#stepper .cur');if(b&&matchMedia('(max-width:1000px)').matches)$('#stepper').scrollLeft=b.offsetLeft-$('#stepper').offsetLeft}
+function setStep(k){S.step=k;if(S.kind=='perf')S.pfAdv=true;LISTON=false;spOpen(true);render();save();$('#stepPanel').scrollIntoView?.({block:'nearest'});const b=$('#stepper .cur');if(b&&matchMedia('(max-width:1000px)').matches)$('#stepper').scrollLeft=b.offsetLeft-$('#stepper').offsetLeft}
 /* 단계 안내 접기: 상태를 메모리에 두고(저장소가 막혀도 동작) 가능하면 기억 */
 let SPMINI=(()=>{try{return localStorage.spMini==='1'}catch{return false}})();
 function spOpen(v){SPMINI=!v;try{localStorage.spMini=v?'':'1'}catch{}}
@@ -1649,11 +1661,11 @@ function stepPanelHtml(k){const I=stepInfo();
  const H=(t,d)=>`<div class="h"><div class="step-title"><span class="step-label">작업 ${k} / 10</span><h2 id="stepTitle">${t}</h2><small>${d}</small></div><button class="btn ghost sm" onclick="spToggle(false)" aria-expanded="true" title="단계 안내 접기">안내 접기</button></div>`;
  switch(k){
  case 1:if(S.kind=='perf')return H('활동과 채점기준(루브릭)','수행평가는 채점기준(루브릭)과 학생 활동지로 채점합니다')+`<div class="d">활동(문항)을 추가하고 평가 요소·수준별 점수를 입력하세요. 학교마다 다른 채점기준표는 편집 창의 <b>📷 채점기준표 사진·PDF로 읽기</b>(AI가 읽고 선생님이 확인·수정)나 <b>📋 표 붙여넣기</b>로 넣을 수 있습니다. <b>문제지가 있는 활동만</b> 편집 창에서 "문제지(과제 안내문)가 있음"을 켜고 문제와 모범답안을 넣으세요. 없으면 비워 두면 됩니다.</div>
-  <div class="acts"><button class="btn vio" onclick="edOpen()">✏ 활동·루브릭 추가·편집</button><button class="btn ghost" onclick="stdOpen()">📚 성취기준 ${(S.std||[]).length?`(${(S.std||[]).length})`:''}</button>${fileBtn('📑 채점기준표·문제지 파일에서 읽기 (선택)','','.pdf,image/*,.txt,.md,.json','upRubric(this.files[0])')}</div>${I.q?qRows([['문항',q=>esc(q.id)],['활동',q=>esc(String(q.text||'').slice(0,40))||'-'],['배점',q=>q.pts],['루브릭',q=>isRub(q)?((q.rub||[]).length?`✔ ${(q.rub||[]).length}요소`:'<b style="color:var(--red)">없음</b>'):'(수행 문항 아님)'],['문제지',q=>isRub(q)?(rubHasQ(q)?'있음':'없음 — 루브릭·활동지로 채점'):'-'],['성취기준',stdCell]]):''}`;
+  <div class="acts"><button class="btn vio" onclick="edOpen()">✏ 활동·루브릭 추가·편집</button><button class="btn ghost" onclick="stdOpen()">📚 성취기준 ${(S.std||[]).length?`(${(S.std||[]).length})`:''}</button>${fileBtn('📑 채점기준표·문제지 파일에서 읽기 (선택)','','.pdf,.hwp,.hwpx,image/*,.txt,.md,.json','upRubric(this.files[0])')}</div>${I.q?qRows([['문항',q=>esc(q.id)],['활동',q=>esc(String(q.text||'').slice(0,40))||'-'],['배점',q=>q.pts],['루브릭',q=>isRub(q)?((q.rub||[]).length?`✔ ${(q.rub||[]).length}요소`:'<b style="color:var(--red)">없음</b>'):'(수행 문항 아님)'],['문제지',q=>isRub(q)?(rubHasQ(q)?'있음':'없음 — 루브릭·활동지로 채점'):'-'],['성취기준',stdCell]]):''}`;
  return H('출제·문제','성취기준을 고르고 문제를 만들거나, 이미 만든 시험지에서 문항을 읽습니다')+`<div class="d"><b>새로 출제</b>: ① <b>📚 성취기준</b>에 교육과정 문서의 성취기준을 붙여넣고 → ② <b>✨ AI로 문항 출제</b>(또는 편집 창의 <b>✨① 문제 초안</b>) → ③ 편집 창에서 <b>✨② 모범답안 초안</b> → <b>✨③ 채점기준 초안</b>을 차례로 만들고 고쳐 저장하세요. AI 초안은 저장해야 반영됩니다.<br><b>이미 만든 시험지</b>: 문제지(PDF·이미지·txt)를 올리면 【서술형N】·1) … (4점) 형식은 AI 없이도 읽습니다. 수식은 $...$ 안에 쓰고, x^2 · a/b · sqrt(x) · pi 같은 간이 표기도 됩니다(칸을 벗어나면 LaTeX로 바뀜).</div>
-  <div class="acts"><button class="btn ghost" onclick="stdOpen()">📚 성취기준 ${(S.std||[]).length?`(${(S.std||[]).length})`:'붙여넣기'}</button><button class="btn vio" onclick="mkOpen()">✨ AI로 문항 출제</button><button class="btn ghost" onclick="edOpen()">✏ 문항 직접 추가·편집</button>${fileBtn('📄 문제지 업로드','ghost','.pdf,image/*,.txt,.md,.json','upRubric(this.files[0])')}</div>${I.q?qRows([['문항',q=>esc(q.id)],['배점',q=>q.pts],['유형',q=>TYPES.find(x=>x[0]==typeOf(q))[1]],['성취기준',stdCell],['문제',q=>esc(String(q.text||'').slice(0,60))],['초안',q=>[q.text?'문제':'',q.ans?'모범답안':'',q.crit?'채점기준':''].filter(Boolean).join('·')||'-']]):''}`;
+  <div class="acts"><button class="btn ghost" onclick="stdOpen()">📚 성취기준 ${(S.std||[]).length?`(${(S.std||[]).length})`:'붙여넣기'}</button><button class="btn vio" onclick="mkOpen()">✨ AI로 문항 출제</button><button class="btn ghost" onclick="edOpen()">✏ 문항 직접 추가·편집</button>${fileBtn('📄 문제지 업로드','ghost','.pdf,.hwp,.hwpx,image/*,.txt,.md,.json','upRubric(this.files[0])')}</div>${I.q?qRows([['문항',q=>esc(q.id)],['배점',q=>q.pts],['유형',q=>TYPES.find(x=>x[0]==typeOf(q))[1]],['성취기준',stdCell],['문제',q=>esc(String(q.text||'').slice(0,60))],['초안',q=>[q.text?'문제':'',q.ans?'모범답안':'',q.crit?'채점기준':''].filter(Boolean).join('·')||'-']]):''}`;
  case 2:return (S.kind=='perf'?H('루브릭 확인','활동마다 평가 요소·수준·점수가 다 들어 있는지 확인합니다'):H('모범답안과 채점기준','채점기준표(모범답안 / 유사답안 / 채점 기준 및 고려사항)를 문항에 채웁니다'))+`<div class="d">채점기준표를 올리면 문항 번호(없으면 순서)대로 기존 문항에 채웁니다.${S.kind=='perf'?'':' 채점기준표가 없으면 편집 창에서 <b>✨② 모범답안 초안 → ✨③ 채점기준 초안</b>으로 만들 수 있습니다. 수식 문항은 편집 창의 <b>∑ 수식 채점 설정</b>(최종 답·풀이 단계·단위)을 채우면 채점 때 앱이 먼저 규칙으로 검사합니다.'} ⚠ 표시는 양식 점검 결과입니다 — 🧹 양식 정리로 고칠 수 있습니다.</div>
-  <div class="acts">${fileBtn('📑 채점기준표 업로드','','.pdf,image/*,.txt,.md,.json','upRubric(this.files[0])')}<button class="btn ghost" onclick="edOpen()">✏ 채점기준 편집</button></div>
+  <div class="acts">${fileBtn('📑 채점기준표 업로드','','.pdf,.hwp,.hwpx,image/*,.txt,.md,.json','upRubric(this.files[0])')}<button class="btn ghost" onclick="edOpen()">✏ 채점기준 편집</button></div>
   ${I.q?qRows([['문항',q=>esc(q.id)],['성취기준',stdCell],['기준',q=>!onlyMode(q)?(isRub(q)?`✔ 루브릭 ${(q.rub||[]).length}요소`:'✔ 있음'+(typeOf(q)=='math'?(q.mx?' · ∑ 수식 설정':' · <small>∑ 수식 설정 없음</small>'):'')):'<b style="color:var(--red)">없음</b>'],['양식 점검',q=>{const L=rubricLint(q);return L.length?L.map(([c,m])=>`${c=='warn'?'⚠':'💡'} ${esc(m.split(' — ')[0])}`).join('<br>'):'✔ 문제 없음'}],['API 압축',q=>miniOk(q)?`✂ ${fmtN(miniLen(q))}→${fmtN(miniLen(q.mini))}자`:q.mini?'<span style="color:var(--mut)">오래됨(원문 전송)</span>':'-'],['',q=>`${goQ(q.id)} <button class="btn ghost sm" ${isRub(q)?'hidden ':''}onclick="fmtOpen(${ja(q.id)})">🧹 양식 정리</button> <button class="btn ghost sm" ${isRub(q)?'hidden ':''}onclick="miniOpen(${ja(q.id)})" title="AI에 보내는 채점기준만 압축(원문은 그대로)">✂ API 압축</button>`]]):'<div class="warnl">먼저 1단계에서 문항을 만드세요.</div>'}`;
  case 3:{const N=S.pps??1,G=S.grp||'seq',nb=I.pages?pgBad():0,mp=S.pages.some(p=>!p.skip&&pgN(p)>1);
   const GD={seq:N>1?`학급 전체를 스캔한 PDF 한 파일이면 1~${N}쪽이 첫 학생, 다음 ${N}쪽이 둘째 학생… 순서로 묶습니다. 학생별 이미지 여러 장이면 파일 이름 순서대로 ${N}장씩 묶습니다.`:'한 쪽 = 학생 한 명(예전 방식). 여러 쪽짜리 PDF는 파일 이름이 학급 이름이 됩니다.',file:'학생 한 명의 답안지를 PDF 하나(또는 이미지 하나)로 스캔한 경우: 파일 하나 = 학생 한 명. 쪽수가 학생마다 달라도 됩니다.',name:'이미지 파일 이름 끝 번호를 쪽 번호로 봅니다: 3반_05_1.jpg · 3반_05_2.jpg → "3반_05" 학생의 1·2쪽.'};
@@ -1682,10 +1694,12 @@ function stepPanelHtml(k){const I=stepInfo();
  case 10:return H('재채점','기준이 바뀐 답안을 다시 채점하고 결과를 확정합니다')+`<div class="d"><b>필요한 답안만</b>: 채점기준이 바뀌었거나 전사문을 고친 답안만. <b>최종 일관성 재채점</b>(권장): 같은 표현이 학생마다 다르게 채점되지 않도록, 교사가 직접 고친 답안을 뺀 전체를 최종 기준으로 다시 채점하고 바뀐 답안만 보여 줍니다(전사문 텍스트라 비용이 적음).</div>
   <div class="acts"><button class="btn" onclick="go(regradeNeeded)">↻ 필요한 답안만 재채점 (${I.need}건)</button><button class="btn vio" onclick="go(finalRegrade)">🔁 최종 일관성 재채점</button><button class="btn ghost" onclick="patOpen()" title="같은 요소 판정 조합끼리 묶어 대표 답안으로 검토">🧩 판정 패턴별 검토</button><button class="btn ghost" onclick="stuReport()">🧾 학생별 채점 근거표</button></div>
   <div class="${I.need?'warnl':'okl'}">재채점 필요 ${I.need}건 · 모호 남음 ${I.amb}건${chk('zeroKeep')?` · 🔒 0점 확정으로 제외 ${S.pages.reduce((a,p)=>a+(p.skip?0:S.qs.filter(q=>zeroSkip(p.res[q.id],q)).length),0)}건`:''}</div>${chk('zeroKeep')?'<div class="rdn">🔒 이미 0점인 답안은 기준이 바뀌어도 다시 채점하지 않습니다(설정 → AI 엔진에서 끌 수 있음). 기준을 너그럽게 바꿨다면 끄고 재채점하세요.</div>':''}`}}
-function stepRender(){const L=steps(),c=curStep();document.body.classList.toggle('nolist',c<=3&&!LISTON&&VIEW!=='blank');$('#agentBar').innerHTML=agentHtml();{const n=agPendN(),run=busy&&AUTO;$('#agTop').innerHTML=(n?`<button class="btn sm amb" onclick="inbOpen()" title="교사 확인 항목(A~F)을 한 화면에서 처리">📥 확인 ${n}</button>`:'')+(run?'<span class="st ocr">🤖 자동 진행 중</span>':`<button class="btn sm vio" onclick="agentGo()" title="다음 교사 확인 지점까지 자동으로 실행">🤖 ${(S.auto?.log||[]).length?'자동 진행 계속':'자동 진행'}</button>`)}if($('#inb')?.open&&!document.activeElement?.closest?.('#inb textarea'))inbRender();
+function stepRender(){const L=steps(),c=curStep(),I0=stepInfo();document.body.classList.toggle('nolist',c<=3&&!LISTON&&VIEW!=='blank');$('#agentBar').innerHTML=agentHtml();{const n=agPendN(),run=busy&&AUTO;$('#agTop').innerHTML=(n?`<button class="btn sm amb" onclick="inbOpen()" title="교사 확인 항목(A~F)을 한 화면에서 처리">📥 확인 ${n}</button>`:'')+(run?'<span class="st ocr">🤖 자동 진행 중</span>':`<button class="btn sm vio" onclick="agentGo()" title="다음 교사 확인 지점까지 자동으로 실행">🤖 ${(S.auto?.log||[]).length?'자동 진행 계속':'자동 진행'}</button>`)}if($('#inb')?.open&&!document.activeElement?.closest?.('#inb textarea'))inbRender();
  const run=busy&&AUTO,wait=S.auto?.cp&&S.auto.cp.k!='done';if(run||wait)$('#autoPanel').open=true;$('#autoState').textContent=run?'자동 진행 중':wait?'교사 확인 필요':'선택 사항 · 단계별로 직접 실행해도 됩니다';
  $('#stepper').innerHTML=L.map((x,k)=>([0,4,8].includes(k)?`<div class="stepgroup">${{0:'준비 · 1–4단계',4:'전사·채점 · 5–8단계',8:'검토·마무리 · 9–10단계'}[k]}</div>`:'')+`<button class="sp${x.done?' done':''}${c==k+1?' cur':''}${x.warn?' warn':''}" onclick="setStep(${k+1})"${c==k+1?' aria-current="step"':''} title="${k+1}단계 · ${x.t}${x.done?' · 완료':''}"><span class="n">${x.done&&c!=k+1?'✓':k+1}</span><b>${x.t}</b><small>${x.st||'대기'}</small></button>`).join('');
- const nav=`<nav class="step-nav" aria-label="이전·다음 단계">${c>1?`<button class="btn ghost sm" onclick="setStep(${c-1})">← 이전: ${L[c-2].t}</button>`:''}<small>단계 이동은 작업을 실행하지 않습니다.</small>${c<10?`<button class="btn ghost sm" onclick="setStep(${c+1})">다음: ${L[c].t} →</button>`:''}</nav>`;
+ const nav=`<nav class="step-nav" aria-label="이전·다음 단계">${S.kind=='perf'?`<button class="btn vio sm" onclick="S.pfAdv=false;LISTON=false;render();save()">← 수행평가 간단 화면</button>`:''}${c>1?`<button class="btn ghost sm" onclick="setStep(${c-1})">← 이전: ${L[c-2].t}</button>`:''}<small>단계 이동은 작업을 실행하지 않습니다.</small>${c<10?`<button class="btn ghost sm" onclick="setStep(${c+1})">다음: ${L[c].t} →</button>`:''}</nav>`;
+ document.body.classList.toggle('pfq',S.kind=='perf'&&!S.pfAdv);
+ if(S.kind=='perf'&&!S.pfAdv){document.body.classList.toggle('nolist',!I0.pages&&!LISTON);$('#stepPanel').innerHTML=PF.html();return}
  $('#stepPanel').innerHTML=spMini()?`<div class="spn"><div class="h"><div class="step-title"><span class="step-label">작업 ${c} / 10</span><h2 id="stepTitle">${L[c-1].t}</h2><small>${L[c-1].st||''}</small></div><button class="btn ghost sm" onclick="spToggle(true)" aria-expanded="false">안내 펼치기</button></div>${nav}</div>`:`<div class="spn">${stepPanelHtml(c)}${nav}</div>`}
 /* 5단계: 빈칸 자동 찾기(AI 없음) · 캡처 모아 보기 */
 let BONLY=false;
@@ -1738,7 +1752,7 @@ const medLen=q=>{if(Date.now()-MED.t>800)MED={t:Date.now(),m:{}};if(MED.m[q.id]=
    gf: 확인 전 전사로 먼저 채점 → 감점·모호·의심 신호가 있는 전사 + 만점 중 무작위 n%만 교사 확인, 나머지는 자동 확인.
    교사가 전사를 고치면 그 답안은 '재채점 필요'가 되어 다음 ▶ 계속 때 자동으로 다시 채점 */
 const TMODE={all:'✍ 모든 전사 교사 확인',sus:'🔍 의심 전사만 확인',gf:'⚡ 채점 먼저, 위험한 전사만 확인'};
-const tMode=()=>{const a=S.auto||{};return a.tmode||(a.susOnly?'sus':'all')};
+const tMode=()=>{const a=S.auto||{};return a.tmode||(a.susOnly?'sus':S.kind=='perf'?'gf':'all')};/* v25 수행평가 기본 = 채점 먼저 */
 function agTMode(v){const a=AG();a.tmode=v;a.susOnly=v=='sus';save();render();msg({all:'모든 전사를 교사가 확인한 뒤 채점합니다.',sus:'채점 전에 의심 신호가 없는 전사는 자동 확인하고, 의심 전사와 무작위 점검분만 확인을 요청합니다.',gf:'확인 전 전사로 먼저 채점한 뒤, 감점·모호·의심 신호가 있는 전사와 만점 답안 중 무작위 점검분만 확인을 요청합니다. 전사를 고치면 자동으로 다시 채점합니다.'}[v])}
 /* 채점 후 위험도 판정(한 답안에 한 번): 위험 = 감점(만점 아님)·모호·전사 의심 신호 → 교사 확인, 만점·신호 없음 → 무작위 점검 아니면 자동 확인 */
 function agRiskTok(){const a=AG(),sp=(a.spot??10)/100;let ok=0,risk=0,spot=0;
@@ -1785,10 +1799,12 @@ async function agentRun(){const a=AG();AUTO=true;a.cp=null;S.cur='';$('#qf').val
   if(I.k<I.t&&tMode()=='sus'&&agAutoTok())continue;
   if(I.k<I.t&&tMode()!='gf'){VIEW='normal';return agCp('B',6,'B. 전사 확인',`${tMode()=='sus'?`<b>의심 전사만 확인 모드</b> — 자동 확인 ${S.pages.reduce((n,p)=>n+S.qs.filter(q=>p.res[q.id]?.autoTok).length,0)}건, 남은 의심·무작위 점검 전사만 확인하세요. `:''}확인 전 전사 ${I.t-I.k}건 — 캡처와 비교해 고치고 <b>Ctrl+Enter</b>로 확인하세요(Alt+M 모름). 교사가 확인한 전사만 채점합니다. 다 끝나면 ▶ 계속.`,[['✍ 확인 전만 보기',"$('#ff').value='unv';PG=0;render()"]],'unv')}
   if(!I.gn)return agCp('done',0,'✅ 전사까지 완료','채점기준이 있는 문항이 없어 전사만 했습니다. 채점하려면 2단계에서 기준을 넣고 ▶ 계속을 누르세요.');
-  if(!S.sampleDone){if(!I.smp){agLog('표본 채점');await sampleGrade();VIEW='normal';continue}
+  if(!S.sampleDone&&S.kind!='perf'){if(!I.smp){agLog('표본 채점');await sampleGrade();VIEW='normal';continue}
    return agCp('C',7,'C. 표본 결과로 기준 검토',`표본 ${I.smp}건 채점 · 모호 ${I.amb}건. ⚠ 모호 문항 점검·🔎 모범답안 점검·⚖ 충돌 분석으로 기준을 다듬으세요(기준 수정은 비교 화면에서 승인해야 적용). 기준을 바꾸면 바뀐 답안은 다음 단계에서 자동으로 다시 채점합니다.`,[['⚠ 모호 문항 점검','ambList()'],['✔ 표본 검토 마침 — 계속',"S.sampleDone=true;agOk('C')"]],'smp')}
   if(I.need){agLog(`기준·전사가 바뀐 답안 ${I.need}건 재채점`);await regradeNeeded();continue}
   if(I.g<I.gn){agLog(`전체 채점 ${I.gn-I.g}건${tMode()=='gf'?' (확인 전 전사 포함 — 채점 먼저 모드)':''}`);await startGrade();continue}
+  if(S.kind=='perf'){agRiskTok();const N=PF.notes();/* v25 수행평가: 확인 지점 없이 끝내고 알림만(불확실한 글자·애매한 수준) */
+   return agCp('done',0,'✅ 수행평가 채점 완료',`채점 ${I.g}/${I.gn}건.${N.unc?` <b>❓ 불확실한 글자가 있는 답안 ${N.unc}건</b> — (?) 표시 글자를 문맥으로 읽어 채점했습니다. 캡처와 비교해 확인하세요.`:' 불확실한 글자 없음.'}${N.amb?` ⚠ 수준 판단이 애매한 답안 ${N.amb}건.`:''}${N.err?` 오류 ${N.err}건.`:''}`,[...(N.unc?[['❓ 불확실한 답안 보기',"PF.show('unc')"]]:[]),...(N.amb?[['⚠ 애매한 답안 보기',"PF.show('amb')"]]:[]),['🧾 학생별 채점 근거표','stuReport()']])}
   if(I.k<I.t&&tMode()=='gf'){if(agRiskTok())continue;VIEW='normal';return agCp('B',6,'B. 채점 후 전사 확인',`<b>채점 먼저 모드</b> — 자동 확인 ${S.pages.reduce((n,p)=>n+S.qs.filter(q=>p.res[q.id]?.autoTok).length,0)}건. 감점·모호·전사 의심 신호가 있는 답안과 무작위 점검분 <b>${I.t-I.k}건</b>만 캡처와 비교해 확인하세요(<b>Ctrl+Enter</b>). 전사를 고치면 그 답안은 다음 ▶ 계속 때 자동으로 다시 채점합니다.`,[['✍ 확인할 전사만 보기',"$('#ff').value='unv';PG=0;render()"]],'unv')}
   if(I.amb&&!ok.D)return agCp('D',9,'D. 모호 답안·태그 정리',`모호 ${I.amb}건 — 문항 패널의 🏷 모호 태그에서 🧩 합치기 → 태그별 판정(✔ ◐ ✘) 또는 규칙 💾 → 요소 연결 후 미리보기로 적용하세요. 개별 답안은 카드에서 ✔ 인정 / ◐ / ✘로 판정합니다.`,[['⚠ 모호 문항 점검','ambList()'],['남은 모호는 그대로 두고 계속',"agOk('D')"]],'amb');
   if(!ok.E)return agCp('E',10,'E. 최종 일관성 재채점',`최종 기준으로 교사가 직접 고치지 않은 답안을 한 번 더 채점해, 같은 표현이 학생마다 다르게 채점된 곳을 찾습니다(권장 · 전사문 텍스트라 비용이 적음). 교사가 고친 점수·판정은 그대로 둡니다.`,[['건너뛰기',"agOk('E')"],['🔁 최종 재채점 실행','agFinal()']]);
@@ -1929,7 +1945,7 @@ const FS=(()=>{try{return CSS.supports('field-sizing','content')}catch{return fa
 function fitTa(t){if(FS||!t)return;t.style.height='auto';t.style.height=Math.min(t.scrollHeight+2,innerHeight*.4)+'px'}
 function fitAll(){if(FS)return;const L=[...document.querySelectorAll('#list .row textarea')];L.forEach(t=>t.style.height='auto');const H=L.map(t=>t.scrollHeight);L.forEach((t,k)=>t.style.height=Math.min(H[k]+2,innerHeight*.4)+'px')}
 function render(auto){if(auto===true&&typing()){needR=true;clsBar();return}needR=false;VIEW=curStep()==5?'blank':'normal';if(PAT&&!qIn(PAT.q))PAT=null;/* 5단계 빈칸·모름 확인 = 캡처 모아 보기 */clsBar();fillQf();fillTf();fillPf();navRender();qpRender();qstrip();
- const FF=$('#ff').value,[TQ,TT]=($('#tf').value||'').split('|||'),vis=(r,q)=>(!PAT||q.id===PAT.q&&!!r&&isGraded(r,q)&&gKey(r)===PAT.k)&&(!TT||(q.id===TQ&&(r?.tags||[]).includes(TT)))&&(!FF||(FF=='amb'?!!r?.amb&&!r.checked:FF=='unv'?hasT(r)&&!r.tok:FF=='regr'?needGrade(r,q):FF=='smp'?!!r?.sample:needCheck(r))),tp=S.qs.reduce((s,q)=>s+q.pts,0),b=Math.max(0,num('blind')),F=$('#qf').value,F1=qOne(),FP=$('#pf').value,SQ=S.qs.filter(q=>qIn(q.id)),hasTpl=Object.keys(S.tpl).length;
+ const FF=$('#ff').value,[TQ,TT]=($('#tf').value||'').split('|||'),vis=(r,q)=>(!PAT||q.id===PAT.q&&!!r&&isGraded(r,q)&&gKey(r)===PAT.k)&&(!TT||(q.id===TQ&&(r?.tags||[]).includes(TT)))&&(!FF||(FF=='amb'?!!r?.amb&&!r.checked:FF=='unv'?hasT(r)&&!r.tok:FF=='regr'?needGrade(r,q):FF=='smp'?!!r?.sample:FF=='unc'?hasT(r)&&PF.uncT(r.text):needCheck(r))),tp=S.qs.reduce((s,q)=>s+q.pts,0),b=Math.max(0,num('blind')),F=$('#qf').value,F1=qOne(),FP=$('#pf').value,SQ=S.qs.filter(q=>qIn(q.id)),hasTpl=Object.keys(S.tpl).length;
  $('#list').className=(chk('showcrit')&&!F1?'':'nocrit')+(chk('capTop')?'':' side');/* 문항을 하나 고르면 기준은 위쪽 패널에만 */
  const IDX=S.pages.map((p,i)=>i).filter(i=>{const p=S.pages[i];if(!inCls(p)||(FP&&+FP-1!==i))return false;return!((FF||TT||PAT)&&(p.skip||!SQ.some(q=>vis(p.res[q.id],q))))}),CL=[...new Set(IDX.map(i=>clsOf(S.pages[i])))],big=!S.cur&&IDX.length>BIGN&&CL.length>1;
  {const on=!!(FP||F||FF||TT||PAT);$('#patf').innerHTML=PAT?`🧩 ${esc(PAT.q)}번 패턴 ${patChips(PAT.k)} <button class="lnk" onclick="PAT=null;render()" title="패턴 필터 해제">✕</button>`:'';$('#freset').hidden=!on;$('#fstat').textContent=on?`표시 학생 ${IDX.length}명`:''}const SHOW=big?IDX.filter(i=>clsOf(S.pages[i])===CL[0]):IDX,pgr=CL.length>1||S.cur?clsNav(IDX,CL,big):'';
@@ -1937,14 +1953,14 @@ function render(auto){if(auto===true&&typing()){needR=true;clsBar();return}needR
   if(p.skip)return`<section class="card sk"><header><img class="thumb" src="${p.img}" onclick="zoomPage(${i})"><b>${esc(lab(i))}</b><small>${esc(p.file)} ${p.idx}쪽 · 제외됨</small><span class="sp"></span><button class="btn ghost sm" onclick="tg(${i})">포함하기</button></header></section>`;
   const sum=S.qs.reduce((s,q)=>s+(+p.res[q.id]?.score||0),0),src=p.layout?(p.lsrc=='manual'?['man','직접 지정 영역']:['ai','AI 인식 영역']):hasTpl?['tpl','공통 템플릿']:['none','영역 미정'];
   const PI=pgIssues(i);return`<section class="card"><header>${pgsOf(p).map((g,k)=>`<img class="thumb" src="${g.img}" onclick="zoomPage(${i},${k})" title="${pgN(p)>1?k+1+'쪽 ':''}원본 크게 보기">`).join('')}<b>${esc(lab(i))}</b><small>${esc(pgTxt(p))}</small>${pgN(p)>1||PI.length?`<button class="btn ghost sm${PI.length?' warnb':''}" onclick="pgOpen(${i})" title="${esc(PI.join(' / ')||'이 학생의 쪽 순서·묶음 확인')}">📑 ${pgN(p)}쪽${PI.length?' ⚠':''}</button>`:''}<span class="tag ${src[0]}">${src[1]}</span><span class="sum">합계 <b>${Math.round(sum*100)/100}</b> / ${tp}</span><span class="sp"></span>${SR.has(i)?`<button class="btn ghost sm" onclick="SR.view(${i})" title="이 학생이 낸 활동 자기 보고서(채점 근거)·세특 초안">📝 보고서</button>`:''}
-   ${b?`<button class="btn ghost sm" onclick="hdTog(${i})" title="학반·번호·이름 칸 보기 (화면에서만, API로 보내지 않음)">👤 ${hdOn(i)?'이름 숨기기':'이름 보기'}</button>`:''}${S.qs.some(q=>hasT(p.res[q.id])&&!p.res[q.id].tok)?`<button class="btn ghost sm" onclick="tokPage(${i})" title="이 장의 전사를 모두 확인 처리">✔ 전사 모두 확인</button>`:''}<details class="menu sm"><summary class="btn ghost" title="이 장 관련 작업">⋯</summary><div>
+   ${b||pfOn()?`<button class="btn ghost sm" onclick="hdTog(${i})" title="학반·번호·이름 칸 보기 (화면에서만, API로 보내지 않음)">👤 ${hdOn(i)?'이름 숨기기':'이름 보기'}</button>`:''}${S.qs.some(q=>hasT(p.res[q.id])&&!p.res[q.id].tok)?`<button class="btn ghost sm" onclick="tokPage(${i})" title="이 장의 전사를 모두 확인 처리">✔ 전사 모두 확인</button>`:''}<details class="menu sm"><summary class="btn ghost" title="이 장 관련 작업">⋯</summary><div>
    <button onclick="layOpen(-1,null,${i})">📐 영역 편집 <small>이 장을 배경으로 전체 학급 공통 영역</small></button>
    <button onclick="pageRun(${i})">🔍 이 장 다시 전사</button>
    <button onclick="redetect(${i})">🤖 AI 영역 재인식 <small>이 장만</small></button>
    <button onclick="zoomPage(${i})">🖼 원본 쪽 크게 보기</button>
    <button onclick="pgOpen(${i})">📑 쪽 묶음·순서 확인 <small>쪽 옮기기·나누기·합치기</small></button>
    <button class="danger" onclick="tg(${i})">🚫 이 쪽 제외</button></div></details></header>`+
-  (b&&hdOn(i)?`<div class="hdw"><div class="hd" style="aspect-ratio:${p.w}/${(p.h*b/100)||1}"><img src="${p.img}"></div><small>화면 표시용 · API로 보내지 않음</small></div>`:'')+
+  (pfOn()&&hdOn(i)?PF.hdHtml(p):b&&hdOn(i)?`<div class="hdw"><div class="hd" style="aspect-ratio:${p.w}/${(p.h*b/100)||1}"><img src="${p.img}"></div><small>화면 표시용 · API로 보내지 않음</small></div>`:'')+
   `<div class="row hdr"><b>답안 캡처</b><b>전사 (수정 가능) · 키워드</b><b class="cr" style="background:none;border:0;padding:0">채점기준</b><b>점수</b></div>`+
   SQ.filter(q=>vis(p.res[q.id],q)).map(q=>{const r=p.res[q.id]||{},a=`${i},${ja(q.id)}`;return`<div class="row"><div class="cap">${r.crop?`<img class="crop" src="${r.crop}" onclick="zoomCrop(${a})">`:r.miss?.length?`<small class="pgw">⚠ 이 학생 답안지에 ${r.miss.join('·')}쪽이 없어 잘라내지 못했습니다 — <button class="lnk" onclick="pgOpen(${i})">📑 쪽 묶음 확인</button></small>`:'<small>영역 없음 — "영역 조정"에서 지정</small>'}<button class="lnk" onclick="layOpen(-1,${ja(q.id)},${i})" title="모든 학급에 함께 적용됩니다">📐 영역 조정</button></div>
    <div><textarea oninput="fitTa(this);liveUp(this,${ja(q.kw)});upd(${a},'text',this.value)" onkeydown="taKey(event,this,${a})" data-k="${i}_${S.qs.indexOf(q)}" placeholder="${r.blank&&!r.text?'빈 답안으로 판단해 AI를 부르지 않았습니다. 글씨가 있으면 🔍 다시 전사 (Ctrl+Enter = 빈 답안 맞음)':'④ 전사 실행 후 손글씨 전사가 여기에 들어갑니다. 고친 뒤 Ctrl+Enter = 확인하고 다음 답안으로'}">${esc(r.text)}</textarea><div class="kwl"><label class="idk${r.idk?' on':''}" title="학생이 모른다고 쓴 답안: 체크하면 전사 확인 처리하고, AI에 보내지 않고 0점(다시 전사에서도 제외) · 단축키 Alt+M"><input type="checkbox" ${r.idk?'checked':''} onchange="idkSet(${a},this.checked)"> 🤷 모름</label><div class="kws">${kwHtml(q.kw,r.text)}</div></div>${typeOf(q)!='text'?`<div class="mprev">${mathPrev(r.text)}</div>`:''}${typeOf(q)=='math'?mxHtml(q,r):''}${r.comment&&!r.elems?.length&&!isRub(q)?`<div class="cmt">🤖 ${esc(r.comment)}</div>`:''}${isRub(q)?rubHtml(r,q,i):''}${r.elems?.length&&!isRub(q)?`<div class="elg">${/재사용\)$/.test(r.comment||'')?'<div class="el" style="grid-template-columns:1fr;color:var(--mut)">♻ 같은 답안 결과 재사용</div>':''}${r.elems.map((e,k)=>{const h=half(e.max/2),B=[['✔',e.max,'만점'],['◐',h,'절반'],['✘',0,'0점']];return`<div class="el${e.ai!=null&&e.ai!==e.got?' te':''}"><b>${esc(e.no)}</b><span class="ew">${esc(e.why)||(e.max&&e.got>=e.max?'<i style="color:#94a3b8;font-style:normal">인정</i>':'')}${e.re?` <small class="ere" title="#${esc(e.re)} 태그 재채점 때 이 요소만 다시 채점(다른 요소는 이전 결과 그대로)">↻ 이 요소만 재채점</small>`:''}${e.ai!=null&&e.ai!==e.got?` <small>(AI ${e.ai}점 → 교사 수정)</small>`:''}</span><span class="ep">${e.got}<small>/${e.max}</small></span><span class="eb">${B.map(([s2,v,t])=>`<button class="${e.got===v?'on':''}" title="${esc(e.no)} ${t}(${v}점)" onclick="elemSet(${a},${k},${v})">${s2}</button>`).join('')}</span></div>`}).join('')}</div>`:''}${r.amb&&!r.checked?`<div class="ambw">⚠ 모호: ${esc(r.ambWhy||'채점 기준만으로 판단하기 어려움')}${r.ambTag?` <span class="chip" onclick="tagGo(${ja(q.id)},${ja(r.ambTag)})" title="이 태그 답안만 보기 · 위쪽 🏷 모호 태그에서 태그 전체 판정">#${esc(r.ambTag)}</span>`:''}<div class="ambd"><button class="btn sm grn" onclick="ambDecide(${a},'ok')" title="애매한 부분을 인정하고 다시 채점">✔ 인정</button><button class="btn sm amb" onclick="ambDecide(${a},'part')" title="애매한 요소 점수의 절반만 인정하고 다시 채점">◐ 부분 인정</button><button class="btn sm red" onclick="ambDecide(${a},'no')" title="애매한 부분을 인정하지 않고 다시 채점">✘ 불인정</button><button class="btn ghost sm" onclick="ansTag(${a})" title="이 답안의 태그만 바꾸기">🏷 태그 변경</button><label title="이 판정을 모호 태그의 규칙으로 저장하고, 같은 태그가 붙은 답안만 다시 채점합니다(태그가 없으면 채점기준에 추가)"><input type="checkbox" id="ambAll_${i}_${S.qs.indexOf(q)}"> 같은 태그 모두 적용</label></div></div>`:''}${r.ruling&&!(r.amb&&!r.checked)?`<div class="ambw rul">👩‍🏫 교사 판정: <b>${esc(r.ruling)}</b>${r.ambOrig?.why?` · 쟁점: ${esc(r.ambOrig.why)}`:''}${r.ambOrig?.tag?` <span class="chip" onclick="tagGo(${ja(q.id)},${ja(r.ambOrig.tag)})">#${esc(r.ambOrig.tag)}</span>`:''}<div class="ambd">${[['ok','✔ 인정','grn'],['part','◐ 부분 인정','amb'],['no','✘ 불인정','red']].map(([v,n,c])=>`<button class="btn sm ${r.rulingV==v?c:'ghost'}" ${r.rulingV==v?'disabled title="현재 판정"':`title="${n.slice(2)}(으)로 판정을 바꾸고 다시 채점"`} onclick="ambDecide(${a},'${v}')">${n}</button>`).join('')}<button class="btn ghost sm" onclick="ambUndo(${a})" title="교사 판정을 지우고 AI 판단으로 다시 채점">↺ 판정 취소</button><button class="btn ghost sm" onclick="ansTag(${a})" title="이 답안의 태그만 바꾸기">🏷 태그 변경</button><label title="바꾼 판정을 이 태그의 규칙으로 저장하고, 같은 태그 답안만 다시 채점"><input type="checkbox" id="ambAll_${i}_${S.qs.indexOf(q)}"> 같은 태그 모두 적용</label></div></div>`:''}${(r.tags||[]).length&&!(r.amb&&!r.checked)?`<div class="tagl">🏷 ${r.tags.map(t=>`<span class="chip" onclick="tagGo(${ja(q.id)},${ja(t)})">#${esc(t)}</span>`).join('')}</div>`:''}${r.chg!=null&&!r.checked?`<div class="ambw">↻ 다시 채점해 점수 바뀜 (${reEl(r).length?esc(reElTxt(r)):'기준·전사 변경'}): ${r.chg} → ${r.score}</div>`:''}${r.tEdit||r.ruling||r.tnote?`<div class="tnote${r.tnote?'':' need'}"><b>✍ 교사 수정 사유</b><input id="tn_${i}_${S.qs.indexOf(q)}" value="${esc(r.tnote||'')}" placeholder="무엇을 왜 고쳤는지 (예: ③ '유도'가 없어도 전류가 흐른다고 쓰면 인정) — AI가 이후 채점에 참고" oninput="tnSet(${a},this.value)"></div>`:''}${r.err?`<div class="err">⚠ ${esc(r.err)}</div>`:''}</div>
@@ -2510,6 +2526,203 @@ function laySave(){const L=fromE(E.L);let note='';
 function layExcept(){const i=E.bgi,p=S.pages[i];if(p==null)return;p.layout=fromE(E.L);p.lsrc='manual';$('#lay').close();go(async()=>{await crop(p);msg(`${lab(i)}에만 따로 영역을 적용했습니다.`+layApplied())})}
 function layRevert(){const p=S.pages[E.pi];p.layout=null;delete p.lsrc;$('#lay').close();go(async()=>{await crop(p);msg(`${lab(E.pi)}을 공통 템플릿으로 되돌렸습니다.`+layApplied())})}
 
+/* ===== 한글 문서 글자 읽기(v25): .hwp(한글 97 이후 5.x 바이너리)·.hwpx → 글(표는 한 줄 = 한 행, 칸은 ' | ')
+   평가계획서·채점기준표·학생 보고서를 PDF로 바꾸지 않고 바로 올리게 함. 그림·글맵시는 건너뜀.
+   .hwp: OLE 복합 파일(XLSX.CFB) → FileHeader(압축·암호·배포용 확인) → BodyText/SectionN(raw deflate) → 레코드(PARA_TEXT·표 칸 LIST_HEADER)
+   .hwpx: zip → Contents/section*.xml의 hp:t 글자, hp:tbl/hp:tr/hp:tc 표. 문서 암호가 걸렸으면 HX(출제 모듈)로 암호를 물어 풂 */
+const HWPT={
+ /* 한글 본문 압축 풀기 — 끝에 남는 바이트가 있어도(한글이 흔히 붙임) 풀린 데까지 씀 */
+ async inflate(u8){const ds=new DecompressionStream('deflate-raw'),w=ds.writable.getWriter();w.write(u8).catch(()=>{});w.close().catch(()=>{});const rd=ds.readable.getReader(),out=[];let n=0;
+  try{for(;;){const{done,value}=await rd.read();if(done)break;out.push(value);n+=value.length}}catch(e){if(!n)throw new Error('한글 본문 압축을 풀지 못했습니다: '+e.message)}
+  const o=new Uint8Array(n);let k=0;for(const c of out){o.set(c,k);k+=c.length}return o},
+ /* 레코드 → 글. 표는 CTRL_HEADER('tbl ') 아래 LIST_HEADER(칸: 열·행 번호)마다 문단을 모음 */
+ hwpSec(b){const dv=new DataView(b.buffer,b.byteOffset,b.byteLength),out=[],T=[];let o=0;
+  const put=s=>{const t=T[T.length-1];if(t&&t.cur)t.cur.x.push(s);else out.push(s)};
+  const close=()=>{const t=T.pop(),R=new Map();for(const c of t.cells){if(!R.has(c.r))R.set(c.r,[]);R.get(c.r).push(c)}
+   const txt=[...R.keys()].sort((a,b)=>a-b).map(r=>R.get(r).sort((a,b)=>a.c-b.c).map(c=>c.x.join(' ').replace(/\s+/g,' ').trim()).join(' | ')).join('\n');put('\n'+txt+'\n')};
+  while(o+4<=b.length){const h=dv.getUint32(o,true);o+=4;const tag=h&0x3FF,lv=(h>>>10)&0x3FF;let sz=h>>>20;if(sz===0xFFF){if(o+4>b.length)break;sz=dv.getUint32(o,true);o+=4}
+   if(o+sz>b.length)break;const d=b.subarray(o,o+sz);o+=sz;
+   while(T.length&&lv<=T[T.length-1].lv)close();
+   if(tag===71&&sz>=4){if(dv.getUint32(d.byteOffset-b.byteOffset,true)===0x74626c20)T.push({lv,cells:[],cur:null})}/* 'tbl ' */
+   else if(tag===72&&T.length&&lv===T[T.length-1].lv+1&&sz>=12){const t=T[T.length-1],x=new DataView(d.buffer,d.byteOffset,d.byteLength),c={c:x.getUint16(8,true),r:x.getUint16(10,true),x:[]};t.cells.push(c);t.cur=c}
+   else if(tag===67){let s='';for(let i=0;i+1<sz;i+=2){const c=d[i]|(d[i+1]<<8);
+     if(c>31){s+=String.fromCharCode(c);continue}
+     if(c===10){s+='\n';continue}if(c===13)break;if(c===30||c===31){s+=' ';continue}if(c===24){s+='-';continue}if(c===0||c>=25)continue;
+     if(c===9)s+='\t';i+=14}/* 그 밖의 조종 문자는 8글자(16바이트) 차지 */
+    put(s)}}
+  while(T.length)close();return out.join('\n')},
+ async hwp(buf){if(typeof XLSX==='undefined'||!XLSX.CFB)throw new Error('한글(.hwp) 읽기 부품(XLSX.CFB)을 불러오지 못했습니다.');
+  const u=new Uint8Array(buf);let cfb;try{cfb=XLSX.CFB.read(u,{type:'array'})}catch{throw new Error('한글(.hwp) 파일이 아니거나 손상되었습니다.')}
+  const get=p=>{const e=XLSX.CFB.find(cfb,p);return e&&e.content?new Uint8Array(e.content):null},fh=get('/FileHeader');
+  if(!fh||!/^HWP Document File/.test(String.fromCharCode(...fh.subarray(0,17))))throw new Error('한글 5.x(.hwp) 파일이 아닙니다(한글 97 이전 파일은 한글에서 hwpx로 저장해 올려 주세요).');
+  const pr=fh[36]|(fh[37]<<8)|(fh[38]<<16)|(fh[39]<<24);
+  if(pr&2)throw new Error('암호가 걸린 한글(.hwp) 파일입니다. 한글에서 암호를 풀어 저장하거나 hwpx·PDF로 저장해 올려 주세요.');
+  if(pr&4)throw new Error('배포용(읽기 전용) 한글 문서는 글자를 꺼낼 수 없습니다. 한글에서 PDF로 저장해 올려 주세요.');
+  const parts=[];for(let i=0;i<500;i++){let s=get('/BodyText/Section'+i);if(!s)break;if(pr&1)s=await HWPT.inflate(s);parts.push(HWPT.hwpSec(s))}
+  if(!parts.length)throw new Error('한글 파일에서 본문을 찾지 못했습니다.');return HWPT.tidy(parts.join('\n'))},
+ /* hwpx 본문 XML → 글 */
+ hwpxXml(x){const out=[],T=[];let para=null;const put=s=>{const t=T[T.length-1];if(t&&t.cur)t.cur.x.push(s);else out.push(s)};
+  const ent=s=>s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#(x?)([0-9a-f]+);/gi,(m,h,n)=>String.fromCodePoint(parseInt(n,h?16:10))).replace(/&amp;/g,'&');
+  const re=/<(\/?)(?:hp:)?(tbl|tr|tc|p|t|tab|lineBreak)\b[^>]*?(\/?)>|([^<]+)/g;let m,inT=0;
+  while((m=re.exec(x))){if(m[4]!=null){if(inT&&para!=null)para+=ent(m[4]);continue}const end=!!m[1],self=!!m[3],n=m[2];
+   if(n==='t'){if(self)continue;inT=end?0:1;continue}
+   if(n==='tab'){if(para!=null)para+='\t';continue}if(n==='lineBreak'){if(para!=null)para+='\n';continue}
+   if(n==='p'){if(!end){if(para!=null)put(para);para=self?null:''}else{if(para!=null)put(para);para=null}continue}
+   if(n==='tbl'){if(!end&&!self){if(para!=null){put(para);para=''}T.push({rows:[],cur:null})}else if(end&&T.length){const t=T.pop();const txt=t.rows.map(r=>r.map(c=>c.x.join(' ').replace(/\s+/g,' ').trim()).join(' | ')).join('\n');put('\n'+txt+'\n')}continue}
+   const t=T[T.length-1];if(!t)continue;
+   if(n==='tr'&&!end)t.rows.push([]);
+   if(n==='tc'){if(!end){const c={x:[]};(t.rows[t.rows.length-1]||(t.rows[0]=[])).push(c);t.cur=c}else t.cur=null}}
+  if(para)out.push(para);return out.join('\n')},
+ async hwpx(buf,name){let files;
+  if(typeof HX!=='undefined'&&HX.open){try{files=(await HX.open(buf)).files}catch(e){if(e.code!=='PW')throw e;const pw=prompt(`"${name||'한글 파일'}"에 문서 암호가 걸려 있습니다. 암호를 넣으면 이 컴퓨터 안에서만 풀어 글자를 읽습니다(암호는 저장하지 않음).`);if(!pw)throw new Error('암호를 넣지 않아 읽지 않았습니다.');files=(await HX.open(buf,pw)).files}}
+  else{const z=await JSZip.loadAsync(buf);files={};for(const p of Object.keys(z.files))if(/^Contents\/section\d+\.xml$/.test(p))files[p]=await z.file(p).async('uint8array')}
+  const secs=Object.keys(files).filter(p=>/^Contents\/section\d+\.xml$/.test(p)).sort((a,b)=>+a.match(/\d+/)[0]-+b.match(/\d+/)[0]);
+  if(!secs.length)throw new Error('한글(hwpx) 파일에서 본문을 찾지 못했습니다.');
+  return HWPT.tidy(secs.map(p=>HWPT.hwpxXml(new TextDecoder().decode(files[p]))).join('\n'))},
+ tidy:s=>s.replace(/\r/g,'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim(),
+ isHwp:f=>/\.hwpx?$/i.test(f?.name||''),
+ async text(f){const b=await f.arrayBuffer();return/\.hwpx$/i.test(f.name)?HWPT.hwpx(b,f.name):HWPT.hwp(b)}};
+/* PDF·한글·글 파일 → 글자(평가계획서·채점기준표 읽기 공통). 스캔 PDF·이미지는 '' (AI가 이미지로 읽음) */
+async function docText(f){if(HWPT.isHwp(f))return HWPT.text(f);if(/\.(txt|md|json|csv)$/i.test(f.name))return f.text();if(/\.pdf$/i.test(f.name))return pdfText(f).catch(()=>'');return''}
+/* ===== 📋 수행평가 빠른 흐름(v25) — 클릭을 줄인 수행평가 화면 =====
+   ① 평가계획서(PDF·한글 hwp/hwpx·사진) 올리기 → AI가 수행평가 영역·평가 요소·수준·배점을 읽어 루브릭으로(영역이 여럿이면 제목·활동지와 가장 비슷한 것을 고르고, 바꿀 수 있음)
+   ② 활동지 양식 올리기(빈 활동지나 학생 한 명 스캔) → 학생 한 명 스캔 쪽수·채점에 쓰는 쪽·개인정보 가림 칸을 한 번 정해 두면 모든 학생에 그대로 씀
+      S.sheet={name,n(양식 쪽수),pps(학생 한 명 스캔 쪽수),use:[채점에 쓰는 쪽],masks:[{pg,x,y,w,h}(0~1)],th:[쪽 그림 dataURL],at}
+      · 가림 칸은 캡처할 때 흰색으로 칠해져 AI로 가지 않음(정기고사의 '위쪽 % 가림' 대신). 쓰지 않는 쪽(예: 4쪽 빈 뒷면)은 영역이 없어 전사·채점하지 않음
+      · 영역은 활동마다 '채점에 쓰는 쪽 전체'(S.tpl[q.id]._pf) — 쪽마다 따로 이미지로 보내 손글씨가 작아지지 않게(PF.ocr)
+   ③ 학생 활동지 스캔 올리기 → 바로 🤖 자동 채점(표본 채점 없음, 1쪽·끝쪽 자동 제외 없음, 불확실한 글자는 (?)로 두고 채점한 뒤 알림) */
+function pfOn(){return typeof S!=='undefined'&&S&&S.kind=='perf'&&!!(S.sheet&&(S.sheet.use||[]).length)}
+var PF={
+ ED:null,
+ masks(pg){return pfOn()?(S.sheet.masks||[]).filter(m=>m.pg==pg):[]},
+ sig(){return pfOn()?(S.sheet.masks||[]).map(m=>[m.pg,m.x,m.y,m.w,m.h].map(v=>(+v).toFixed(3)).join(',')).join(';'):''},
+ /* 쪽 이미지(Image) → 가림 칸을 흰색으로 칠한 캔버스(가림이 없으면 그대로) */
+ paint(im,pg){const M=PF.masks(pg);if(!M.length)return im;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);x.fillStyle='#fff';
+  for(const m of M)x.fillRect(Math.floor(m.x*c.width),Math.floor(m.y*c.height),Math.ceil(m.w*c.width),Math.ceil(m.h*c.height));return c},
+ paintCtx(x,W,H,pg){x.fillStyle='#fff';for(const m of PF.masks(pg))x.fillRect(Math.floor(m.x*W),Math.floor(m.y*H),Math.ceil(m.w*W),Math.ceil(m.h*H))},
+ /* 활동마다 영역 = 채점에 쓰는 쪽 전체(여백 조금 뺌). 교사가 영역 편집에서 직접 고친 문항은 그대로 둠 */
+ autoTpl(){if(!pfOn())return 0;const U=S.sheet.use.slice().sort((a,b)=>a-b);let n=0;S.tpl=S.tpl||{};
+  for(const q of S.qs){const o=S.tpl[q.id];if(o&&!S.tplPf?.[q.id])continue;const b=U.flatMap(pg=>[.015,.01,.97,.98,pg]);
+   if(JSON.stringify(o)!==JSON.stringify(b)){S.tpl[q.id]=b;n++}(S.tplPf=S.tplPf||{})[q.id]=1}
+  for(const id of Object.keys(S.tplPf||{}))if(!S.qs.some(q=>q.id===id)){delete S.tpl[id];delete S.tplPf[id]}
+  return n},
+ /* ===== 화면 ===== */
+ html(){const I=stepInfo(),sh=S.sheet,pl=S.plan,q0=S.qs[0],ok=(S.auto||{}).ok||{},nq=S.qs.length,rubN=S.qs.reduce((a,q)=>a+((q.rub||[]).length),0),tp=S.qs.reduce((a,q)=>a+(+q.pts||0),0);
+  const N=I.pages,run=busy&&AUTO,done1=nq>0&&rubN>0,done2=pfOn(),done3=N>0;
+  const box=(n,ttl,st,body,on,dn)=>`<div class="pfc${dn?' dn':''}${on?' on':''}"><div class="pfh"><span class="pfn">${dn?'✓':n}</span><b>${ttl}</b><small>${st||''}</small></div>${body}</div>`;
+  const areaSel=pl&&pl.areas?.length>1?`<label class="f" style="gap:4px"><small>평가계획서의 다른 영역</small><select onchange="PF.pick(+this.value)">${pl.areas.map((a,k)=>`<option value="${k}"${k==pl.pick?' selected':''}>${esc(a.name)} (${a.pts||'?'}점)</option>`).join('')}</select></label>`:'';
+  const c1=box(1,'평가 기준',done1?`${esc(q0?.text||'').slice(0,40)} · 평가 요소 ${rubN}개 · ${tp}점${ok.A?' · ✔ 확인함':''}`:'평가계획서를 올리면 루브릭을 채웁니다',
+   `<div class="acts">${fileBtn(done1?'📑 평가계획서 다시 올리기':'📑 평가계획서 올리기','vio'+(done1?' ghost':''),'.pdf,.hwp,.hwpx,image/*,.txt','PF.planUp(this.files[0])')}<button class="btn ghost sm" onclick="edOpen()">✏ 루브릭 보기·고치기</button>${done1&&!ok.A?`<button class="btn grn" onclick="PF.okA()">✔ 이 기준으로 채점</button>`:''}${areaSel}</div>
+   ${done1?`<div class="pfrub">${S.qs.map(q=>(q.rub||[]).map((e,k)=>`<span>${rubNo(e,k)} ${esc(e.name)} <small>${e.lv.map(l=>esc(l.n)+' '+l.pts).join(' / ')}</small></span>`).join('')).join('')}</div>`:'<p class="hint">PDF·한글(.hwp·.hwpx)·사진 모두 됩니다. 수행평가가 여럿이면 이 평가 제목·활동지와 가장 비슷한 영역을 고릅니다.</p>'}`,!done1,done1&&ok.A);
+  const msk=sh?.masks?.length?`가림 ${sh.masks.length}칸(${[...new Set(sh.masks.map(m=>m.pg))].map(p=>p+'쪽').join('·')})`:'가림 없음';
+  const c2=box(2,'활동지 양식',done2?`${esc(sh.name||'')} · 학생 한 명 ${sh.pps}쪽 스캔 · 채점 ${sh.use.join('·')}쪽 · ${msk}`:'빈 활동지나 학생 한 명 스캔을 올려 쪽·가림을 한 번만 정합니다',
+   `<div class="acts">${fileBtn(done2?'🗂 활동지 바꾸기':'🗂 활동지 올리기',done2?'ghost':'vio','.pdf,image/*','PF.sheetUp([...this.files])',1)}${done2?`<button class="btn ghost sm" onclick="PF.edOpen()">✏ 쪽·가림 고치기</button>`:''}</div>
+   ${done2?`<div class="pfth">${sh.th.map((u,k)=>`<div class="pfpg${sh.use.includes(k+1)?'':' off'}" onclick="PF.edOpen()" title="눌러서 고치기"><img src="${u}" alt="${k+1}쪽">${(sh.masks||[]).filter(m=>m.pg==k+1).map(m=>`<i style="left:${m.x*100}%;top:${m.y*100}%;width:${m.w*100}%;height:${m.h*100}%"></i>`).join('')}<small>${k+1}쪽${sh.use.includes(k+1)?'':' · 채점 안 함'}</small></div>`).join('')}</div>`:''}`,done1&&!done2,done2);
+  const g=I.gn?`채점 ${I.g}/${I.gn}`:'',c3=box(3,'학생 활동지 → 자동 채점',done3?`${classes().length}개 학급 · 학생 ${N}명${g?' · '+g:''}`:'학급 스캔 PDF(학생 순서대로)나 학생별 파일을 올리면 바로 채점합니다',
+   `<div class="acts">${fileBtn(done3?'📥 활동지 더 올리기':'📥 학생 활동지 올리기',done2&&!done3?'':'ghost','.pdf,image/*','PF.stuUp([...this.files])',1)}${done3&&!run?`<button class="btn vio sm" onclick="agentGo()">🤖 ${I.gn&&I.g<I.gn?'채점 이어서':'다시 확인·채점'}</button>`:''}${done3?`<button class="btn ghost sm" onclick="pgOpen()">📑 쪽 묶음 확인</button>`:''}</div>${done2?`<p class="hint">학생 한 명 = ${sh.pps}쪽씩 묶습니다. 학급 전체 PDF는 파일 이름이 학급 이름이 됩니다. 1쪽·끝쪽을 자동으로 빼지 않고, 표본 채점 없이 바로 전체를 채점합니다.</p>`:''}`,done2&&!done3,done3&&I.gn>0&&I.g>=I.gn);
+  const R=PF.notes(),c4=I.g?box(4,'결과 확인',`채점 ${I.g}/${I.gn}`,`<div class="pfn2">${R.unc?`<button class="btn amb sm" onclick="PF.show('unc')">❓ 불확실한 글자가 있는 답안 ${R.unc}건 — 채점은 했음, 확인 권장</button>`:'<span class="okl">불확실한 글자 없음</span>'}${R.amb?`<button class="btn ghost sm" onclick="PF.show('amb')">⚠ 수준 판단이 애매한 답안 ${R.amb}건</button>`:''}${R.err?`<button class="btn red sm" onclick="PF.show('err')">오류 ${R.err}건</button>`:''}<button class="btn ghost sm" onclick="stuReport()">🧾 학생별 채점 근거표</button></div>`,false,false):'';
+  return`<div class="spn pfw"><div class="h"><div class="step-title"><span class="step-label">수행평가 · 3번이면 채점까지</span><h2 id="stepTitle">평가 기준 → 활동지 양식 → 학생 활동지</h2><small>세부 단계(영역 편집·전사 확인 등)는 왼쪽 작업 단계에서 열 수 있습니다</small></div></div><div class="pfgrid">${c1}${c2}${c3}${c4}</div></div>`},
+ notes(){let unc=0,amb=0,err=0;S.pages.forEach(p=>{if(p.skip)return;for(const q of S.qs){const r=p.res[q.id];if(!r)continue;if(r.err)err++;if(hasT(r)&&!r.tok&&PF.uncT(r.text))unc++;if(r.amb&&!r.checked)amb++}});return{unc,amb,err}},
+ /* 학생 목록의 '👤 이름 보기'(화면에서만): 가림 칸 부분만 보여 줌 */
+ hdHtml(p){const M=(S.sheet.masks||[]).slice().sort((a,b)=>a.pg-b.pg||a.y-b.y),m=M[0];if(!m)return'';const g=pgsOf(p)[m.pg-1]||p,ar=g.h/g.w;
+  return`<div class="hdw"><div class="hd" style="aspect-ratio:${(m.w).toFixed(4)}/${(m.h*ar).toFixed(4)}"><img src="${g.img}" style="width:${100/m.w}%;left:${-m.x/m.w*100}%;top:${-m.y/m.h*100}%"></div><small>화면 표시용 · API로 보내지 않음</small></div>`},
+ uncT:t=>/\(\?\)|[□�]|\[(불명|판독)|판독\s*불가/.test(String(t||'')),
+ show(k){S.pfAdv=true;LISTON=true;$('#ff').value=k=='unc'?'unc':k=='amb'?'amb':'';$('#qf').value='';$('#pf').value='';PG=0;render();if(k=='err')msg('빨간 오류 표시 답안을 확인하세요.');setTimeout(()=>$('#list')?.scrollIntoView?.({block:'start'}),50)},
+ okA(){const a=AG();a.ok={...(a.ok||{}),A:true};save();render();msg('이 평가 기준으로 채점합니다. 활동지 양식과 학생 활동지를 올리세요.')},
+ /* ===== ① 평가계획서 ===== */
+ async planUp(f){if(!f)return;msg(`평가계획서 읽는 중… (${f.name})`);let txt='';try{txt=await docText(f)}catch(e){throw e}
+  const has=txt.replace(/\s/g,'').length>150,c=[{type:'text',text:`학교 평가계획서(또는 수행평가 채점기준표)에서 수행평가 영역을 모두 찾아 JSON만 출력하세요.
+{"areas":[{"name":"수행평가 영역명(평가 영역명·과제명)","pts":만점 숫자,"std":"관련 성취기준 코드(쉼표로)","how":"평가 방법 요약 120자 이내","elements":[{"name":"평가 요소","levels":[{"n":"수준 이름(A·B·C·상·중·하 등 표에 적힌 그대로)","pts":점수 숫자 또는 null,"d":"이 수준의 채점 기준 문장(표의 글 그대로)"}]}],"base":기본점수 숫자 또는 null,"none":미제출 점수 숫자 또는 null,"notes":"표 아래 유의사항·감점 규칙(없으면 빈 문자열)"}]}
+규칙:
+- 지필평가(정기시험)는 빼고 수행평가만. 영역마다 '세부 평가 기준' 표(평가요소 × 수행수준 × 배점)를 elements로 옮기세요.
+- 한 평가 요소 안에 ①② 같은 하위 항목이 따로 배점되어 있으면 하위 항목을 각각 평가 요소로 쓰세요(이름 앞에 상위 요소 이름을 붙임).
+- 성취수준(A~E) 설명 표는 채점 기준이 아니니 elements에 넣지 마세요.
+- 점수는 표에 적힌 숫자만. 없는 내용은 지어내지 마세요. 교사 이름 등 개인정보는 옮기지 마세요.${has?'\n\n[문서 글자 — 표는 한 줄이 한 행, 칸은 " | "]\n'+txt.slice(0,40000):''}`}];
+  if(!has){if(HWPT.isHwp(f))throw new Error('한글 파일에서 글자를 거의 찾지 못했습니다(그림으로 된 문서일 수 있음). PDF로 저장해 올려 주세요.');(await toImgs(f,1.6,12)).forEach(u=>c.push(img(u)))}
+  const d=await llm(c,has?'think':'ocr'),A=[].concat(d?.areas||[]).filter(a=>a&&(a.elements||[]).length);
+  if(!A.length)throw new Error('평가계획서에서 수행평가 채점기준을 찾지 못했습니다. 채점기준 표가 있는 쪽인지 확인하거나 ✏ 루브릭 보기·고치기에서 📋 표 붙여넣기를 쓰세요.');
+  const areas=A.map(a=>({name:String(a.name||'수행평가').trim(),pts:+a.pts||null,std:String(a.std||''),how:String(a.how||''),base:a.base??null,none:a.none??null,notes:String(a.notes||''),
+   rub:rubNorm((a.elements||[]).map(e=>({name:e.name,lv:(e.levels||e.lv||[]).map(l=>({n:l.n??l.name,pts:l.pts,range:l.range,d:l.d}))})))})).filter(a=>a.rub.length);
+  S.plan={name:f.name,at:Date.now(),areas,pick:PF.best(areas)};PF.pick(S.plan.pick,true);
+  const a=areas[S.plan.pick],miss=a.rub.reduce((n,e)=>n+e.lv.filter(l=>l.pts==='').length,0);
+  msg(`평가계획서에서 수행평가 ${areas.length}개를 읽고 "${a.name}"(평가 요소 ${a.rub.length}개 · ${rubMax({rub:a.rub})}점)을 넣었습니다.${areas.length>1?' 다른 영역이면 아래 목록에서 바꾸세요.':''}${miss?` 점수가 없는 수준 ${miss}개는 ✏ 루브릭에서 채우세요.`:''}`)},
+ /* 영역 고르기: 평가 제목·활동지 글자와 겹치는 낱말이 가장 많은 영역 */
+ best(areas){if(areas.length<2)return 0;const w=s=>new Set(String(s||'').replace(/[^가-힣A-Za-z0-9]+/g,' ').split(' ').filter(x=>x.length>=2)),T=w((WSCUR?.title||'')+' '+(S.sheet?.text||''));
+  const sc=areas.map(a=>{const W=w(a.name+' '+a.how);let n=0;for(const x of W)for(const t of T)if(t.includes(x)||x.includes(t)){n++;break}return n});const m=Math.max(...sc);return Math.max(0,sc.indexOf(m))},
+ pick(k,quiet){const P=S.plan;if(!P?.areas?.[k])return;P.pick=k;const a=P.areas[k];
+  const crit=[a.base!=null?`기본점수(각 평가 요소 최저 수준 점수의 합): ${a.base}점`:'',a.none!=null?`미제출(자발적 미참여·백지 제출): ${a.none}점`:'',a.notes].filter(Boolean).join('\n');
+  let q=S.qs.find(x=>isRub(x));if(!q){q={id:'1',type:'rubric',text:'',kw:'',ans:'',sim:'',crit:'',pts:0,hasQ:false,rub:[]};S.qs.push(q)}
+  const old=JSON.stringify(q.rub||[]);Object.assign(q,{text:a.name,rub:clone(a.rub),crit,pts:rubMax({rub:a.rub})});
+  if(old!==JSON.stringify(q.rub)){const a2=AG();if(a2.ok)delete a2.ok.A}
+  PF.autoTpl();save();render();if(!quiet)msg(`"${a.name}" 기준으로 바꿨습니다.`)},
+ /* ===== ② 활동지 양식 ===== */
+ async sheetUp(fs){const f=fs[0];if(!f)return;msg(`활동지 양식 읽는 중… (${f.name})`);const th=[];let n=0,txt='',boxes=[];
+  if(/\.pdf$/i.test(f.name)){const p=await pdfOpen(await f.arrayBuffer());n=Math.min(p.numPages,12);
+   for(let i=1;i<=n;i++){const g=await p.getPage(i),v=g.getViewport({scale:1.25}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await g.render({canvasContext:x,viewport:v}).promise;th.push(c.toDataURL('image/jpeg',.8));c.width=0;
+    try{const tc=await g.getTextContent(),v1=g.getViewport({scale:1});const it=tc.items.filter(t=>String(t.str||'').trim()).map(t=>({s:t.str,x:t.transform[4]/v1.width,y:1-(t.transform[5]+(t.height||Math.abs(t.transform[3])))/v1.height,w:(t.width||0)/v1.width,h:(t.height||Math.abs(t.transform[3]))/v1.height}));txt+=it.map(t=>t.s).join(' ')+'\n';boxes.push(...PF.textMask(it,i))}catch{}
+    g.cleanup()}await p.destroy()}
+  else{for(const x of fs.slice(0,12)){th.push(await PF.small(await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(x)})))}n=th.length}
+  if(!n)throw new Error('활동지에서 쪽을 읽지 못했습니다.');
+  const ink=[];for(const u of th)ink.push(await inkOf(u));const mx=Math.max(...ink),use=[];ink.forEach((v,k)=>{if(v>=Math.max(.04,mx*.08))use.push(k+1)});/* 거의 빈 쪽(양면 스캔 뒷면 등)은 처음부터 '채점 안 함' */if(!use.length)use.push(1);
+  let masks=boxes;if(!masks.length){const m=await PF.lineMask(th[0]);masks=[m]}
+  PF.ED={name:f.name,n,pps:n,use,masks,th,text:txt.slice(0,3000),auto:boxes.length?'text':'line',ink};PF.edOpen(true)},
+ async small(u){const im=await load(u),k=Math.min(1,1000/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const o=c.toDataURL('image/jpeg',.8);c.width=0;return o},
+ /* PDF 글자에서 '학번·이름·성명·기자명·작성자' 줄을 찾아 그 줄 전체(좌우 끝까지)를 가림 */
+ textMask(it,pg){const L=[];for(const t of it){const l=L.find(l=>Math.abs(l.y-t.y)<.006);if(l)l.t.push(t);else L.push({y:t.y,t:[t]})}
+  const out=[];for(const l of L){l.t.sort((a,b)=>a.x-b.x);const s=l.t.map(t=>t.s).join('');if(!/학번|이름|성명|학년반|반번호|기자명|작성자|\)반\(\)번/.test(s.replace(/\s+/g,'')))continue;/* 학번·이름 줄, 기사 '기자명'·보고서 '작성자' 줄 등 */
+   const y1=Math.min(...l.t.map(t=>t.y)),y2=Math.max(...l.t.map(t=>t.y+t.h)),h=y2-y1;out.push({pg,x:.03,y:Math.max(0,y1-h*1.3),w:.94,h:Math.min(1,h*3.6)})}
+  return out},
+ /* 스캔(글자 없음): 1쪽 위쪽 45% 안에서 칸막이(세로선)가 3개 이상인 첫 번째 낮은 표 줄을 학번·이름 칸으로 봄(제목 상자는 칸막이가 없음). 못 찾으면 위쪽 14% */
+ async lineMask(u){try{const im=await load(u),W=600,H=Math.round(im.height*W/im.width),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,W,H);const d=x.getImageData(0,0,W,H).data;c.width=0;
+   const dk=(i,y)=>{const k=(y*W+i)*4;return d[k]*.3+d[k+1]*.59+d[k+2]*.11<225},x0=Math.round(W*.04),x1=Math.round(W*.96),L=[];let on=-1;
+   for(let y=0;y<H*.45;y++){let best=0,run=0,gap=0;for(let i=x0;i<x1;i++){if(dk(i,y)){run+=1+gap;gap=0}else if(++gap>2){run=0;gap=0}if(run>best)best=run}/* 가로선 = 길게 이어진 어두운 점(글씨는 짧게 끊김) */
+    const ln=best>(x1-x0)*.2;if(ln&&on<0)on=y;if(!ln&&on>=0){L.push([on,y-1]);on=-1}}
+   for(let k=0;k+1<L.length;k++){const a=L[k][1]+2,b=L[k+1][0]-2,g=(b-a)/H;if(g<.012||g>.07)continue;let cl=0,prev=-9;
+    for(let i=x0;i<x1;i++){let n=0;for(let y=a;y<b;y++)if(dk(i,y))n++;if(n>(b-a)*.75){if(i-prev>2)cl++;prev=i}}
+    if(cl>=3)return{pg:1,x:.03,y:Math.max(0,L[k][0]/H-.004),w:.94,h:(L[k+1][1]-L[k][0])/H+.008}}}catch{}
+  return{pg:1,x:.03,y:0,w:.94,h:.14}},
+ /* 양식 편집 창: 쪽 고르기·가림 칸 그리기(끌기)·지우기 */
+ edOpen(fresh){if(!fresh){if(!S.sheet)return;PF.ED=clone(S.sheet)}const d=$('#pfd');PF.edRender();if(!d.open)d.showModal()},
+ edRender(){const E=PF.ED;if(!E)return;const used=S.pages.some(p=>!p.skip);
+  $('#pfdb').innerHTML=`<div class="f" style="gap:10px;flex-wrap:wrap"><b>${esc(E.name||'')}</b><span>양식 ${E.n}쪽</span>
+   <label class="f" style="gap:4px" title="스캔한 PDF에서 학생 한 명이 차지하는 쪽수. 양면 스캔으로 빈 뒷면이 끼면 그만큼 더합니다">학생 한 명 스캔 쪽수 <select onchange="PF.ED.pps=+this.value;PF.edRender()">${Array.from({length:12},(_,k)=>k+1).map(v=>`<option${v==E.pps?' selected':''}>${v}</option>`).join('')}</select></label>
+   <span class="hint">채점에 쓰는 쪽: <b>${E.use.join('·')||'없음'}</b>쪽 · 가림 ${E.masks.length}칸</span></div>
+   <p class="hint" style="margin:4px 0">쪽 제목을 눌러 <b>채점에 쓸지</b> 정하고, 쪽 위를 <b>끌어서</b> 개인정보(학번·이름) 가림 칸을 그리세요. 빨간 칸은 흰색으로 지워져 AI로 보내지지 않습니다. ${E.auto=='text'?'글자에서 학번·이름 줄을 찾아 가림 칸을 미리 넣었습니다.':'스캔이라 1쪽 위쪽 표 줄을 가림 칸으로 넣었습니다 — 맞는지 보고 고치세요.'}${used?' <b style="color:#b45309">이미 올린 학생 활동지에도 바로 적용합니다(가림·영역을 다시 자름).</b>':''}</p>
+   <div class="pfeg">${E.th.map((u,k)=>{const on=E.use.includes(k+1);return`<div class="pfe${on?'':' off'}"><label class="pfet"><input type="checkbox"${on?' checked':''} onchange="PF.tgUse(${k+1},this.checked)"> ${k+1}쪽 ${on?'채점에 씀':'<b>채점 안 함</b>'}${E.ink&&E.ink[k]<Math.max(.04,Math.max(...E.ink)*.08)?' <small>(빈 쪽)</small>':''}</label>
+    <div class="pfei" data-pg="${k+1}" onpointerdown="PF.down(event)"><img src="${u}" draggable="false">${E.masks.map((m,j)=>m.pg==k+1?`<i style="left:${m.x*100}%;top:${m.y*100}%;width:${m.w*100}%;height:${m.h*100}%"><button onpointerdown="event.stopPropagation()" onclick="PF.ED.masks.splice(${j},1);PF.edRender()" title="이 가림 칸 지우기">×</button></i>`:'').join('')}</div></div>`}).join('')}</div>`},
+ tgUse(pg,on){const E=PF.ED;E.use=on?[...new Set([...E.use,pg])].sort((a,b)=>a-b):E.use.filter(x=>x!==pg);PF.edRender()},
+ down(e){const el=e.currentTarget,r=el.getBoundingClientRect(),pg=+el.dataset.pg,sx=(e.clientX-r.left)/r.width,sy=(e.clientY-r.top)/r.height,t=document.createElement('i');t.className='tmp';el.appendChild(t);el.setPointerCapture?.(e.pointerId);e.preventDefault();
+  let b={x:sx,y:sy,w:0,h:0};const mv=ev=>{const x=Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width)),y=Math.min(1,Math.max(0,(ev.clientY-r.top)/r.height));b={x:Math.min(sx,x),y:Math.min(sy,y),w:Math.abs(x-sx),h:Math.abs(y-sy)};Object.assign(t.style,{left:b.x*100+'%',top:b.y*100+'%',width:b.w*100+'%',height:b.h*100+'%'})};
+  const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);t.remove();if(b.w>.01&&b.h>.005){PF.ED.masks.push({pg,...b});PF.edRender()}};el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up)},
+ async edSave(){const E=PF.ED;if(!E.use.length)return alert('채점에 쓸 쪽을 하나 이상 고르세요.');if(Math.max(...E.use)>E.pps)return alert(`채점에 쓰는 쪽(${Math.max(...E.use)}쪽)이 학생 한 명 스캔 쪽수(${E.pps}쪽)보다 큽니다.`);
+  if(!E.masks.length&&!confirm('개인정보 가림 칸이 없습니다. 학번·이름이 AI로 보내질 수 있습니다. 그대로 저장할까요?'))return;
+  const old=S.sheet;S.sheet={name:E.name,n:E.n,pps:E.pps,use:E.use.slice().sort((a,b)=>a-b),masks:E.masks.map(m=>({pg:m.pg,x:+(+m.x).toFixed(4),y:+(+m.y).toFixed(4),w:+(+m.w).toFixed(4),h:+(+m.h).toFixed(4)})),th:E.th,text:E.text||old?.text||'',at:Date.now()};
+  S.pps=S.sheet.pps;S.grp=S.sheet.pps>1?'seq':(S.grp||'seq');PF.autoTpl();$('#pfd').close();await save();render();
+  if(S.pages.some(p=>!p.skip)){recropAll()}
+  if(S.plan?.areas?.length>1&&!old){const k=PF.best(S.plan.areas);if(k!==S.plan.pick)PF.pick(k,true)}
+  msg(`활동지 양식을 저장했습니다: 학생 한 명 ${S.sheet.pps}쪽 · 채점 ${S.sheet.use.join('·')}쪽 · 가림 ${S.sheet.masks.length}칸. 학생 활동지를 올리면 바로 채점합니다.`)},
+ /* ===== ③ 학생 활동지 → 자동 채점 ===== */
+ async stuUp(fs){if(!pfOn()){if(!confirm('활동지 양식(쪽·가림)을 아직 정하지 않았습니다. 이대로 올리면 개인정보 가림 없이 1쪽씩 처리됩니다. 계속할까요?\n(취소하고 ② 활동지 양식을 먼저 올리는 것을 권장)'))return}
+  if(!S.qs.length)return alert('먼저 ① 평가계획서를 올려 평가 기준을 넣으세요.');
+  PF.autoTpl();PF.lastOdd=0;await upPages(fs);if(stop)return;
+  if(PF.lastOdd)return msg(`쪽수가 다른 학생 ${PF.lastOdd}명이 있어 채점을 시작하지 않았습니다. 📑 쪽 묶음 확인에서 고친 뒤 🤖 채점 이어서를 누르세요.`);
+  if(!((S.auto||{}).ok||{}).A){render();return msg('학생 활동지를 올렸습니다. ① 평가 기준을 확인하고 "✔ 이 기준으로 채점"을 누르면 채점을 시작합니다.')}
+  setTimeout(()=>agentGo(),30)},
+ /* 수행평가 여러 쪽 전사: 쪽마다 이미지를 따로 보내 손글씨가 작아지지 않게. 확실하지 않은 글자는 (?)로 표시하고 계속 */
+ async ocr(r,q,force){const im=await load(r.crop),H=r.parts,gap=r.gap||0,U=[];let y=0,blank=true;
+  for(const h of H){const c=document.createElement('canvas');c.width=im.width;c.height=h;c.getContext('2d').drawImage(im,0,y,im.width,h,0,0,im.width,h);y+=h+gap;const P=await prep(c.toDataURL('image/jpeg',.92));c.width=0;U.push(P.url);if(!P.blank)blank=false}
+  if(chk('blank')&&blank&&!force){r.text='';r.ocr=true;r.blank=true;return}r.blank=false;ocrN++;
+  if(useClova(q)){const T=[];for(const[k,u]of U.entries())T.push(`[${k+1}쪽]\n`+await clovaOcr(u,q.id));r.text=T.join('\n');r.ocr=true;return}
+  const intro=`한국 고등학교 수행평가 활동지 판독 보조. 이미지 ${U.length}장은 한 학생 활동지의 1~${U.length}쪽(인쇄된 양식 + 학생 손글씨)입니다. 채점하지 말고 전사만 하세요.
+[활동] ${q.text||'(없음)'}
+전사 규칙:
+1. 쪽마다 [1쪽] [2쪽]… 으로 시작하세요. 인쇄된 활동 제목은 [활동 1 …]처럼 짧게, 표는 행·열 이름을 붙여 "행 이름 | 열 이름: 손글씨"처럼 어느 칸의 답인지 알 수 있게 쓰세요. 인쇄된 긴 안내문·예시는 옮기지 마세요.
+2. 손글씨는 보이는 그대로 모두 전사하세요. 맞춤법·내용을 고치거나 보태지 마세요.
+3. 줄을 긋거나 덧칠해 지운 글자는 빼세요. 흰색으로 지워진 칸은 무시하세요.
+4. 확실하지 않은 글자는 가장 그럴듯한 글자를 쓰고 바로 뒤에 (?)를 붙이세요. 전혀 알아볼 수 없으면 □로 쓰세요. 지어내지 마세요.
+5. 그림·도식은 [그림: 보이는 내용 간단히]로 쓰세요.
+JSON만: {"text":"전사(줄바꿈은 \\n)"}`;
+  r.text=String((await llm([...U.map(u=>img(u)),{type:'text',text:intro}],'ocr')).text||'');r.ocr=true}};
 /* ===== 첫 화면: 평가 목록(서술형 = 학년도·학기·중간/기말, 수행평가 = 제목) → 골라서 들어가기 ===== */
 const TERMS=['중간','기말'];
 const wsName=w=>w.kind=='review'?XR.name({info:w}):w.kind=='exam'?XM.examName({info:w}):w.kind=='perf'?(w.title||'수행평가'):w.year?`${w.year}학년도 ${w.sem}학기 ${w.term}고사${w.subj?' · '+w.subj:''}`:(w.title||'서술형 평가');
@@ -2533,7 +2746,7 @@ async function homeRender(){const L=WS.list,E=L.filter(w=>w.kind!='perf'&&w.kind
  $('#home').innerHTML=`<div class="hm"><header><h1>통합 평가 도우미</h1><small>출제·채점할 평가를 고르거나 새로 만드세요. 평가마다 문항·채점기준·답안지·점수가 따로 저장됩니다.</small></header>
   <nav class="hmenu"><button class="btn vio sm" onclick="hsetOpen()">⚙ 설정 · AI 연결</button><span id="hsetsum" onclick="hsetOpen()" title="눌러서 설정 열기"></span><span class="xsp"></span><button class="btn ghost sm" onclick="stdOpen()" title="모든 평가가 함께 쓰는 성취기준 목록">📚 성취기준 목록 (${STDL.list.length})</button></nav><div class="hmc x3 x4">
   <section class="hms"><div class="h"><h2>📝 서술형 평가</h2><button class="btn" onclick="wsNew('essay')">+ 새 서술형 평가</button></div><p class="hint">학년도 · 학기 · 중간/기말고사별로 만듭니다. 성취기준을 골라 문항 출제 → 모범답안 → 채점기준을 AI 초안으로 만들고, 그대로 채점으로 이어집니다.</p>${E.length?grp(E,w=>w.year?`${w.year}학년도 ${w.sem}학기`:'학기 미지정'):'<div class="hme">아직 서술형 평가가 없습니다.</div>'}</section>
-  <section class="hms"><div class="h"><h2>📋 수행평가</h2><button class="btn vio" onclick="wsNew('perf')">+ 새 수행평가</button></div><p class="hint">수행평가 제목별로 만듭니다. 문항을 추가하면 루브릭(평가 요소·수준별 점수) 문항으로 시작합니다.</p>${Pf.length?grp(Pf,w=>w.year?`${w.year}학년도 ${w.sem}학기`:'학기 미지정'):'<div class="hme">아직 수행평가가 없습니다.</div>'}</section>
+  <section class="hms"><div class="h"><h2>📋 수행평가</h2><button class="btn vio" onclick="wsNew('perf')">+ 새 수행평가</button></div><p class="hint">평가계획서(PDF·한글) → 활동지 양식(쪽·개인정보 가림 한 번만) → 학생 활동지 스캔을 올리면 바로 채점합니다.</p>${Pf.length?grp(Pf,w=>w.year?`${w.year}학년도 ${w.sem}학기`:'학기 미지정'):'<div class="hme">아직 수행평가가 없습니다.</div>'}</section>
   <section class="hms"><div class="h"><h2>🖋 정기고사 출제</h2><button class="btn grn" onclick="wsNew('exam')">+ 새 정기고사</button></div><p class="hint">객관식·서술형 시험지를 만들어 학교 양식(한글 hwpx)으로 내보냅니다. 고사 방식·배점 → 문항(보기·대화·자료·탐구·빈칸형, 수식·화학식) → 교사용·학생용 한글 파일(암호).</p>${Xm.length?grp(Xm,w=>w.year?`${w.year}학년도 ${w.sem}학기`:'학기 미지정'):'<div class="hme">아직 정기고사가 없습니다.</div>'}</section>
   <section class="hms"><div class="h"><h2>🔎 시험 원안 검토</h2><button class="btn amb" onclick="wsNew('review')">+ 새 원안 검토</button></div><p class="hint">평가 관리자용. 과목마다 받은 원안(시험 백업·정답배점표·한글 파일)을 모아 배점·정답 분포·형식·성취기준·중복 문항을 자동 점검하고, 문항별 의견·상태·기록을 남깁니다.</p>${Rv.length?grp(Rv,w=>w.year?`${w.year}학년도 ${w.sem}학기`:'학기 미지정'):'<div class="hme">아직 원안 검토가 없습니다.</div>'}</section></div>
   <p class="hint">자료는 이 브라우저에만 저장됩니다. 평가 안에서 <b>⋯ 관리 → 💾 전체 백업 저장</b>으로 평가마다 파일을 남겨 두세요(백업 불러오기는 지금 연 평가에 불러옵니다).${L.some(w=>w.id==='legacy')?' "기존 자료"는 예전 버전 파일(v2·v3)과 같은 자료입니다.':''}</p></div>`;hsetDlg();aiMove(true)}
@@ -4152,10 +4365,10 @@ const SR={sel:'',
   if(/\.docx$/.test(n)){const z=await JSZip.loadAsync(f),x=await z.file('word/document.xml')?.async('string');if(!x)throw new Error('docx 본문을 찾지 못했습니다');return{t:SR.xmlTxt(x,'w')}}
   if(/\.hwpx$/.test(n)){const z=await JSZip.loadAsync(f);if(z.file('META-INF/manifest.xml')&&/encryption-data/.test(await z.file('META-INF/manifest.xml').async('string')))throw new Error('암호가 걸린 한글 파일입니다 — 암호를 풀어 다시 저장해 주세요');
    const S2=Object.keys(z.files).filter(k=>/^Contents\/section\d+\.xml$/i.test(k)).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));let t='';for(const k of S2)t+=SR.xmlTxt(await z.file(k).async('string'),'hp')+'\n';return{t}}
-  if(/\.hwp$/.test(n))throw new Error('예전 한글(.hwp) 파일은 읽지 못합니다 — 한글에서 hwpx 또는 PDF로 저장해 올려 주세요');
+  if(/\.hwp$/.test(n))return{t:await HWPT.hwp(await f.arrayBuffer())};/* v25: 예전 한글(.hwp)도 */
   if(/\.pdf$/.test(n)){const t=await pdfText(f);if(t.replace(/\s/g,'').length>=40)return{t};return{img:await toImgs(f,1.6,6,'보고서 ')}}
   if(f.type.startsWith('image/'))return{img:await toImgs(f)};
-  throw new Error('읽을 수 없는 형식입니다(txt·docx·hwpx·pdf·이미지·xlsx·csv)')},
+  throw new Error('읽을 수 없는 형식입니다(txt·docx·hwp·hwpx·pdf·이미지·xlsx·csv)')},
  xmlTxt(x,ns){return x.replace(new RegExp(`</${ns}:p>`,'g'),'\n').replace(new RegExp(`<${ns}:(tab|br|lineBreak)[^>]*/>`,'g'),' ').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim()},
  async ocr(img,name){const t=await llm([{type:'text',text:'학생이 손으로 쓰거나 스캔한 활동 보고서입니다. 보이는 글을 빠짐없이 그대로 옮겨 적으세요(고치거나 요약하지 말 것, 읽을 수 없는 글자는 □). 글만 출력하세요.'},...img.map(u=>({type:'image_url',image_url:{url:u}}))],'ocr',true);return String(t||'')},
  /* 구글 설문 응답 등 표(한 줄 = 한 학생) */
@@ -4228,7 +4441,7 @@ JSON만: {"t":"세특 초안","basis":["어느 자료의 어떤 내용을 근거
   const row=st=>{const P=SR.reps(st.k),z=S.sek[st.k],sel=SR.sel===st.k,p=st.i>=0?S.pages[st.i]:null,tot=p?S.qs.reduce((s,q)=>s+(+p.res[q.id]?.score||0),0):null,fl=P.flatMap(r=>r.ai?.flags||[]);
    return`<tr class="${sel?'on':''}" onclick="if(!event.target.closest('input,select,button,textarea'))SR.tog(${ja(st.k)})"><td>${esc(st.cls)}</td><td>${st.no||''}</td><td>${esc(SR.nameOf(st.k))}${new Set(P.map(r=>r.name).filter(Boolean)).size>1?` <span class="warnl" title="이 학급·번호에 이름이 다른 보고서가 있습니다: ${esc([...new Set(P.map(r=>r.name).filter(Boolean))].join(', '))} — 열어서 학급·번호를 고치세요">⚠ 이름 다름</span>`:''}</td><td>${p?`답안 ✓ <small>${Math.round(tot*100)/100}점</small>`:'<small class="hint">답안 없음</small>'}</td><td>${P.length?`${P.length}개${P.every(r=>r.ai)?' · 정리 ✓':''}${fl.length?` <span title="${esc(fl.join(' / '))}">⚠${fl.length}</span>`:''}`:'<small class="hint">없음</small>'}</td><td>${z?`✓ <small>${[...z.t].length}자${z.ed?' · 고침':''}</small>`:'-'}</td><td><button class="btn ghost sm">${sel?'접기':'열기'}</button></td></tr>${sel?`<tr class="srx"><td colspan="7">${SR.detail(st)}</td></tr>`:''}`};
   b.innerHTML=`<div class="srtop"><div><b>① 보고서 받기</b> <small class="hint">파일 이름에 학번이나 반·번호가 있으면 답안지 학생과 자동으로 짝짓습니다 (예: 20307_홍길동.hwpx · 3반_07_홍길동.pdf). 구글 설문 응답(.xlsx·.csv)은 한 줄이 한 학생입니다.</small>
-   <div class="f">${fileBtn('📂 보고서 파일 올리기','vio','.txt,.md,.pdf,.docx,.hwpx,.xlsx,.xls,.csv,image/*','SR.upload(this.files)',true)}<label><input type="checkbox" ${o.ocr?'checked':''} onchange="S.srOpt.ocr=this.checked;save()"> 스캔·손글씨는 AI로 글자 읽기</label>
+   <div class="f">${fileBtn('📂 보고서 파일 올리기','vio','.txt,.md,.pdf,.docx,.hwp,.hwpx,.xlsx,.xls,.csv,image/*','SR.upload(this.files)',true)}<label><input type="checkbox" ${o.ocr?'checked':''} onchange="S.srOpt.ocr=this.checked;save()"> 스캔·손글씨는 AI로 글자 읽기</label>
    <details class="menu"><summary class="btn ghost sm">📄 보고서 양식 ▾</summary><div style="padding:8px;min-width:420px"><textarea rows="6" style="width:100%" onchange="S.srq=this.value;save()">${esc(S.srq||SR_Q)}</textarea><div class="f"><button class="btn ghost sm" onclick="SR.printForm()">🖨 양식 인쇄</button><button class="btn ghost sm" onclick="SR.copyForm()">📋 구글 설문용 복사</button></div></div></details></div></div>
    <div><b>② 정리 · 세특 초안</b> <small class="hint">보고서 ${nRep}개 · 정리 ${nSum}개 · 세특 ${nSek}명</small><div class="f"><button class="btn amb sm" onclick="SR.sumAll(true)" ${nRep?'':'disabled'}>✨ 보고서 정리 (새 것만)</button><button class="btn vio sm" onclick="SR.sekAll(true)">✨ 세특 초안 (없는 학생만)</button><button class="btn ghost sm" onclick="SR.sekAll(false)" title="이미 있는 초안도 새로 만듭니다">↻ 모두 다시</button>
     분량 <input type="number" min="100" max="1000" step="50" value="${o.len}" class="w4" onchange="S.srOpt.len=+this.value||500;save()">자 <label title="세특 초안에 학생 답안(전사) 요지를 함께 보냅니다"><input type="checkbox" ${o.useAns?'checked':''} onchange="S.srOpt.useAns=this.checked;save()"> 답안 요지도 참고</label><button class="btn grn sm" onclick="SR.xlsx()">📊 엑셀로 내보내기</button></div>
