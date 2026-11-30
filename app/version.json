@@ -1,9 +1,9 @@
 {
- "app": "24.0",
- "exe": "21",
+ "app": "25.0",
+ "exe": "22",
  "exeMin": "21",
  "exeUrl": "https://github.com/aks-sci-lab/exam_manage/raw/main/release/EvalAI.zip",
- "notes": "v24 보안 업데이트: 조작한 PDF 막기, 외부 라이브러리 무결성 확인, 업데이트 서명 확인, CLI 경로 지정 제한, 다른 사이트 요청 거부, 예전 CLI 중계 자동 정리. 데스크톱 프로그램(exe)도 새로 받아야 합니다.",
- "sha256": "f0c6291cf66fc545c57aa874beddd29a386b7f5b6cccca21a60865d49bae2463",
- "exeZipSha256": "73a09d9c29098201258b92b0a2b1a733556ad77cd268a82f09202c0d7c57fcbd"
+ "notes": "v25: 클립보드 그림 붙여넣기(문항·AI 채팅), AI가 수능 시험지 같은 그림 그리기, 출제 교사 자동(혼자면 생략·공동 출제자 명단 불러오기), CLI 선택에 OpenAI Codex·Google Antigravity 추가. Codex·Antigravity를 쓰려면 데스크톱 프로그램(exe)을 새로 받으세요.",
+ "sha256": "a3461efec8de9aab68c0adfd8aab3a332ebba884f82ed6b06220275f16f7eca7",
+ "exeZipSha256": "f9be784aa284fac26ecede9064c84f75370eeb5fb67fef2e4b33024caa198850"
 }

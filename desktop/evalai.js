@@ -14,7 +14,9 @@
 'use strict';
 const http=require('http'),fs=require('fs'),os=require('os'),path=require('path'),crypto=require('crypto'),{spawn,execSync}=require('child_process');
 const PORT=+process.env.PORT||8787,CONC=Math.max(1,+process.env.CONC||2),TIMEOUT=(+process.env.TIMEOUT||600)*1000;
-const CLAUDE=process.env.CLAUDE_CMD||'claude',GEMINI=process.env.GEMINI_CMD||'gemini',WIN=process.platform==='win32';
+const WIN=process.platform==='win32';
+/* v22: CLI 네 가지 — Claude Code(claude), Gemini CLI(gemini), OpenAI Codex CLI(codex), Google Antigravity CLI(agy) */
+const KINDS=['claude','gemini','codex','agy'];
 /* 중계 암호: 처음 한 번 만들어 이 파일 옆에 저장(다시 켜도 같음) */
 const D=WIN?path.join(process.env.LOCALAPPDATA||os.homedir(),'EvalAI-CLI'):path.join(os.homedir(),'.evalai-cli');try{fs.mkdirSync(D,{recursive:true})}catch{}
 const TF=path.join(D,'ai-cli-bridge-token.txt');let TOKEN='';
@@ -29,7 +31,7 @@ fixPath();
 const CLIF=n=>path.join(D,`cli-${n}.txt`);
 /* v21: CLI 경로는 파일 이름이 claude·gemini(.exe/.cmd)인 것만 받음 — 다른 프로그램(cmd.exe 등)을 CLI로 지정해 명령을 실행시키지 못하게 */
 const okCli=(n,p)=>new RegExp(`^${n}(\\.(exe|cmd))?$`,'i').test(path.basename(String(p||'')))&&!/[\r\n"%&|<>^]/.test(String(p||''));
-function findCli(n){const env=n==='claude'?process.env.CLAUDE_CMD:process.env.GEMINI_CMD;if(env&&(fs.existsSync(env)||has(env)))return env;
+function findCli(n){const env=process.env[n.toUpperCase()+'_CMD'];if(env&&(fs.existsSync(env)||has(env)))return env;
  try{const p=fs.readFileSync(CLIF(n),'utf8').trim();if(p&&okCli(n,p)&&fs.existsSync(p))return p}catch{}
  if(WIN){const H=os.homedir(),A=process.env.APPDATA||path.join(H,'AppData','Roaming'),L=process.env.LOCALAPPDATA||path.join(H,'AppData','Local'),PF=process.env.ProgramFiles||'C:\\Program Files';
   const C=[path.join(H,'.local','bin',n+'.exe'),path.join(A,'npm',n+'.cmd'),path.join(L,'Programs',n,n+'.exe'),path.join(L,'Microsoft','WinGet','Links',n+'.exe'),path.join(PF,'nodejs',n+'.cmd'),path.join(H,'scoop','shims',n+'.exe'),path.join(L,'Volta','bin',n+'.exe'),path.join(H,'.bun','bin',n+'.exe'),path.join(L,'pnpm',n+'.cmd'),path.join(H,'AppData','Local','fnm_multishells')];
@@ -37,9 +39,9 @@ function findCli(n){const env=n==='claude'?process.env.CLAUDE_CMD:process.env.GE
   try{const o=execSync('where '+n,{windowsHide:true,stdio:['ignore','pipe','ignore']}).toString().split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const pick=o.find(x=>/\.exe$/i.test(x))||o.find(x=>/\.cmd$/i.test(x))||o[0];if(pick)return pick}catch{}
   return null}
  return has(n)?n:(fs.existsSync(path.join(os.homedir(),'.local','bin',n))?path.join(os.homedir(),'.local','bin',n):null)}
-const VER='21';let CLIP={},HAS={},HAST=0;
-const recheck=(force)=>{if(force||Date.now()-HAST>60000||!HAS.claude&&!HAS.gemini){CLIP={claude:findCli('claude'),gemini:findCli('gemini')};HAS={claude:!!CLIP.claude,gemini:!!CLIP.gemini};HAST=Date.now()}};recheck(true);/* 중계를 켠 뒤 CLI를 설치해도 알아챔 */
-const models=()=>{recheck();return[...(HAS.claude?['claude-cli/sonnet','claude-cli/opus','claude-cli/haiku']:[]),...(HAS.gemini?['gemini-cli/gemini-2.5-pro','gemini-cli/gemini-2.5-flash']:[])]};
+const VER='22';let CLIP={},HAS={},HAST=0;
+const recheck=(force)=>{if(force||Date.now()-HAST>60000||!KINDS.some(k=>HAS[k])){CLIP={};HAS={};for(const k of KINDS){CLIP[k]=findCli(k);HAS[k]=!!CLIP[k]}HAST=Date.now()}};recheck(true);/* 중계를 켠 뒤 CLI를 설치해도 알아챔 */
+const models=()=>{recheck();return[...(HAS.claude?['claude-cli/sonnet','claude-cli/opus','claude-cli/haiku']:[]),...(HAS.gemini?['gemini-cli/gemini-2.5-pro','gemini-cli/gemini-2.5-flash']:[]),...(HAS.codex?['codex-cli/default']:[]),...(HAS.agy?['agy-cli/default']:[])]};
 /* 짝짓기 허용 창: Windows는 맨 위 메시지 상자, macOS는 osascript, 리눅스는 zenity — 없으면 이 창(터미널)에서 y/n */
 
 function ask(msg){return new Promise(ok=>{const done=c=>ok(c===0);let p;
@@ -64,7 +66,7 @@ function build(messages,dir){let txt='',n=0;const imgs=[];
  return{txt:txt.trim(),imgs}}
 /* Windows: .exe는 그대로, .cmd·.bat는 cmd로(인자마다 따옴표 — 띄어쓰기 있는 지시문이 쪼개지지 않게) */
 const qa=a=>`"${String(a).replace(/"/g,'""')}"`;
-function exec(cmd,args,input,cwd){return new Promise((ok,no)=>{const k=cmd===CLAUDE?'claude':cmd===GEMINI?'gemini':'';const real=(k&&CLIP[k])||cmd;let p;
+function exec(cmd,args,input,cwd){return new Promise((ok,no)=>{const real=CLIP[cmd]||cmd;let p;
  if(WIN&&/\.(cmd|bat)$/i.test(real))p=spawn(process.env.ComSpec||'cmd.exe',['/d','/s','/c',`"${[qa(real),...args.map(qa)].join(' ')}"`],{cwd,windowsHide:true,windowsVerbatimArguments:true,env:process.env});
  else if(WIN&&!/\.exe$/i.test(real)&&!path.isAbsolute(real))p=spawn(process.env.ComSpec||'cmd.exe',['/d','/s','/c',`"${[real,...args.map(qa)].join(' ')}"`],{cwd,windowsHide:true,windowsVerbatimArguments:true,env:process.env});
  else p=spawn(real,args,{cwd,windowsHide:true,env:process.env});let out='',er='';
@@ -73,7 +75,7 @@ function exec(cmd,args,input,cwd){return new Promise((ok,no)=>{const k=cmd===CLA
  p.on('close',c=>{clearTimeout(t);if(c!==0&&!out.trim())no(new Error(`CLI 오류(코드 ${c}): ${er.trim().slice(0,400)||'출력 없음'}`));else ok(out)});
  p.stdin.on('error',()=>{});p.stdin.end(input,'utf8')})}
 async function chat(body){const id=String(body.model||'');const[tool,model]=id.split('/');
- if(!/^(claude|gemini)-cli$/.test(tool||'')||!/^[\w.\-]+$/.test(model||''))throw Object.assign(new Error('모델 이름이 맞지 않습니다: '+id),{code:400});
+ if(!/^(claude|gemini|codex|agy)-cli$/.test(tool||'')||!/^[\w.\-]+$/.test(model||''))throw Object.assign(new Error('모델 이름이 맞지 않습니다: '+id),{code:400});
  const kind=tool.split('-')[0];if(!HAS[kind])throw Object.assign(new Error(`${kind} 명령을 찾지 못했습니다(설치·PATH 확인)`),{code:400});
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'eval-ai-'));
  try{const{txt,imgs}=build(body.messages,dir);let prompt=txt,out='';
@@ -85,20 +87,31 @@ async function chat(body){const id=String(body.model||'');const[tool,model]=id.s
    const content=[{type:'text',text:prompt},...imgs.map(f=>{const ext=path.extname(f).slice(1).toLowerCase();return{type:'image',source:{type:'base64',media_type:'image/'+(ext==='jpg'?'jpeg':ext),data:fs.readFileSync(path.join(dir,f)).toString('base64')}}})];
    const sj=JSON.stringify({type:'user',message:{role:'user',content}})+'\n';
    let j=null;
-   if(!LEGACY){try{out=await exec(CLAUDE,NEW,sj,dir);for(const l of out.split(/\r?\n/)){try{const o=JSON.parse(l);if(o&&o.type==='result')j=o}catch{}}if(!j)throw new Error('Claude CLI 응답을 읽지 못했습니다: '+out.slice(0,200))}
+   if(!LEGACY){try{out=await exec('claude',NEW,sj,dir);for(const l of out.split(/\r?\n/)){try{const o=JSON.parse(l);if(o&&o.type==='result')j=o}catch{}}if(!j)throw new Error('Claude CLI 응답을 읽지 못했습니다: '+out.slice(0,200))}
     catch(e){if(!/unknown option|input-format/i.test(e.message))throw e;LEGACY=true;console.log('(예전 Claude Code — 옛 방식으로 호출합니다. claude update 를 권장합니다)')}}
    /* 아주 예전 Claude Code: 파일 읽기 도구까지 모두 막고 글만 보냄. 이미지는 보내지 않고 업데이트를 안내 */
    if(LEGACY){if(imgs.length)throw Object.assign(new Error('이 컴퓨터의 Claude Code가 너무 예전 판이라 이미지를 안전하게 보낼 수 없습니다. 명령 프롬프트에서 claude update 를 실행한 뒤 다시 하세요.'),{code:400});
-    out=await exec(CLAUDE,['-p','--output-format','json','--model',model,'--max-turns','1','--disallowedTools','Read','Bash','Edit','Write','WebFetch','WebSearch','NotebookEdit','Glob','Grep','Task','LS','MultiEdit','TodoWrite'],prompt,dir);try{j=JSON.parse(out)}catch{}}if(j&&j.is_error)throw new Error('Claude CLI: '+String(j.result||j.subtype||'오류').slice(0,300));
+    out=await exec('claude',['-p','--output-format','json','--model',model,'--max-turns','1','--disallowedTools','Read','Bash','Edit','Write','WebFetch','WebSearch','NotebookEdit','Glob','Grep','Task','LS','MultiEdit','TodoWrite'],prompt,dir);try{j=JSON.parse(out)}catch{}}if(j&&j.is_error)throw new Error('Claude CLI: '+String(j.result||j.subtype||'오류').slice(0,300));
    const text=j?String(j.result??''):out;const u=j?.usage||{};return{text,usage:{prompt_tokens:(u.input_tokens||0)+(u.cache_read_input_tokens||0)+(u.cache_creation_input_tokens||0),completion_tokens:u.output_tokens||0}}}
+  else if(kind==='codex'){/* v22: OpenAI Codex CLI — 읽기 전용 샌드박스, 기록 남기지 않음, 임시 폴더에서. 답은 -o 파일로 받음 */
+   prompt+='\n\n(파일을 읽거나 명령을 실행하지 말고, 다른 설명 없이 요청한 형식의 답만 출력하세요.)';const of=path.join(dir,'answer.txt');
+   const A=['exec',...imgs.flatMap(f=>['-i',path.join(dir,f)]),'--skip-git-repo-check','--sandbox','read-only','--ephemeral','--color','never','-o',of];if(model!=='default')A.push('-m',model);A.push('-');
+   out=await exec('codex',A,prompt,dir);let t='';try{t=fs.readFileSync(of,'utf8')}catch{}return{text:(t||out).trim(),usage:{prompt_tokens:0,completion_tokens:0}}}
+  else if(kind==='agy'){/* v22: Google Antigravity CLI(agy) 헤드리스 — -p 지시문, JSON 출력, 터미널 샌드박스. 이미지 첨부는 지원하지 않음 */
+   if(imgs.length)throw Object.assign(new Error('Antigravity CLI로는 이미지를 보낼 수 없습니다. 그림이 있는 작업은 Claude Code·Gemini CLI·Codex를 고르세요.'),{code:400});
+   prompt+='\n\n(파일을 읽거나 명령을 실행하지 말고, 다른 설명 없이 요청한 형식의 답만 출력하세요.)';if(prompt.length>30000)throw Object.assign(new Error('Antigravity CLI로 보내기에는 요청이 너무 깁니다. 다른 CLI를 고르세요.'),{code:400});
+   const A=['-p',prompt,'--output-format','json','--sandbox'];if(model!=='default')A.push('--model',model);
+   out=await exec('agy',A,'',dir);let j=null;try{j=JSON.parse(out.slice(out.indexOf('{')))}catch{}
+   if(j&&(j.status&&j.status!=='SUCCESS'||j.error))throw new Error('Antigravity CLI: '+String(j.error?.message||j.error||j.status).slice(0,300));
+   return{text:String(j?.response??out).trim(),usage:{prompt_tokens:j?.usage?.input_tokens||0,completion_tokens:j?.usage?.output_tokens||0}}}
   else{/* v21: Gemini CLI도 명령 실행·파일 쓰기·웹 도구를 빼고 실행(작업 폴더 설정). 읽기는 Gemini가 작업 폴더(임시 폴더) 안으로 제한함 */
    const GX=['run_shell_command','write_file','replace','web_fetch','google_web_search','save_memory'];
    try{fs.mkdirSync(path.join(dir,'.gemini'));fs.writeFileSync(path.join(dir,'.gemini','settings.json'),JSON.stringify({excludeTools:GX,tools:{exclude:GX},mcpServers:{}}))}catch{}
    if(imgs.length)prompt+='\n\n[첨부 이미지] '+imgs.map(f=>'@'+f).join(' ');prompt+='\n\n(다른 설명 없이 요청한 형식의 답만 출력하세요.)';
-   out=await exec(GEMINI,['-m',model,'-p','아래 입력의 지시를 따르세요.'],prompt,dir);return{text:out.trim(),usage:{prompt_tokens:0,completion_tokens:0}}}}
+   out=await exec('gemini',['-m',model,'-p','아래 입력의 지시를 따르세요.'],prompt,dir);return{text:out.trim(),usage:{prompt_tokens:0,completion_tokens:0}}}}
  finally{try{fs.rmSync(dir,{recursive:true,force:true})}catch{}}}
 /* v20: CLI [연결] — 없으면 공식 방법으로 설치(보이는 창) → 시험 질문 → 로그인이 필요하면 로그인 창(브라우저 로그인) → 다시 시험 질문 */
-const SET={claude:{step:'idle',msg:''},gemini:{step:'idle',msg:''}};
+const SET={};for(const k of KINDS)SET[k]={step:'idle',msg:''};
 const PS_REFRESH="$env:Path=[Environment]::GetEnvironmentVariable('Path','Machine')+';'+[Environment]::GetEnvironmentVariable('Path','User');";
 const INST={
  claude:`$ErrorActionPreference='Continue';[Console]::OutputEncoding=[Text.Encoding]::UTF8;Write-Host 'Claude Code를 설치합니다(공식 설치 스크립트 claude.ai/install.ps1). 몇 분 걸릴 수 있습니다.' -f Cyan;
@@ -106,26 +119,34 @@ if(-not (Get-Command git -ea 0) -and -not (Test-Path "$env:ProgramFiles\\Git\\bi
 irm https://claude.ai/install.ps1 | iex;${PS_REFRESH}Write-Host '';Write-Host '설치 단계가 끝났습니다. 이 창은 잠시 뒤 닫힙니다.' -f Green;Start-Sleep 4`,
  gemini:`$ErrorActionPreference='Continue';[Console]::OutputEncoding=[Text.Encoding]::UTF8;Write-Host 'Gemini CLI를 설치합니다(npm 패키지 @google/gemini-cli).' -f Cyan;
 if(-not (Get-Command npm -ea 0)){if(Get-Command winget -ea 0){Write-Host 'Gemini CLI에 필요한 Node.js(LTS)를 먼저 설치합니다.' -f Cyan;winget install --id OpenJS.NodeJS.LTS -e --source winget --accept-package-agreements --accept-source-agreements;${PS_REFRESH}}else{Write-Host 'Node.js가 필요합니다: https://nodejs.org' -f Yellow}}
-npm install -g @google/gemini-cli;${PS_REFRESH}Write-Host '';Write-Host '설치 단계가 끝났습니다. 이 창은 잠시 뒤 닫힙니다.' -f Green;Start-Sleep 4`};
-const NAME={claude:'Claude Code',gemini:'Gemini CLI'};
+npm install -g @google/gemini-cli;${PS_REFRESH}Write-Host '';Write-Host '설치 단계가 끝났습니다. 이 창은 잠시 뒤 닫힙니다.' -f Green;Start-Sleep 4`,
+ codex:`$ErrorActionPreference='Continue';[Console]::OutputEncoding=[Text.Encoding]::UTF8;Write-Host 'OpenAI Codex CLI를 설치합니다(npm 패키지 @openai/codex).' -f Cyan;
+if(-not (Get-Command npm -ea 0)){if(Get-Command winget -ea 0){Write-Host 'Codex CLI에 필요한 Node.js(LTS)를 먼저 설치합니다.' -f Cyan;winget install --id OpenJS.NodeJS.LTS -e --source winget --accept-package-agreements --accept-source-agreements;${PS_REFRESH}}else{Write-Host 'Node.js가 필요합니다: https://nodejs.org' -f Yellow}}
+npm install -g @openai/codex;${PS_REFRESH}Write-Host '';Write-Host '설치 단계가 끝났습니다. 이 창은 잠시 뒤 닫힙니다.' -f Green;Start-Sleep 4`,
+ agy:`$ErrorActionPreference='Continue';[Console]::OutputEncoding=[Text.Encoding]::UTF8;Write-Host 'Google Antigravity CLI(agy)를 설치합니다(설치 스크립트 antigravity.google/cli/install.ps1).' -f Cyan;
+irm https://antigravity.google/cli/install.ps1 | iex;${PS_REFRESH}Write-Host '';Write-Host '설치 단계가 끝났습니다. 이 창은 잠시 뒤 닫힙니다.' -f Green;Start-Sleep 4`};
+const NAME={claude:'Claude Code',gemini:'Gemini CLI',codex:'OpenAI Codex CLI',agy:'Antigravity CLI'};
+const PROBE={claude:'claude-cli/haiku',gemini:'gemini-cli/gemini-2.5-flash',codex:'codex-cli/default',agy:'agy-cli/default'};
+const UNIX_INST={claude:'curl -fsSL https://claude.ai/install.sh | bash',gemini:'npm install -g @google/gemini-cli',codex:'npm install -g @openai/codex',agy:'curl -fsSL https://antigravity.google/cli/install.sh | bash'};
+const INST_SRC={claude:'claude.ai/install.ps1, 필요하면 Git for Windows',gemini:'npm @google/gemini-cli, 필요하면 Node.js',codex:'npm @openai/codex, 필요하면 Node.js',agy:'antigravity.google/cli/install.ps1'};
 /* Windows: 새 콘솔 창을 띄우고 그 창이 닫힐 때까지 기다림 */
 function winWindow(title,inner){return new Promise(ok=>{const p=spawn(process.env.ComSpec||'cmd.exe',['/d','/s','/c',`"start "${title}" /wait ${inner}"`],{windowsHide:true,windowsVerbatimArguments:true,env:process.env});p.on('close',ok);p.on('error',()=>ok(-1))})}
 const psEnc=s=>`powershell -NoProfile -ExecutionPolicy Bypass -EncodedCommand ${Buffer.from(s,'utf16le').toString('base64')}`;
 function refreshPath(){if(!WIN)return;try{const o=execSync(`powershell -NoProfile -Command "[Environment]::GetEnvironmentVariable('Path','Machine')+';'+[Environment]::GetEnvironmentVariable('Path','User')"`,{windowsHide:true,stdio:['ignore','pipe','ignore']}).toString().trim();const all=[...new Set([...(process.env.PATH||'').split(';'),...o.split(';')].filter(Boolean))].join(';');process.env.PATH=all;process.env.Path=all}catch{}fixPath()}
-async function probeCli(n){try{const r=await Promise.race([chat({model:n==='claude'?'claude-cli/haiku':'gemini-cli/gemini-2.5-flash',messages:[{role:'user',content:'연결 확인입니다. OK 두 글자만 답하세요.'}]}),new Promise((_,no)=>setTimeout(()=>no(new Error('시험 질문이 2분 안에 끝나지 않았습니다')),120000))]);return{ok:/ok/i.test(r.text),text:String(r.text).slice(0,80)}}catch(e){return{ok:false,err:e.message}}}
+async function probeCli(n){try{const r=await Promise.race([chat({model:PROBE[n],messages:[{role:'user',content:'연결 확인입니다. OK 두 글자만 답하세요.'}]}),new Promise((_,no)=>setTimeout(()=>no(new Error('시험 질문이 2분 안에 끝나지 않았습니다')),120000))]);return{ok:/ok/i.test(r.text),text:String(r.text).slice(0,80)}}catch(e){return{ok:false,err:e.message}}}
 const needLogin=m=>/login|log in|auth|api key|credential|unauthori|401|403|인증|로그인|oauth|token/i.test(m||'');
 async function cliConnect(n){const S=SET[n],st=(step,msg)=>{S.step=step;S.msg=msg;console.log(`[연결 ${n}] ${step} ${msg}`)};
  try{recheck(true);
-  if(!HAS[n]){if(!WIN)return st('fail',`${NAME[n]}가 없습니다. 터미널에서 설치하세요: ${n==='claude'?'curl -fsSL https://claude.ai/install.sh | bash':'npm install -g @google/gemini-cli'}`);
+  if(!HAS[n]){if(!WIN)return st('fail',`${NAME[n]}가 없습니다. 터미널에서 설치하세요: ${UNIX_INST[n]}`);
    st('ask',`이 컴퓨터 화면에서 ${NAME[n]} 설치를 허용하세요.`);
-   if(!await ask(`${NAME[n]}가 이 컴퓨터에 없습니다.\n공식 방법으로 설치할까요?\n(${n==='claude'?'claude.ai/install.ps1, 필요하면 Git for Windows':'npm @google/gemini-cli, 필요하면 Node.js'})\n\n설치 창이 열리고 몇 분 걸릴 수 있습니다.`))return st('fail','설치를 취소했습니다.');
+   if(!await ask(`${NAME[n]}가 이 컴퓨터에 없습니다.\n공식 방법으로 설치할까요?\n(${INST_SRC[n]})\n\n설치 창이 열리고 몇 분 걸릴 수 있습니다.`))return st('fail','설치를 취소했습니다.');
    st('install',`${NAME[n]} 설치 창이 열렸습니다. 끝날 때까지 기다려 주세요.`);await winWindow(`${NAME[n]} 설치`,psEnc(INST[n]));refreshPath();recheck(true);
    if(!HAS[n])return st('fail',`설치 뒤에도 ${NAME[n]}를 찾지 못했습니다. 설치 창의 오류를 확인하거나 경로를 직접 지정하세요.`)}
   st('test','시험 질문을 보내 연결을 확인하는 중…');let r=await probeCli(n);
   if(!r.ok){if(!WIN)return st('fail',`시험 질문 실패: ${r.err||r.text}. 터미널에서 ${n}를 실행해 로그인한 뒤 다시 누르세요.`);
    st('login',`로그인 창이 열렸습니다. 브라우저에서 로그인하고, 끝나면 그 창을 닫으세요.${r.err&&!needLogin(r.err)?' (시험 질문 오류: '+r.err.slice(0,120)+')':''}`);
-   const exe=CLIP[n],msg=n==='claude'?'Claude Code 로그인: 처음이면 화면 테마를 고르고, 로그인 방법에서 Claude 계정(구독)을 고르면 브라우저가 열립니다. 로그인이 끝나면 /exit 를 입력하거나 이 창을 닫으세요.':'Gemini CLI 로그인: 인증 방법에서 Login with Google을 고르면 브라우저가 열립니다. 로그인이 끝나면 /quit 를 입력하거나 이 창을 닫으세요.';
-   const lf=path.join(D,`login-${n}.cmd`);fs.writeFileSync(lf,['@echo off','chcp 65001 >nul',`title ${NAME[n]} 로그인`,'echo.',`echo  ${msg.replace(/[&|<>^()]/g,'')}`,'echo.','cd /d "%USERPROFILE%"',`"${exe}"`,''].join('\r\n'));
+   const exe=CLIP[n],msg={claude:'Claude Code 로그인: 처음이면 화면 테마를 고르고, 로그인 방법에서 Claude 계정(구독)을 고르면 브라우저가 열립니다. 로그인이 끝나면 /exit 를 입력하거나 이 창을 닫으세요.',gemini:'Gemini CLI 로그인: 인증 방법에서 Login with Google을 고르면 브라우저가 열립니다. 로그인이 끝나면 /quit 를 입력하거나 이 창을 닫으세요.',codex:'Codex 로그인: 브라우저가 열리면 ChatGPT 계정으로 로그인하세요. 끝나면 이 창은 저절로 닫힙니다.',agy:'Antigravity 로그인: 브라우저가 열리면 Google 계정으로 로그인하세요. 로그인이 끝나면 /quit 를 입력하거나 이 창을 닫으세요.'}[n];
+   const lf=path.join(D,`login-${n}.cmd`);fs.writeFileSync(lf,['@echo off','chcp 65001 >nul',`title ${NAME[n]} 로그인`,'echo.',`echo  ${msg.replace(/[&|<>^()]/g,'')}`,'echo.','cd /d "%USERPROFILE%"',n==='codex'?`"${exe}" login`:`"${exe}"`,''].join('\r\n'));
    await winWindow(`${NAME[n]} 로그인`,`cmd /d /c "${lf}"`);
    st('test','로그인 뒤 시험 질문을 다시 보내는 중…');r=await probeCli(n)}
   if(r.ok)return st('ok',`${NAME[n]} 연결 완료 — 시험 질문에 "${r.text}"라고 답했습니다.`);
@@ -144,16 +165,16 @@ http.createServer((req,res)=>{
  const url=req.url.replace(/\?.*$/,'').replace(/\/+$/,'');
  /* v21: 신원 확인 — 켜질 때 이미 8787을 쓰는 프로그램이 진짜 이 프로그램인지(암호를 아는지) 암호를 보내지 않고 확인 */
  if(req.method==='GET'&&url==='/whoami'){const n=String(new URLSearchParams(req.url.split('?')[1]||'').get('n')||'');if(!/^[a-f0-9]{32}$/.test(n))return err(res,400,'n');return send(res,200,{app:'eval-ai-cli-bridge',ver:VER,proof:proof(n)})}
- if(req.method==='GET'&&(url===''||url==='/')){const m=models();return send(res,200,{ok:true,app:'eval-ai-cli-bridge',ver:VER,cli:{claude:HAS.claude,gemini:HAS.gemini,claudePath:auth===TOKEN?CLIP.claude||'':undefined},ready:m.length>0,paired:auth===TOKEN})}
+ if(req.method==='GET'&&(url===''||url==='/')){const m=models();return send(res,200,{ok:true,app:'eval-ai-cli-bridge',ver:VER,cli:{...HAS,claudePath:auth===TOKEN?CLIP.claude||'':undefined},ready:m.length>0,paired:auth===TOKEN})}
  /* v21: 짝짓기(/pair)·주소 처리기 허락(/approve)은 뺌 — 앱 화면이 암호를 직접 받으므로 필요 없고, 다른 웹사이트가 암호를 얻는 통로가 될 수 있었음 */
  if(auth!==TOKEN)return err(res,401,'중계 암호가 맞지 않습니다. 앱 설정의 API 키 칸에 중계 창에 나온 암호를 넣으세요.');
- if(req.method==='POST'&&url==='/setcli'){let b='';req.on('data',d=>b+=d);req.on('end',()=>{let j={};try{j=JSON.parse(b)}catch{}const n=j.name==='gemini'?'gemini':'claude',p=String(j.path||'').trim().replace(/^"|"$/g,'');
+ if(req.method==='POST'&&url==='/setcli'){let b='';req.on('data',d=>b+=d);req.on('end',()=>{let j={};try{j=JSON.parse(b)}catch{}const n=KINDS.includes(j.name)?j.name:'claude',p=String(j.path||'').trim().replace(/^"|"$/g,'');
    if(p&&!okCli(n,p))return err(res,400,`파일 이름이 ${n}.exe 또는 ${n}.cmd 인 경로만 지정할 수 있습니다: `+p);
    if(p&&!fs.existsSync(p))return err(res,400,'그 경로에 파일이 없습니다: '+p);
    /* v21: 경로를 바꿀 때는 이 컴퓨터 화면에서 사람이 확인해야 함 */
-   (p?ask(`${n==='gemini'?'Gemini CLI':'Claude Code'} 위치를 다음 파일로 지정할까요?\n\n${p}\n\n앱에서 직접 [저장]을 누른 경우에만 [예]를 누르세요.`):Promise.resolve(true)).then(y=>{if(!y)return err(res,403,'이 컴퓨터에서 경로 지정을 허용하지 않았습니다.');
+   (p?ask(`${NAME[n]} 위치를 다음 파일로 지정할까요?\n\n${p}\n\n앱에서 직접 [저장]을 누른 경우에만 [예]를 누르세요.`):Promise.resolve(true)).then(y=>{if(!y)return err(res,403,'이 컴퓨터에서 경로 지정을 허용하지 않았습니다.');
     try{if(p)fs.writeFileSync(CLIF(n),p);else fs.unlinkSync(CLIF(n))}catch{}recheck(true);console.log(`CLI 경로 지정: ${n} = ${p||'(자동)'}`);send(res,200,{ok:true,cli:HAS,path:CLIP[n]||''})})});return}
- if(req.method==='POST'&&url==='/cli/connect'){let b='';req.on('data',d=>b+=d);req.on('end',()=>{let j={};try{j=JSON.parse(b)}catch{}const n=j.name==='gemini'?'gemini':'claude';if(!/^(ask|install|login|test)$/.test(SET[n].step)){SET[n]={step:'start',msg:'시작'};cliConnect(n)}send(res,200,{ok:true,state:SET[n]})});return}
+ if(req.method==='POST'&&url==='/cli/connect'){let b='';req.on('data',d=>b+=d);req.on('end',()=>{let j={};try{j=JSON.parse(b)}catch{}const n=KINDS.includes(j.name)?j.name:'claude';if(!/^(ask|install|login|test)$/.test(SET[n].step)){SET[n]={step:'start',msg:'시작'};cliConnect(n)}send(res,200,{ok:true,state:SET[n]})});return}
  if(req.method==='GET'&&url==='/cli/status'){recheck();return send(res,200,{state:SET,cli:HAS,path:CLIP})}
  if(req.method==='POST'&&url==='/quit'){send(res,200,{ok:true});console.log('끄기 요청');setTimeout(()=>process.exit(0),200);return}
  if(req.method==='GET'&&url==='/v1/models')return send(res,200,{object:'list',data:models().map(id=>({id,object:'model'}))});
@@ -167,7 +188,7 @@ http.createServer((req,res)=>{
  console.log(` 통합 평가 도우미 CLI 중계(v${VER})가 켜졌습니다. ${new Date().toLocaleString()}`);
  console.log(` 서버 주소 : http://127.0.0.1:${PORT}/v1`);
  console.log(` 중계 암호 : ${TOKEN}   (앱의 🔗 연결 버튼이 자동으로 받아 갑니다)`);
- console.log(` 쓸 수 있는 CLI: ${[HAS.claude&&'Claude Code(claude)',HAS.gemini&&'Gemini CLI(gemini)'].filter(Boolean).join(', ')||'없음 — claude 또는 gemini를 먼저 설치하세요'}`);
+ console.log(` 쓸 수 있는 CLI: ${KINDS.filter(k=>HAS[k]).map(k=>NAME[k]).join(', ')||'없음 — 앱 설정의 [연결] 버튼으로 설치하세요'}`);
  console.log('──────────────────────────────────────────────');if(onReady)onReady()}).on('error',e=>{console.error(e.code==='EADDRINUSE'?`포트 ${PORT}을(를) 이미 쓰고 있습니다. 중계가 이미 켜져 있는지 확인하세요.`:e.message);if(onReady&&e.code==='EADDRINUSE')box(`다른 프로그램이 127.0.0.1:${PORT}을(를) 쓰고 있어 앱을 열지 못했습니다. 컴퓨터를 다시 시작한 뒤 다시 실행하세요.`,'Warning');process.exit(1)});}
 
 /* ===== v18: 통합 평가 도우미 데스크톱(EvalAI.exe 하나) =====
