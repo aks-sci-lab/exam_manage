@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>통합 평가 도우미</title>
-<meta name="evalai-ver" content="30.1">
+<meta name="evalai-ver" content="32.0">
 <!-- v24 보안: 외부 라이브러리는 무결성 값(integrity)이 맞을 때만 실행, CSP로 허용한 곳에만 연결 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob: https://cdn.jsdelivr.net https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://api.anthropic.com https://generativelanguage.googleapis.com https://*.apigw.ntruss.com https://*.apigw.fin-ntruss.com https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css" integrity="sha384-STKhRt1NV3HXjdmg+AShIj4xPalD60MD7yH6ukZ6j92lz4b5f/7O/FB+LFVBipAU" crossorigin="anonymous">
@@ -434,6 +434,11 @@ details.xsub{display:block}details.xsub>*{margin-top:6px}
 .xa-fig{display:block;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:6px;margin-top:4px}
 .xa-att{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.xa-att:empty{display:none}.xa-att span{position:relative}.xa-att img{height:54px;border:1px solid var(--line);border-radius:6px}.xa-att button{position:absolute;top:-6px;right:-6px;border:0;border-radius:50%;width:18px;height:18px;font-size:11px;background:#334155;color:#fff;cursor:pointer}
 .xbl{cursor:pointer;user-select:none;border-radius:4px;padding:0 3px}.xbl:hover{background:#eef2ff}.xbl.ok{color:#15803d}
+.xpts{white-space:nowrap}.xpts.xr{display:block;text-align:right}.xpvt tr.xh td{font-weight:bold;background:#f3f4f6}
+.hpwrap{background:#e5e7eb;padding:10px;border-radius:6px;overflow:auto}.hpv{background:#fff;color:#000;font-family:'Noto Serif KR','Batang','바탕',serif;font-size:13.3px;line-height:1.6;padding:8px 10px;box-sizing:content-box;word-break:keep-all;overflow-wrap:anywhere}
+.hpv .hpp{min-height:1em}.hpv mark{background:#ff0}.hpt{border-collapse:collapse;display:inline-table;vertical-align:bottom;text-indent:0;table-layout:fixed}.hpt td{box-sizing:border-box;text-indent:0}
+.hptab{display:inline-block;width:2.5em}.hpi{vertical-align:bottom}.hpe .katex{font-size:1em}.hpg{background:#fff;margin:0 auto 12px;box-sizing:border-box;position:relative;box-shadow:0 1px 4px #0003;overflow:hidden}
+.hpgn{position:absolute;right:8px;bottom:4px;font-size:11px;color:#999}.hpband{display:flex;align-items:flex-start}.hpcol{padding:0}
 </style></head><body>
 <div id="exam" hidden></div>
 <div id="xrw" hidden></div>
@@ -854,6 +859,7 @@ function logClear(){if(!confirm('API 사용 로그를 모두 지울까요? (채�
 /* 다시 보내도 소용없는 오류(결제·키·권한): 재시도하지 않고 즉시 전체 중지 */
 const FATAL={401:'API 키가 잘못되었습니다(HTTP 401) — 설정의 API 키를 확인하세요.',402:'결제·크레딧 문제입니다(HTTP 402) — Google AI Studio에서 결제 수단·선불 크레딧·지출 한도를 확인하세요.',403:'API 사용 권한이 없습니다(HTTP 403) — 키의 권한·결제 프로젝트를 확인하세요.'};
 const NOSCHEMA={};/* 응답 형식(JSON 스키마) 지정을 지원하지 않는 서버는 이후 지정 없이 보냄 */
+/* v32: 학교 양식 그대로 미리보기(HPV, 내보내기와 같은 XML을 그림), 빈 문항은 시험지에서 뺌, AI 표(tbl 배열·마크다운 표 → 탭 표), 점수는 마지막 줄 끝에 들어가면 이어 쓰고 넘치면 다음 줄 오른쪽 끝 */
 /* v30: v29(수행평가·점검 반영)에 v28.1(출제) 합침 */
 /* v28.1: 새 정기고사 창에서 문항 수·배점까지 정하고 바로 1번 문항으로(설계 팝업 생략), 지난 시험 양식 자동 불러오기, ㄱㄴㄷ 글자 눌러 옳음 바꾸기 */
 /* v28: 채팅에서 AI가 그린 그림은 고른 문항에 저절로 들어감 */
@@ -3432,7 +3438,7 @@ const XB={
   const hd=XB.parse(files['Contents/header.xml']);const W=[];
   const ctx={d,hd,cp:{},W,o,X,bin:[],eqT:XB.desc(sec,'equation')[0],picT:XB.desc(sec,'pic')[0],files};
   const smp=k=>A.S[k]!=null?P[A.S[k]]:null;
-  const op=X.opt||{};ctx.hangOn=op.hang!==false;ctx.keepOn=op.keep!==false;ctx.hangPct=(+op.hangPct||100)/100;ctx.groups=[];ctx.secPr0=XB.desc(sec,'secPr')[0]?.cloneNode(true)||null;XB.learn(ctx,sec);
+  const op=X.opt||{};ctx.hangOn=op.hang!==false;ctx.keepOn=op.keep!==false;ctx.hangPct=(+op.hangPct||100)/100;ctx.groups=[];ctx.secPr0=XB.desc(sec,'secPr')[0]?.cloneNode(true)||null;XB.learn(ctx,sec);ctx.eqSrc=new Map();ctx.colW=XB.colW(sec);
   const S={num:smp('num')||smp('ask'),ask:smp('ask')||smp('num'),box:smp('box'),choice:smp('choice'),pic:smp('pic'),empty:smp('empty'),text:smp('text')||smp('num')||smp('ask'),
    satitle:smp('satitle'),sastem:smp('sastem')||smp('text')||smp('num'),sasub:smp('sasub')||smp('ask'),saempty:smp('saempty')||smp('empty'),stdtitle:smp('stdtitle'),stdtbl:smp('stdtbl'),anytbl:A.S.anytbl!=null?P[A.S.anytbl]:null};
   if(!S.num)throw new Error('양식에서 문항 본보기(발문 문단)를 찾지 못했습니다. 양식 확인 화면에서 문단 종류를 지정하세요.');
@@ -3442,11 +3448,11 @@ const XB={
   /* 머리: 칸 글자 바꾸기 */
   for(const i of A.head){const p=P[i];XB.fillHead(p,X,ctx);out.push(p)}
   /* 객관식 */
-  const MC=X.items.filter(it=>it.kind==='mc'),SA=X.items.filter(it=>it.kind==='sa');
-  MC.forEach((it,k)=>{const E=XB.mcItem(it,k+1,S,ctx);ctx.groups.push({lab:(k+1)+'번',els:E});for(const e of E)out.push(e)});
+  /* v32: 비어 있는 문항은 빈 양식을 넣지 않고 아예 뺌(번호는 앞으로 당겨짐) */const MC=X.items.filter(it=>it.kind==='mc'&&!XM.isBlank(it)),SA=X.items.filter(it=>it.kind==='sa'&&!XM.isBlank(it));
+  MC.forEach((it,k)=>{const E=XB.mcItem(it,k+1,S,ctx);ctx.groups.push({lab:(k+1)+'번',els:E,id:it.id});for(const e of E)out.push(e)});
   /* 서술형 */
   if(SA.length){out.push(XB.pvar(ctx,S.satitle?XB.strip(S.satitle.cloneNode(true)):XB.para(S.num,'서술형',ctx),{keep:true}));
-   SA.forEach((it,k)=>{const E=XB.saItem(it,k+1,SA.length,S,ctx);ctx.groups.push({lab:'서술형 '+(k+1),els:E,sa:true});for(const e of E)out.push(e)})}
+   SA.forEach((it,k)=>{const E=XB.saItem(it,k+1,SA.length,S,ctx);ctx.groups.push({lab:'서술형 '+(k+1),els:E,sa:true,id:it.id});for(const e of E)out.push(e)})}
   /* 꼬리: 성취기준 표 다시 만들기(학생용은 기본으로 뺌) */
   const keepStd=o.teacher||o.stdStu;
   for(const i of A.tail){const p=P[i],k=A.L[i].kind;if(k==='stdtitle'||k==='stdtbl'){if(!keepStd)continue;if(k==='stdtbl'){out.push(XB.stdTable(p,X,ctx));continue}XB.pvar(ctx,p,{keep:true})}out.push(p)}
@@ -3467,7 +3473,7 @@ const XB={
   files['Contents/content.hpf']=XB.ser(hpf);files['Contents/header.xml']=XB.ser(hd);for(const x of[...d.getElementsByTagNameNS(XNS.hp,'linesegarray')])x.remove();/* 줄 배치 정보는 한글이 다시 계산 */files[A.sp]=XB.ser(d);
   if(files['Preview/PrvText.txt'])files['Preview/PrvText.txt']=new TextEncoder().encode(XB.prv(X).slice(0,1000));
   if(files['settings.xml'])files['settings.xml']=new TextEncoder().encode(new TextDecoder().decode(files['settings.xml']).replace(/<ha:CaretPosition[^>]*\/>/,'<ha:CaretPosition listIDRef="0" paraIDRef="0" pos="0"/>'));
-  if(o.dry)return{blob:null,warn:W,lint:ctx.lint||[],cal:ctx.calInfo||''};const blob=await HX.save(files,order,o.pw);return{blob,warn:W,lint:ctx.lint||[],cal:ctx.calInfo||''}},
+  if(o.dry)return{blob:null,warn:W,lint:ctx.lint||[],cal:ctx.calInfo||'',sec,hd,files,bin:ctx.bin,groups:ctx.groups,eqSrc:ctx.eqSrc,colW:ctx.colW};const blob=await HX.save(files,order,o.pw);return{blob,warn:W,lint:ctx.lint||[],cal:ctx.calInfo||''}},
  ser(d){return new TextEncoder().encode('<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>'+new XMLSerializer().serializeToString(d.documentElement))},
  strip(e){for(const l of[...e.getElementsByTagNameNS(XNS.hp,'linesegarray')])l.remove();for(const t of e.querySelectorAll('*'))if(/^(tbl|pic|equation)$/.test(t.localName)&&t.hasAttribute('id'))t.setAttribute('id',String(1e9+Math.floor(Math.random()*1e9)));for(const t of e.querySelectorAll('*'))if(t.localName==='pic'&&t.hasAttribute('instid'))t.setAttribute('instid',String(1e8+Math.floor(Math.random()*9e8)));return e},
  el(d,n,attrs){const e=d.createElementNS(XNS.hp,'hp:'+n);for(const[k,v]of Object.entries(attrs||{}))e.setAttribute(k,v);return e},
@@ -3491,7 +3497,7 @@ const XB={
   if(!R.length)R.push(XB.el(d,'run',{charPrIDRef:base}));return R.filter(Boolean)},
  eq(ctx,tex,raw){const d=ctx.d;let e;const sc=raw||tex2hwp(tex);
   if(ctx.eqT){e=ctx.eqT.cloneNode(true)}else{e=new DOMParser().parseFromString(`<hp:equation xmlns:hp="${XNS.hp}" id="1" zOrder="0" numberingType="EQUATION" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" version="Equation Version 60" baseLine="86" textColor="#000000" baseUnit="1000" lineMode="CHAR" font="HYhwpEQ"><hp:sz width="1000" widthRelTo="ABSOLUTE" height="1000" heightRelTo="ABSOLUTE" protect="0"/><hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="PARA" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/><hp:outMargin left="56" right="56" top="0" bottom="0"/><hp:shapeComment>수식입니다.</hp:shapeComment><hp:script></hp:script></hp:equation>`,'application/xml').documentElement;e=d.importNode(e,true)}
-  e.setAttribute('id',String(1e9+Math.floor(Math.random()*1e9)));
+  e.setAttribute('id',String(1e9+Math.floor(Math.random()*1e9)));ctx.eqSrc?.set(e,{tex:raw?'':tex});
   const sz=XB.kids(e,'sz')[0],big=raw?/atop/.test(raw):/\\(frac|dfrac|int|iint|oint|sum|prod|lim|begin)/.test(tex),rows=raw?1:(tex.match(/\\\\/g)||[]).length+1,len=raw?String(raw).replace(/\b(rm|rarrow|rlharpoons|atop|cdot|uparrow|downarrow)\b/g,'x').replace(/[{}^_ ~"]/g,'').length:String(tex).replace(/\\[A-Za-z]+/g,'x').replace(/[{}^_ ]/g,'').length;
   if(sz){sz.setAttribute('width',String(Math.max(600,Math.min(24000,len*560))));sz.setAttribute('height',String(!raw&&/\\begin/.test(tex)?1100*rows+400:big?2600:1180))}
   if(raw&&/atop/.test(raw))e.setAttribute('baseLine','72');XB.kids(e,'script')[0].textContent=sc;return e},
@@ -3592,11 +3598,11 @@ const XB={
   if(tooLong.length)L.push(`한 단 높이에 가까운 긴 문항(묶어도 갈라질 수 있음 — 그림·자료를 줄이거나 나누세요): ${tooLong.join(', ')}`);
   ctx.lintOk=ok;return L},
  /* 문단 모양 변형: 내어쓰기(hang, HWPUNIT)·다음 문단과 함께(keep). 원래 왼쪽 여백·줄 간격은 그대로 */
- pvar(ctx,p,opt){if(!p||p.localName!=='p')return p;const pid=p.getAttribute('paraPrIDRef')||'0',hang=Math.max(0,Math.round(opt.hang||0)),keep=!!opt.keep,key=`${pid}|${opt.hang==null?'n':hang}|${keep?1:0}`;ctx.pp=ctx.pp||{};
+ pvar(ctx,p,opt){if(!p||p.localName!=='p')return p;const pid=p.getAttribute('paraPrIDRef')||'0',hang=Math.max(0,Math.round(opt.hang||0)),keep=!!opt.keep,key=`${pid}|${opt.hang==null?'n':hang}|${keep?1:0}|${opt.align||''}`;ctx.pp=ctx.pp||{};
   if(!ctx.pp[key]){const hd=ctx.hd,pps=hd.getElementsByTagNameNS(XNS.hh,'paraProperties')[0],src=[...pps.children].find(c=>c.getAttribute('id')==pid);if(!src)return p;
    const c=src.cloneNode(true),id=Math.max(...[...pps.children].map(x=>+x.getAttribute('id')||0))+1;c.setAttribute('id',String(id));
    if(opt.hang!=null)for(const m of c.getElementsByTagNameNS('*','margin')){const it=[...m.children].find(x=>x.localName==='intent');if(it){const dflt=m.parentNode&&m.parentNode.localName==='default';it.setAttribute('value',String(-(dflt?2:1)*hang))}}
-   const bs=[...c.children].find(x=>x.localName==='breakSetting');if(bs&&keep){bs.setAttribute('keepWithNext','1')}
+   const bs=[...c.children].find(x=>x.localName==='breakSetting');if(bs&&keep){bs.setAttribute('keepWithNext','1')}if(opt.align)for(const a of c.getElementsByTagNameNS('*','align'))a.setAttribute('horizontal',opt.align);
    pps.appendChild(c);pps.setAttribute('itemCnt',String(pps.children.length));ctx.pp[key]=String(id)}
   p.setAttribute('paraPrIDRef',ctx.pp[key]);return p},
  hKind(pre){pre=String(pre).trim();return/^\d+\s*-\s*\d+\s*\)/.test(pre)?'sasub':/^\d+\s*\./.test(pre)?'num':/^[①-⑳]/.test(pre)?'choice':/^[ㄱ-ㅎ]\s*\./.test(pre)?'box':/^\(/.test(pre)?'par':/:$/.test(pre)?'dia':/^\[/.test(pre)?'tag':'bul'},
@@ -3613,31 +3619,42 @@ const XB={
  HRE:/^\s*(\d+\s*-\s*\d+\s*\)|\d+\s*\.|[①-⑳]|[ㄱ-ㅎ]\s*\.|\([가-하A-Za-z0-9]\)|[•·▪◦\-–]|[A-Za-z가-힣]{1,4}\s*:|\[[^\]]{1,8}\])\s*/,
  /* 한 문항의 문단을 '다음 문단과 함께'로 묶음(마지막 문단 제외): 문항이 단·쪽 경계에서 갈라지지 않게 */
  keepAll(ctx,arr){if(ctx.keepOn===false)return arr;const P=arr.filter(e=>e&&e.localName==='p');P.slice(0,-1).forEach(p=>{const cur=p.getAttribute('paraPrIDRef');const hang=ctx._hang?.get(p);XB.pvar(ctx,p,{hang:hang??null,keep:true})});return arr},
+ /* v32: 단 너비(HWPUNIT) */
+ colW(sec){const g=(e,a,d)=>+(e?.getAttribute(a))||d;const sp=XB.desc(sec,'secPr')[0],pg=sp&&XB.desc(sp,'pagePr')[0],mg=pg&&XB.kids(pg,'margin')[0],cp=XB.desc(sec,'colPr').at(-1);const cols=g(cp,'colCount',1),gap=g(cp,'sameGap',0)||g(sp,'spaceColumns',1134);return Math.round((g(pg,'width',59528)-g(mg,'left',0)-g(mg,'right',0)-g(mg,'gutter',0)-gap*(cols-1))/cols)},
+ ppMg(pp){const ms=pp?[...pp.getElementsByTagNameNS('*','margin')]:[];const m=ms.find(x=>x.parentNode?.localName!=='default')||ms[0];const o={};for(const x of m?.children||[])o[x.localName]=+x.getAttribute('value')||0;return o},
+ /* 마지막 줄에 점수가 들어가는지 어림: 어절 단위로 줄을 나눠 봄(한글 기본 줄 나눔) */
+ lastFits(ctx,txt,tail,cid,W,ind){const f=(ctx.cal?.all??1),w=t=>XB.tw(ctx,t,cid)*f;const L1=W-(ind>0?ind:0),Ln=W-(ind<0?-ind:0);let cur=0,n=1;
+  for(const tk of String(txt).split(/(?<=\s)/)){const tw=w(tk),lim=n===1?L1:Ln;if(cur+w(tk.trimEnd())<=lim){cur+=tw;continue}if(cur>0){n++;cur=0}let x=tw;while(x>(n===1?L1:Ln)){x-=(n===1?L1:Ln);n++}cur=x}
+  return cur+w(tail)<=(n===1?L1:Ln)*0.93/* 어림이 짧게 나와 점수만 다음 줄 왼쪽에 떨어지는 일이 없게 여유를 둠 */},
+ ptsAt(ctx,sample,body,pts,re,mark){const mk=t=>re===false?XB.para(sample,t,ctx,mark):XB.hpara(sample,t,ctx,mark,re);const one=mk(body+' '+pts);if(!ctx.colW||!pts)return[one];
+  const pp=XB.ppOf(ctx.hd,one.getAttribute('paraPrIDRef')),m=XB.ppMg(pp);const W=ctx.colW-(m.left||0)-(m.right||0);
+  if(XB.lastFits(ctx,XM.plain(body),' '+pts,XB.baseChar(sample),W,m.intent||0))return[one];
+  const a=mk(body),b=XB.para(sample,pts,ctx);XB.pvar(ctx,b,{hang:0,align:'RIGHT'});return[a,b]},
  hpara(sample,rich,ctx,mark,re){const p=XB.para(sample,rich,ctx,mark);const h=XB.hangOf(ctx,p,rich,re);if(h){XB.pvar(ctx,p,{hang:h});(ctx._hang=ctx._hang||new Map()).set(p,h)}return p},
  mcItem(it,no,S,ctx){const o=[],mark=ctx.o.teacher,ask=XM.askText(it);const pts=`[${XM.fmt(+it.pts||0)}점]`;
   const stem=it.kind==='mc'?XM.stemBody(it):String(it.stem||'').trim(),head=XM.grpHead(it,no),numStem=!!stem&&!head;
   const af=XM.askFirst(it);
-  if(af){o.push(XB.hpara(S.num,`${no}. ${ask} ${pts}`,ctx,false,/^\d+\.\s*/));for(const l of stem.split('\n'))o.push(XB.hpara(S.text,l,ctx))}
+  if(af){o.push(...XB.ptsAt(ctx,S.num,`${no}. ${ask}`,pts,/^\d+\.\s*/));for(const l of stem.split('\n'))o.push(XB.hpara(S.text,l,ctx))}
   else{if(head)o.push(XB.para(S.text,head,ctx));
   if(stem){const L=stem.split('\n');if(numStem){o.push(XB.hpara(S.num,`${no}. ${L[0]}`,ctx,false,/^\d+\.\s*/));for(const l of L.slice(1))o.push(XB.hpara(S.text,l,ctx))}else for(const l of L)o.push(XB.hpara(S.text,l,ctx))}}
   if((it.imgs||[]).length){const I=it.imgs.map(m=>XM.imgGet(m)).filter(Boolean);o.push(...XB.picPara(S,ctx,I))}
-  if(String(it.tbl||'').trim()&&(S.anytbl||S.choice)){const g=XM.tsv(it.tbl).map(r=>r.map(c=>({t:c})));o.push(XB.table(S.anytbl||S.choice,g,ctx,{auto:true}))}
+  if(String(it.tbl||'').trim()&&(S.anytbl||S.choice)){const R0=XM.tsv(it.tbl),C0=Math.max(...R0.map(r=>r.length)),g=R0.map(r=>[...r,...Array(C0-r.length).fill('')].map(c=>({t:c})));o.push(XB.table(S.anytbl||S.choice,g,ctx,{auto:true}))}
   for(const b of XM.boxes(it).filter(b=>b.pre)){if(S.box)o.push(XB.boxP(S,ctx,b.title,b.lines,null));else{o.push(XB.para(S.text,`[${b.title}]`,ctx));b.lines.forEach(l=>o.push(XB.para(S.text,l,ctx)))}}
   const boxL=XM.boxLines(it);
-  const askP=()=>af?null:numStem?XB.para(S.ask,`${ask} ${pts}`,ctx):XB.hpara(S.ask,`${no}. ${ask} ${pts}`,ctx,false,/^\d+\.\s*/);
-  if(boxL&&S.box){if(it.askPos!=='after')o.push(askP());o.push(XB.boxP(S,ctx,boxL.title,boxL.lines,mark?boxL.marks:null));if(it.askPos==='after')o.push(askP())}
-  else{if(boxL&&!S.box){ctx.W.push(`${no}번: 양식에 <보기> 상자가 없어 글로 넣었습니다.`);o.push(askP());o.push(XB.para(S.text,`< ${boxL.title} >`,ctx));boxL.lines.forEach((l,k)=>o.push(XB.para(S.text,l,ctx,mark&&boxL.marks[k])))}else o.push(askP())}
+  const askP=()=>af?[]:numStem?XB.ptsAt(ctx,S.ask,ask,pts,false):XB.ptsAt(ctx,S.ask,`${no}. ${ask}`,pts,/^\d+\.\s*/);
+  if(boxL&&S.box){if(it.askPos!=='after')o.push(...askP());o.push(XB.boxP(S,ctx,boxL.title,boxL.lines,mark?boxL.marks:null));if(it.askPos==='after')o.push(...askP())}
+  else{if(boxL&&!S.box){ctx.W.push(`${no}번: 양식에 <보기> 상자가 없어 글로 넣었습니다.`);o.push(...askP());o.push(XB.para(S.text,`< ${boxL.title} >`,ctx));boxL.lines.forEach((l,k)=>o.push(XB.para(S.text,l,ctx,mark&&boxL.marks[k])))}else o.push(...askP())}
   o.push(...XB.choices(S,ctx,it,mark));o.push(XB.emptyP(S,ctx));return XB.keepAll(ctx,o.filter(Boolean))},
  saItem(it,n,N,S,ctx){const o=[],stem=String(it.stem||'').trim(),subs=(it.subs||[]).filter(s=>String(s.t||'').trim());
   const pre=N>1?`[서술형 ${n}] `:'';
-  if(stem){const L=stem.split('\n');o.push(XB.keepAll(ctx,[XB.hpara(S.sastem,pre+L[0]+(!subs.length?` [${XM.fmt(+it.pts||0)}점]`:''),ctx,false,/^\[서술형\s*\d+\]\s*/),{localName:'p'}])[0]);for(const l of L.slice(1))o.push(XB.keepAll(ctx,[XB.hpara(S.sastem,l,ctx),{localName:'p'}])[0])}
+  if(stem){const L=stem.split('\n'),E=[];L.forEach((l,j)=>{const t=(j?'':pre)+l,re=j?undefined:/^\[서술형\s*\d+\]\s*/;if(j===L.length-1&&!subs.length)E.push(...XB.ptsAt(ctx,S.sastem,t,`[${XM.fmt(+it.pts||0)}점]`,re));else E.push(XB.hpara(S.sastem,t,ctx,false,re))});XB.keepAll(ctx,[...E,{localName:'p'}]);o.push(...E)}
   if((it.imgs||[]).length){const I=it.imgs.map(m=>XM.imgGet(m)).filter(Boolean);o.push(...XB.picPara(S,ctx,I))}
-  if(String(it.tbl||'').trim()&&(S.anytbl||S.choice)){const g=XM.tsv(it.tbl).map(r=>r.map(c=>({t:c})));o.push(XB.table(S.anytbl||S.choice,g,ctx,{}))}
+  if(String(it.tbl||'').trim()&&(S.anytbl||S.choice)){const R0=XM.tsv(it.tbl),C0=Math.max(...R0.map(r=>r.length)),g=R0.map(r=>[...r,...Array(C0-r.length).fill('')].map(c=>({t:c})));o.push(XB.table(S.anytbl||S.choice,g,ctx,{}))}
   const blank=k=>{for(let j=0;j<k;j++)o.push(XB.emptyP({empty:S.saempty,num:S.sastem},ctx))};
   if(!subs.length){blank(+it.lines||2);return o}
   const T=ctx.o.teacher,ansP=s=>{const A=String(s.ans||'').trim(),C=String(s.crit||'').trim();if(!T||!(A||C))return false;
    if(A)A.split('\n').forEach((l,j)=>o.push(XB.hpara(S.sastem,(j?'':'[모범답안] ')+l,ctx,true,/^\[모범답안\]\s*/)));if(C)C.split('\n').forEach((l,j)=>o.push(XB.hpara(S.sastem,(j?'':'[채점기준] ')+l,ctx,true,/^\[채점기준\]\s*/)));return true};
-  subs.forEach((s,k)=>{o.push(XB.keepAll(ctx,[XB.hpara(S.sasub,`${n}-${k+1}) ${s.t} [${XM.fmt(+s.pts||0)}점]`,ctx,false,/^\d+-\d+\)\s*/),{localName:'p'}])[0]);if(!ansP(s))blank(+s.lines||2)});return o},
+  subs.forEach((s,k)=>{const E=XB.ptsAt(ctx,S.sasub,`${n}-${k+1}) ${s.t}`,`[${XM.fmt(+s.pts||0)}점]`,/^\d+-\d+\)\s*/);XB.keepAll(ctx,[...E,{localName:'p'}]);o.push(...E);if(!ansP(s))blank(+s.lines||2)});return o},
  stdTable(p0,X,ctx){const p=XB.strip(p0.cloneNode(true)),t=XB.desc(p,'tbl')[0],rows=XB.kids(t,'tr');if(rows.length<2)return p;const tplR=rows[1];for(const r of rows.slice(1))r.remove();
   const MC=X.items.filter(i=>i.kind==='mc'),SA=X.items.filter(i=>i.kind==='sa');
   const data=[...MC.map((it,k)=>[`${k+1}(${it.diff||'중'})`,it.area||'',XM.stdCodes(it,true)]),...SA.map((it,k)=>[SA.length>1?`서술형${k+1}`:'서술형',it.area||'',XM.stdCodes(it,true)])];
@@ -3679,6 +3696,71 @@ const XB={
    글자 칸 안의 특수 조각(앱 안 저장 형식, 화면에는 그림처럼 보임): ⟦m:LaTeX⟧ 수식 · ⟦c:화학식⟧ · ⟦u:밑줄⟧ · ⟦r:본문|덧말⟧ */
 const XDB=dbOpen('essay-grader-exam',1);
 const xtx=(st,mode,f)=>tx(st,mode,f,XDB);
+/* v32: 한글 양식 그대로 미리보기 — 내보낼 hwpx 본문(XB.build가 만든 XML)을 양식의 글자·문단·표 모양대로 화면에 그림.
+   단위: HWPUNIT 7200 = 1인치 → 화면 96px이므로 ÷75. 쪽 나눔은 문단 높이로 어림(한글과 조금 다를 수 있음). */
+const HPV={
+ px:v=>(+v||0)/75,
+ kid:(e,n)=>e&&[...e.children].find(x=>x.localName===n),
+ kids:(e,n)=>e?[...e.children].filter(x=>x.localName===n):[],
+ prep(hd,files,bin,eqSrc){const M={cp:{},pp:{},bf:{},font:{},css:{},pcss:{},url:{},files,bin:bin||[],eqSrc:eqSrc||new Map(),urls:[]};
+  for(const ff of hd.getElementsByTagNameNS('*','fontface')){if(ff.getAttribute('lang')!=='HANGUL')continue;for(const f of ff.children)if(f.localName==='font')M.font[f.getAttribute('id')]=f.getAttribute('face')}
+  for(const c of hd.getElementsByTagNameNS('*','charPr'))M.cp[c.getAttribute('id')]=c;
+  for(const c of hd.getElementsByTagNameNS('*','paraPr'))M.pp[c.getAttribute('id')]=c;
+  for(const c of hd.getElementsByTagNameNS('*','borderFill'))M.bf[c.getAttribute('id')]=c;
+  try{const h=files&&files['Contents/content.hpf'];if(h){const d=new DOMParser().parseFromString(typeof h==='string'?h:new TextDecoder().decode(h),'application/xml');for(const it of d.getElementsByTagNameNS('*','item'))M.url[it.getAttribute('id')]=it.getAttribute('href')}}catch{}
+  return M},
+ done(M){for(const u of M.urls)URL.revokeObjectURL(u)},
+ fam(face){const f=String(face||'');const serif=/바탕|명조|궁서|Batang|Myeongjo|신명|HY.*M|함초롬바탕|Times/i.test(f);return`'${f.replace(/'/g,'')}',${serif?"'Noto Serif KR','Batang','바탕',serif":"'Malgun Gothic','맑은 고딕','Noto Sans KR',sans-serif"}`},
+ ccss(M,id){if(M.css[id]!=null)return M.css[id];const c=M.cp[id];if(!c)return M.css[id]='';const K=n=>HPV.kid(c,n);const h=+c.getAttribute('height')||1000;let s=`font-size:${(h/75).toFixed(2)}px;`;
+  const col=c.getAttribute('textColor');if(col&&col!=='#000000'&&col!=='none')s+=`color:${col};`;if(K('bold'))s+='font-weight:bold;';if(K('italic'))s+='font-style:italic;';
+  const u=K('underline');if(u&&u.getAttribute('type')&&u.getAttribute('type')!=='NONE')s+='text-decoration:underline;';if(K('strikeout')&&!/NONE/.test(K('strikeout').getAttribute('shape')||'NONE'))s+='text-decoration:line-through;';
+  if(K('supscript'))s+='vertical-align:super;font-size:'+(h/75*0.65).toFixed(2)+'px;';if(K('subscript'))s+='vertical-align:sub;font-size:'+(h/75*0.65).toFixed(2)+'px;';
+  const fr=K('fontRef');if(fr){const f=M.font[fr.getAttribute('hangul')];if(f)s+=`font-family:${HPV.fam(f)};`}
+  const sp=K('spacing');if(sp&&+sp.getAttribute('hangul'))s+=`letter-spacing:${(+sp.getAttribute('hangul')/100).toFixed(3)}em;`;
+  const ra=K('ratio');if(ra&&+ra.getAttribute('hangul')&&+ra.getAttribute('hangul')!==100)s+=`display:inline-block;transform:scaleX(${+ra.getAttribute('hangul')/100});transform-origin:left;`;
+  const sh=c.getAttribute('shadeColor');if(sh&&sh!=='none'&&sh!=='#FFFFFF')s+=`background:${sh};`;return M.css[id]=s},
+ mg(pp){/* 문단 여백: hp:switch가 있으면 case(한글 2018~ 단위) 값을 씀 */const ms=[...pp.getElementsByTagNameNS('*','margin')];const m=ms.find(x=>x.parentNode?.localName!=='default')||ms[0];const o={};for(const x of m?.children||[])o[x.localName]=+x.getAttribute('value')||0;return o},
+ pcss(M,id){if(M.pcss[id]!=null)return M.pcss[id];const pp=M.pp[id];if(!pp)return M.pcss[id]='';const a=pp.getElementsByTagNameNS('*','align')[0]?.getAttribute('horizontal')||'JUSTIFY';
+  const o=HPV.mg(pp),ls=[...pp.getElementsByTagNameNS('*','lineSpacing')].find(x=>x.parentNode?.localName!=='default')||pp.getElementsByTagNameNS('*','lineSpacing')[0];
+  let s=`text-align:${{JUSTIFY:'justify',LEFT:'left',RIGHT:'right',CENTER:'center',DISTRIBUTE:'justify',DISTRIBUTE_SPACE:'justify'}[a]||'left'};`;
+  const L=o.left||0,I=o.intent||0;s+=`padding-left:${HPV.px(L+(I<0?-I:0)).toFixed(1)}px;text-indent:${HPV.px(I).toFixed(1)}px;padding-right:${HPV.px(o.right).toFixed(1)}px;margin:${HPV.px(o.prev).toFixed(1)}px 0 ${HPV.px(o.next).toFixed(1)}px;`;
+  if(ls&&(ls.getAttribute('type')||'PERCENT')==='PERCENT')s+=`line-height:${(+ls.getAttribute('value')||160)/100};`;return M.pcss[id]=s},
+ img(M,id){const b=M.bin.find(x=>x.id===id);let data=b?.data,type=b?.media;if(!data){const h=M.url[id];data=h&&M.files?.[h];type=/\.png$/i.test(h||'')?'image/png':/\.bmp$/i.test(h||'')?'image/bmp':/\.gif$/i.test(h||'')?'image/gif':'image/jpeg'}if(!data)return'';const u=URL.createObjectURL(new Blob([data],{type}));M.urls.push(u);return u},
+ bord(M,id){const b=M.bf[id];if(!b)return'';let s='';for(const[n,c]of[['leftBorder','left'],['rightBorder','right'],['topBorder','top'],['bottomBorder','bottom']]){const e=HPV.kid(b,n);const t=e?.getAttribute('type')||'NONE';if(t==='NONE'){s+=`border-${c}:0;`;continue}const w=parseFloat(e.getAttribute('width'))||0.12;s+=`border-${c}:${Math.max(1,w*3.78).toFixed(1)}px ${t==='DOUBLE_SLIM'||/DOUBLE/.test(t)?'double':/DOT|DASH/.test(t)?'dashed':'solid'} ${e.getAttribute('color')||'#000'};`}
+  const wb=b.getElementsByTagNameNS('*','winBrush')[0],fc=wb?.getAttribute('faceColor');if(fc&&fc!=='none'&&!/^#?FFFFFF$/i.test(fc))s+=`background:${fc};`;return s},
+ tbl(M,t){const W=HPV.px(HPV.kid(t,'sz')?.getAttribute('width')),im=HPV.kid(t,'inMargin');let h=`<table class="hpt" style="width:${W.toFixed(1)}px;${HPV.bord(M,t.getAttribute('borderFillIDRef'))}">`;
+  for(const tr of HPV.kids(t,'tr')){h+='<tr>';for(const tc of HPV.kids(tr,'tc')){const sp=HPV.kid(tc,'cellSpan'),sz=HPV.kid(tc,'cellSz'),sl=HPV.kid(tc,'subList'),cm=tc.getAttribute('hasMargin')==='1'?HPV.kid(tc,'cellMargin'):im;const g=(e,a)=>HPV.px(e?.getAttribute(a)).toFixed(1);
+   h+=`<td colspan="${sp?.getAttribute('colSpan')||1}" rowspan="${sp?.getAttribute('rowSpan')||1}" style="width:${g(sz,'width')}px;height:${g(sz,'height')}px;padding:${g(cm,'top')}px ${g(cm,'right')}px ${g(cm,'bottom')}px ${g(cm,'left')}px;vertical-align:${{CENTER:'middle',BOTTOM:'bottom'}[sl?.getAttribute('vertAlign')]||'top'};${HPV.bord(M,tc.getAttribute('borderFillIDRef'))}">${HPV.kids(sl,'p').map(p=>HPV.p(M,p)).join('')}</td>`}h+='</tr>'}return h+'</table>'},
+ obj(M,e){const n=e.localName;if(n==='tbl')return HPV.tbl(M,e);
+  if(n==='pic'){const s=HPV.kid(e,'curSz'),s2=HPV.kid(e,'sz');const w=+s?.getAttribute('width')||+s2?.getAttribute('width'),h=+s?.getAttribute('height')||+s2?.getAttribute('height');const im=e.getElementsByTagNameNS('*','img')[0];const u=im?HPV.img(M,im.getAttribute('binaryItemIDRef')):'';return u?`<img class="hpi" src="${u}" style="width:${HPV.px(w).toFixed(1)}px;height:${HPV.px(h).toFixed(1)}px" alt="">`:`<span class="hpi" style="display:inline-block;width:${HPV.px(w).toFixed(1)}px;height:${HPV.px(h).toFixed(1)}px;border:1px dashed #999"></span>`}
+  if(n==='equation'){const q=M.eqSrc.get(e);if(q?.tex&&window.katex){try{return`<span class="hpe">${katex.renderToString(q.tex,{throwOnError:false})}</span>`}catch{}}return`<span class="hpe"><i>${esc(HPV.kid(e,'script')?.textContent||'')}</i></span>`}
+  if(n==='rect'||n==='ellipse'||n==='container'){const dt=e.getElementsByTagNameNS('*','drawText')[0];return dt?`<span class="hpbox">${HPV.kids(HPV.kid(dt,'subList'),'p').map(p=>HPV.p(M,p)).join('')}</span>`:''}return''},
+ t(M,t,st){let h='',mk=false;const flush=s=>{if(!s)return;const x=esc(s).replace(/ {2,}/g,m=>' '+'&nbsp;'.repeat(m.length-1));h+=mk?`<mark>${x}</mark>`:x};
+  for(const n of t.childNodes){if(n.nodeType===3){flush(n.nodeValue);continue}if(n.nodeType!==1)continue;const l=n.localName;
+   if(l==='markpenBegin')mk=true;else if(l==='markpenEnd')mk=false;else if(l==='tab')h+='<span class="hptab"></span>';else if(l==='lineBreak')h+='<br>';else if(l==='nbSpace')h+='&nbsp;';else if(l==='fwSpace')h+='　';else if(l==='hyphen')h+='-';else flush(n.textContent)}return h},
+ p(M,p){let h='',any=false;for(const r of HPV.kids(p,'run')){const st=HPV.ccss(M,r.getAttribute('charPrIDRef'));let inner='';
+   for(const e of r.children){const l=e.localName;if(l==='t'){inner+=HPV.t(M,e,st);if(e.textContent)any=true}else if(l==='secPr'||l==='ctrl'){}else{const o=HPV.obj(M,e);if(o){inner+=o;any=true}}}
+   if(inner)h+=`<span style="${st}">${inner}</span>`}
+  const fr=HPV.kids(p,'run')[0],st0=fr?HPV.ccss(M,fr.getAttribute('charPrIDRef')):'';
+  return`<div class="hpp" style="${HPV.pcss(M,p.getAttribute('paraPrIDRef'))}${st0.match(/font-size:[^;]+;/)?.[0]||''}">${any?h:'&nbsp;'}</div>`},
+ /* 문단 끝 [n점]을 표시해 두고, 화면 글꼴 때문에 점수만 다음 줄로 넘어가면 오른쪽 끝으로(한글 규칙과 같게) */
+ pts(root){for(const d of root.querySelectorAll('.hpp')){const w=document.createTreeWalker(d,NodeFilter.SHOW_TEXT);let t,last=null;while(t=w.nextNode())if(t.nodeValue.trim())last=t;if(!last)continue;const m=/\[\d+(?:\.\d+)?점\]\s*$/.exec(last.nodeValue);if(!m)continue;const r=last.splitText(m.index);const sp=document.createElement('span');sp.className='xpts';r.parentNode.insertBefore(sp,r);sp.appendChild(r)}XM.ptsFix(root)},
+ /* 한 문항(문단 묶음)만: 단 너비로 */
+ frag(M,els,colW){return`<div class="hpv" style="width:${HPV.px(colW).toFixed(0)}px">${els.filter(e=>e&&e.localName==='p').map(p=>HPV.p(M,p)).join('')}</div>`},
+ /* 전체: 쪽·단으로 나눠 배치(문단 높이 어림) */
+ pages(M,sec,host){const g=(e,a,d)=>+(e?.getAttribute(a))||d;const sp=sec.getElementsByTagNameNS('*','secPr')[0],pg=sp&&sp.getElementsByTagNameNS('*','pagePr')[0],mg=pg&&HPV.kid(pg,'margin');
+  const PW=g(pg,'width',59528),PH=g(pg,'height',84188),L=g(mg,'left',0),R=g(mg,'right',0),T=g(mg,'top',0)+g(mg,'header',0),B=g(mg,'bottom',0)+g(mg,'footer',0),CW=PW-L-R-g(mg,'gutter',0),CH=PH-T-B;
+  const P=HPV.kids(sec,'p');let cols=1,gap=0;const blocks=P.map(p=>{const cp=p.getElementsByTagNameNS('*','colPr')[0];if(cp){cols=g(cp,'colCount',1);gap=g(cp,'sameGap',0)||g(sp,'spaceColumns',1134)}return{p,cols,gap}});
+  const meas=document.createElement('div');meas.className='hpv';meas.style.cssText='position:absolute;visibility:hidden;left:-9999px;top:0';document.body.appendChild(meas);
+  for(const b of blocks){const w=(CW-b.gap*(b.cols-1))/b.cols;meas.style.width=HPV.px(w)+'px';meas.innerHTML=HPV.p(M,b.p);const d=meas.firstChild,cs=getComputedStyle(d);b.h=d.offsetHeight+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom);b.html=meas.innerHTML;b.w=w}meas.remove();
+  const H=HPV.px(CH),pages=[];let page=null,y=0,band=null;
+  const newPage=()=>{page={bands:[]};pages.push(page);y=0;band=null};const newBand=b=>{band={cols:b.cols,gap:b.gap,w:b.w,y,c:0,fill:Array(b.cols).fill(0),items:Array.from({length:b.cols},()=>[])};page.bands.push(band)};
+  newPage();
+  for(const b of blocks){if(!band||band.cols!==b.cols){if(band){y+=Math.max(...band.fill);}if(y>=H-4)newPage();newBand(b)}
+   for(;;){const room=H-band.y-band.fill[band.c];if(b.h<=room||band.fill[band.c]===0&&band.y===0){band.items[band.c].push(b.html);band.fill[band.c]+=b.h;break}
+    if(band.c<band.cols-1){band.c++;continue}newPage();newBand(b)}}
+  host.innerHTML=pages.map((pg,i)=>`<div class="hpg" style="width:${HPV.px(PW).toFixed(0)}px;height:${HPV.px(PH).toFixed(0)}px;padding:${HPV.px(T).toFixed(0)}px ${HPV.px(R).toFixed(0)}px ${HPV.px(B).toFixed(0)}px ${HPV.px(L).toFixed(0)}px"><div class="hpgn">${i+1}쪽</div>${pg.bands.map(bd=>`<div class="hpband" style="top:${bd.y.toFixed(0)}px">${bd.items.map((it,c)=>`<div class="hpv hpcol" style="width:${HPV.px(bd.w).toFixed(0)}px;${c?`margin-left:${HPV.px(bd.gap).toFixed(0)}px;border-left:1px solid #999;padding-left:0`:''}">${it.join('')}</div>`).join('')}</div>`).join('')}</div>`).join('');return pages.length}
+};
 const XT=[['simple','단순 선다형'],['box','<보기> ㄱㄴㄷ 합답형'],['dialog','대화형'],['data','자료(그림·표) 해석형'],['exp','탐구 과정형'],['blank','(가)(나) 빈칸 짝짓기'],['sa','서술형']];
 const XASK={simple:'',box:'이에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?',dialog:'제시한 내용에 대해 옳게 말한 학생만을 있는 대로 고른 것은?',data:'이에 대한 설명으로 옳은 것은?',exp:'이에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?',blank:'(가)와 (나)에 들어갈 말로 옳은 것은?'};
 const XLAB='ㄱㄴㄷㄹㅁㅂ';
@@ -3687,6 +3769,12 @@ const XM={
  /* ---------- 공통 ---------- */
  examName(X){const I=X?.info||{};return`${I.year||''}학년도 ${I.sem||''}학기 ${I.round||1}차 정기시험${I.subj?' · '+I.subj:''}${I.grade?' '+I.grade+'학년':''}`.trim()},
  fmt:v=>{v=Math.round((+v||0)*10)/10;return String(v)},
+ /* v32: 표 글 정리 — 2차원 배열, 마크다운 표(| a | b |, |---|), | 구분, 탭 구분을 모두 탭 표로 */
+ tblNorm(v){if(v==null)return'';if(Array.isArray(v))return v.filter(r=>r!=null).map(r=>(Array.isArray(r)?r:[r]).map(c=>String(c??'').replace(/[\t\n]+/g,' ').trim()).join('\t')).join('\n');
+  let L=String(v).replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean);if(L.some(l=>l.includes('\t')))return L.join('\n');
+  L=L.filter(l=>!/^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?$/.test(l));if(L.some(l=>l.includes('|')))return L.map(l=>l.replace(/^\|/,'').replace(/\|$/,'').split('|').map(c=>c.trim()).join('\t')).join('\n');return L.join('\n')},
+ /* 발문 안의 마크다운 표를 떼어 냄 → {stem, tbl} */
+ tblFromStem(stem){const L=String(stem||'').split('\n');let a=-1,b=-1;for(let i=0;i<L.length;i++){if(/^\s*\|.*\|\s*$/.test(L[i])){if(a<0)a=i;b=i}else if(a>=0)break}if(a<0||b-a<1)return null;return{stem:[...L.slice(0,a),...L.slice(b+1)].join('\n').replace(/\n{3,}/g,'\n\n').trim(),tbl:XM.tblNorm(L.slice(a,b+1).join('\n'))}},
  tsv:s=>String(s||'').replace(/\r/g,'').split('\n').filter(l=>l.trim()).map(l=>l.split('\t')),
  tokens(s){s=String(s??'');const o=[];const re=/⟦([mcur]):([^⟧]*)⟧/g;let m,p=0;while((m=re.exec(s))){if(m.index>p)o.push({k:'s',t:s.slice(p,m.index)});o.push({k:m[1],t:m[2]});p=re.lastIndex}if(p<s.length)o.push({k:'s',t:s.slice(p)});return o},
  plain(s){return XM.tokens(s).map(g=>g.k==='s'||g.k==='u'?g.t:g.k==='r'?g.t.split('|')[0]:g.k==='c'?g.t:'[식]').join('')},
@@ -3918,13 +4006,17 @@ const XM={
   else if(g.k==='r'){const[b,r]=g.t.split('|');const nb=prompt('글자',b);if(nb==null)return;const nr=prompt('덧말',r||'');if(nr==null)return;XM.replaceChip(c,nb?`⟦r:${nb}|${nr}⟧`:'')}},
  replaceChip(c,tok,plainIfEmpty){const el=c.closest('.xf');if(tok){const w=document.createElement('span');w.innerHTML=XM.tokHtml(tok);c.replaceWith(w.firstChild)}else c.replaceWith(document.createTextNode(plainIfEmpty||''));XM.fin(el)},
  /* 미리보기(문항 하나) */
- pv(){const e=$('#xpv'),it=XM.it(XSEL);if(e&&it)e.innerHTML=XM.itemPv(it,true)},
+ pv(){const e=$('#xpv'),it=XM.it(XSEL);if(!e||!it)return;if(XFORM&&XC.opt?.fpv!==false){clearTimeout(XM._fpt);XM._fpt=setTimeout(()=>XM.fpv(),e.dataset.f?350:0);if(e.dataset.f)return}e.dataset.f='';e.innerHTML=XM.itemPv(it,true)+(XFORM&&XC.opt?.fpv===false?`<p class="hint" style="margin-top:6px"><button class="btn ghost sm" onclick="XC.opt.fpv=true;XM.save();XM.pv()">📄 학교 양식 그대로 보기</button></p>`:'')+(XC.form&&!XFORM?`<p class="hint" style="margin-top:6px">위는 어림 미리보기입니다. <button class="btn ghost sm" onclick="XM.formLoad().then(ok=>ok&&XM.pv())">📄 학교 양식 그대로 보기</button></p>`:'');XM.ptsFix(e)},
+ /* v32: 학교 양식(hwpx)에 실제로 넣은 모양 그대로 — 내보내기와 같은 코드로 만든 뒤 화면에 그림 */
+ async build1(teacher=true){const fresh={files:{...XFORM.files},order:[...XFORM.order]};return XB.build(XC,fresh,{teacher,dry:true,stdStu:!!XC.opt?.stdStu})},
+ async fpv(){const e=$('#xpv'),it=XM.it(XSEL);if(!e||!it||!XFORM)return;try{const r=await XM.build1(true);if(XM.it(XSEL)!==it)return;const G=r.groups.find(g=>g.id===it.id);if(XM._fM)HPV.done(XM._fM);const M=XM._fM=HPV.prep(r.hd,r.files,r.bin,r.eqSrc);
+   e.dataset.f='1';e.innerHTML=G?`<div class="hpwrap">${HPV.frag(M,G.els,r.colW)}</div><p class="hint" style="margin-top:4px">학교 양식에 넣은 모양 그대로(교사용·정답 형광펜). 줄 나눔은 한글과 조금 다를 수 있습니다. <label><input type="checkbox" onchange="XC.opt.fpv=!this.checked;XM.save();XM.pv()"> 간단히 보기</label></p>`:`<p class="hint">비어 있는 문항은 시험지에 넣지 않습니다.</p>`;HPV.pts(e)}catch(err){console.error(err);e.dataset.f='';e.innerHTML=XM.itemPv(it,true)+`<p class="hint">⚠ 양식 미리보기를 만들지 못했습니다: ${esc(err.message)}</p>`;XM.ptsFix(e)}},
  itemPv(it,teach){const no=XM.no(it);let h='';const stem=it.kind==='mc'?XM.stemBody(it):String(it.stem||'').trim();
-  if(it.kind==='sa'){h+=`<p>${XC.items.filter(i=>i.kind==='sa').length>1?`[서술형 ${no}] `:''}${XM.rHtml(stem)}</p>`+XM.imgPv(it)+XM.tblPv(it)+(it.subs||[]).map((s,k)=>`<p>${no}-${k+1}) ${XM.rHtml(s.t)} [${XM.fmt(s.pts)}점]</p>${'<p class="xbl"></p>'.repeat(Math.min(6,s.lines??3))}`).join('');return h}
+  if(it.kind==='sa'){h+=`<p>${XC.items.filter(i=>i.kind==='sa').length>1?`[서술형 ${no}] `:''}${XM.rHtml(stem)}</p>`+XM.imgPv(it)+XM.tblPv(it)+(it.subs||[]).map((s,k)=>`<p>${no}-${k+1}) ${XM.rHtml(s.t)} ${XM.ptsH(s.pts)}</p>${'<p class="xbl"></p>'.repeat(Math.min(6,s.lines??3))}`).join('');return h}
   const head=XM.grpHead(it,no),numStem=!!stem&&!head;
   const af=XM.askFirst(it);
-  let ask=`<p>${numStem?'':no+'. '}${XM.rHtml(XM.askText(it))} [${XM.fmt(it.pts)}점]</p>`;
-  if(af){h+=`<p>${no}. ${XM.rHtml(XM.askText(it))} [${XM.fmt(it.pts)}점]</p><p>${XM.rHtml(stem)}</p>`;ask=''}
+  let ask=`<p>${numStem?'':no+'. '}${XM.rHtml(XM.askText(it))} ${XM.ptsH(it.pts)}</p>`;
+  if(af){h+=`<p>${no}. ${XM.rHtml(XM.askText(it))} ${XM.ptsH(it.pts)}</p><p>${XM.rHtml(stem)}</p>`;ask=''}
   else{if(head)h+=`<p class="xpvg">${esc(head)}</p>`;if(stem)h+=`<p>${numStem?no+'. ':''}${XM.rHtml(stem)}</p>`}h+=XM.imgPv(it)+XM.tblPv(it);
   const B=XM.boxes(it);for(const b of B.filter(b=>b.pre))h+=XM.boxPv(b,teach);
   const post=B.filter(b=>!b.pre);if(post.length&&it.askPos==='after'){for(const b of post)h+=XM.boxPv(b,teach);h+=ask}else{h+=ask;for(const b of post)h+=XM.boxPv(b,teach)}
@@ -3933,9 +4025,12 @@ const XM={
   else if(XM.chNum(it))h+=`<div class="xpvc xpvn">${ch.map((c,k)=>`<span class="${teach&&it.ans===k+1?'xa':''}">${'①②③④⑤'[k]}</span>`).join('')}</div>`;
   else h+=`<div class="xpvc${ch.every(c=>XM.plain(c).length<=12)?' short':''}">${ch.map((c,k)=>`<span class="${teach&&it.ans===k+1?'xa':''}">${'①②③④⑤'[k]} ${XM.rHtml(c)}</span>`).join('')}</div>`;
   return h},
+ ptsH(v){return`<span class="xpts">[${XM.fmt(+v||0)}점]</span>`},
+ /* 점수가 줄을 넘기면(혼자 다음 줄로 가면) 그 줄 오른쪽 끝으로 */
+ ptsFix(root){if(!root)return;for(const e of root.querySelectorAll('.xpts')){e.classList.remove('xr');const p=e.parentElement;if(!p)continue;const r=e.getBoundingClientRect(),rg=document.createRange();const prev=e.previousSibling;if(!prev)continue;rg.setStart(p,0);rg.setEndBefore(e);const R=[...rg.getClientRects()].filter(x=>x.width>0);const last=R[R.length-1];if(last&&r.top>last.top+2)e.classList.add('xr')}},
  boxPv(b,teach){return`<div class="xpvb">${b.title?`<div class="xpvbt">&lt; ${esc(b.title)} &gt;</div>`:''}${b.lines.map((l,k)=>`<p class="${teach&&b.marks[k]?'xa':''}">${XM.rHtml(l)}</p>`).join('')}</div>`},
  imgPv(it){const I=it.imgs||[];if(!I.length)return'';return`<div class="xpvi">${I.map((m,k)=>`<figure style="width:${I.length>1?Math.floor(96/I.length):(m.pct||70)}%"><img src="${XIMG[m.id]?.url||''}" alt="">${I.length>1?`<figcaption>${esc(m.cap||`(${'가나다라'[k]})`)}</figcaption>`:''}</figure>`).join('')}</div>`},
- tblPv(it){const R=XM.tsv(it.tbl);if(!R.length)return'';return`<table class="xpvt">${R.map(r=>`<tr>${r.map(c=>`<td>${XM.rHtml(c)}</td>`).join('')}</tr>`).join('')}</table>`},
+ tblPv(it){const R=XM.tsv(it.tbl);if(!R.length)return'';const C=Math.max(...R.map(r=>r.length));return`<table class="xpvt">${R.map((r,i)=>`<tr${i?'':' class="xh"'}>${[...r,...Array(C-r.length).fill('')].map(c=>`<td>${XM.rHtml(c)}</td>`).join('')}</tr>`).join('')}</table>`},
  /* ---------- 수식 창 ---------- */
  mlState:0,
  loadML(){if(XM.mlState)return XM.mlP;XM.mlState=1;XM.mlP=new Promise(ok=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/mathlive@0.98.6/dist/mathlive.min.js';s.integrity='sha384-WLeEzLOmugVmm192+lsEqCmDa+rz0ynZ/dEeb32aAu67kUvOav4zVrHxgMYKN+BB';s.crossOrigin='anonymous';
@@ -4000,8 +4095,8 @@ const XM={
  async exportGo(){if(!XC.form)return alert('먼저 학교 시험지 양식(.hwpx)을 올리세요.');const T=$('#xot').checked,Sv=$('#xos').checked;if(!T&&!Sv)return alert('교사용·학생용 중 하나 이상 고르세요.');
   const pw=$('#xopw').value;if(!pw)return alert('내보낼 파일에 걸 암호를 입력하세요(항상 암호를 겁니다).');
   if(!XFORM){try{if(!(await XM.formLoad()))return}catch(e){return alert('양식을 열지 못했습니다: '+e.message)}$('#xopw').value=pw}
-  XPW=pw;const MC=XC.items.filter(i=>i.kind==='mc');const nd=XC.items.filter(i=>!XM.done(i));if(nd.length&&!confirm(`덜 채운 문항이 ${nd.length}개 있습니다(${nd.map(i=>i.kind==='mc'?XM.no(i)+'번':'서술형'+XM.no(i)).join(', ')}). 그래도 만들까요?`))return;
-  XWARN=[];const nm=XM.examName(XC).replace(/[\\/:*?"<>|·]/g,' ').replace(/\s+/g,'_');
+  XPW=pw;const MC=XC.items.filter(i=>i.kind==='mc');const nb=XC.items.filter(i=>XM.isBlank(i)),nd=XC.items.filter(i=>!XM.done(i)&&!XM.isBlank(i));if(nd.length&&!confirm(`덜 채운 문항이 ${nd.length}개 있습니다(${nd.map(i=>i.kind==='mc'?XM.no(i)+'번':'서술형'+XM.no(i)).join(', ')}). 그래도 만들까요?`))return;
+  XWARN=nb.length?[`비어 있는 문항 ${nb.length}개(${nb.map(i=>i.kind==='mc'?XM.no(i)+'번':'서술형 '+XM.no(i)).join(', ')})는 시험지에 넣지 않았습니다.${nb.some(i=>XC.items.filter(x=>x.kind===i.kind).slice(XC.items.filter(x=>x.kind===i.kind).indexOf(i)+1).some(x=>!XM.isBlank(x)))?' 중간에 빈 문항이 있어 그 뒤 번호가 앞으로 당겨졌습니다.':''}`]:[];const nm=XM.examName(XC).replace(/[\\/:*?"<>|·]/g,' ').replace(/\s+/g,'_');
   try{for(const[t,lab]of[[true,'교사용'],[false,'학생용']]){if(t?!T:!Sv)continue;const fresh={files:{...XFORM.files},order:[...XFORM.order]};
     const r=await XB.build(XC,fresh,{teacher:t,pw,stdStu:!!XC.opt?.stdStu});XWARN.push(...r.warn.filter(w=>!XWARN.includes(w)),...r.lint.map(w=>`[양식 검사·${lab}] ${w}`));if(r.cal&&!XWARN.includes(r.cal))XWARN.push(r.cal);XM.dl(r.blob,`${nm}_${lab}.hwpx`)}
    XWARN.unshift('✓ 만들었습니다. 한글에서 암호를 넣고 열어 확인하세요.'+(XWARN.some(w=>/^\[양식 검사/.test(w))?' 아래 양식 검사 경고를 먼저 보세요.':' 양식 검사에서 걸린 것이 없습니다.'));}catch(e){console.error(e);XWARN=['⚠ 만들지 못했습니다: '+e.message]}
@@ -4012,12 +4107,14 @@ const XM={
    if(!XWARN.some(w=>/^\[양식 검사/.test(w)))XWARN.unshift('✓ 양식 검사에서 걸린 것이 없습니다(쪽 설정·모양 참조·내어쓰기·문항 묶음·표 너비·문항 길이).');}catch(e){console.error(e);XWARN=['⚠ 검사하지 못했습니다: '+e.message]}
   const w=$('#xexw');if(w)w.innerHTML=`<ul class="xwarn">${XWARN.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`},
  dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)},
- xlsxGo(){if(!window.XLSX)return alert('엑셀 기능을 불러오지 못했습니다(인터넷 연결 확인).');const MC=XC.items.filter(i=>i.kind==='mc'),SA=XC.items.filter(i=>i.kind==='sa');const who=id=>XC.members.find(m=>m.id===id)?.name||XM.byDef();
+ xlsxGo(){if(!window.XLSX)return alert('엑셀 기능을 불러오지 못했습니다(인터넷 연결 확인).');const MC=XC.items.filter(i=>i.kind==='mc'&&!XM.isBlank(i)),SA=XC.items.filter(i=>i.kind==='sa'&&!XM.isBlank(i));const who=id=>XC.members.find(m=>m.id===id)?.name||XM.byDef();
   const R=[['번호','형태','정답','배점','난이도','내용 영역','성취기준','출제 교사','채점기준'],...MC.map((it,k)=>[k+1,(XT.find(t=>t[0]===it.type)||[])[1]||'',it.ans?'①②③④⑤'[it.ans-1]:'',+it.pts||0,it.diff||'',it.area||'',XM.stdCodes(it),who(it.by)]),
    ...SA.flatMap((it,k)=>(it.subs||[]).length?it.subs.map((s,j)=>[`서술형 ${k+1}-${j+1}`,'서술형',XM.plain(s.ans||''),+s.pts||0,it.diff||'',it.area||'',XM.stdCodes(it),who(it.by),XM.plain(s.crit||'')]):[[`서술형 ${k+1}`,'서술형','',+it.pts||0,it.diff||'',it.area||'',XM.stdCodes(it),who(it.by)]]),
    [],['합계','','',Math.round(([...MC.map(i=>+i.pts||0),...SA.map(XM.saPts)].reduce((a,b)=>a+b,0))*10)/10]];
   const ws=XLSX.utils.aoa_to_sheet(R),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'정답·배점');XLSX.writeFile(wb,XM.examName(XC).replace(/[\\/:*?"<>|·]/g,' ').replace(/\s+/g,'_')+'_정답배점표.xlsx')},
- allPv(){const e=$('#xall');if(!e)return;const MC=XC.items.filter(i=>i.kind==='mc'),SA=XC.items.filter(i=>i.kind==='sa');e.innerHTML=`<section class="xcard"><h3>전체 미리보기 <small>교사용(정답 표시) · 쪽 나눔은 한글과 다릅니다</small> <button class="btn ghost sm" onclick="$('#xall').innerHTML=''">닫기</button></h3><div class="xpaper">${MC.map(it=>`<div class="xpq">${XM.itemPv(it,true)}</div>`).join('')}${SA.length?'<p><b>서술형</b></p>':''}${SA.map(it=>`<div class="xpq">${XM.itemPv(it,true)}</div>`).join('')}</div></section>`;e.scrollIntoView({behavior:'smooth'})},
+ async allPv(){const e=$('#xall');if(!e)return;if(XC.form){try{if(!XFORM&&!(await XM.formLoad()))throw new Error('양식을 열지 않음');const t=!$('#xot')||$('#xot').checked;const r=await XM.build1(t);if(XM._fM)HPV.done(XM._fM);const M=XM._fM=HPV.prep(r.hd,r.files,r.bin,r.eqSrc);
+   e.innerHTML=`<section class="xcard"><h3>전체 미리보기 <small>${t?'교사용(정답 표시)':'학생용'} · 학교 양식 그대로 · 쪽 나눔은 어림</small> <button class="btn ghost sm" onclick="$('#xall').innerHTML=''">닫기</button></h3><div id="xallp" class="hpwrap"></div></section>`;HPV.pages(M,r.sec.documentElement||r.sec,$('#xallp'));HPV.pts($('#xallp'));e.scrollIntoView({behavior:'smooth'});return}catch(err){console.error(err)}}
+  const MC=XC.items.filter(i=>i.kind==='mc'&&!XM.isBlank(i)),SA=XC.items.filter(i=>i.kind==='sa'&&!XM.isBlank(i));e.innerHTML=`<section class="xcard"><h3>전체 미리보기 <small>교사용(정답 표시) · 쪽 나눔은 한글과 다릅니다</small> <button class="btn ghost sm" onclick="$('#xall').innerHTML=''">닫기</button></h3><div class="xpaper">${MC.map(it=>`<div class="xpq">${XM.itemPv(it,true)}</div>`).join('')}${SA.length?'<p><b>서술형</b></p>':''}${SA.map(it=>`<div class="xpq">${XM.itemPv(it,true)}</div>`).join('')}</div></section>`;XM.ptsFix(e);e.scrollIntoView({behavior:'smooth'})},
  /* 백업 */
  async backup(){const imgs={};for(const it of XC.items)for(const m of it.imgs||[]){const c=XIMG[m.id];if(c)imgs[m.id]=await urlToData(c.url)}
   const fb=await xtx('k','readonly',s=>s.get('F:'+XC.id));const o={app:'exam-backup',ver:1,at:new Date().toISOString(),X:XC,imgs,form:fb?await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(fb)}):null,std:STDL.list.filter(s=>XC.items.some(i=>(i.std||[]).includes(s.id)))};
@@ -4485,7 +4582,7 @@ JSON만:
   catch(e){alert('문제 코치 실패: '+e.message)}finally{QC.busy=false;if($('#qcd').open)QC.render()}},
  conv(p,t){t=String(t??'');if(p==='tbl')return t;return t.replace(/\$([^$\n]+)\$/g,(m,a)=>`⟦m:${texTidy(easyTex(a.trim()))}⟧`)},
  /* 제안을 칸에 적용할 새 값 계산(못 찾으면 null) */
- newVal(it,s){const p=s.field;if(!p)return null;const F=QC.fields(it).find(f=>f[0]===p);if(!F||!F[2])return null;
+ newVal(it,s){const p=s.field;if(!p)return null;if(p==='tbl')return XM.tblNorm(s.after);/* v32: 표는 통째로(| 구분·마크다운 표도 받음) */const F=QC.fields(it).find(f=>f[0]===p);if(!F||!F[2])return null;
   if(p==='ans'){const m=/[1-5]/.exec(s.after)||(/[①②③④⑤]/.exec(s.after));if(!m)return null;return/[1-5]/.test(m[0])?+m[0]:'①②③④⑤'.indexOf(m[0])+1}
   const cur=String(XM.get(it,p)??''),aft=QC.conv(p,s.after),bef=String(s.before||'');
   if(!bef.trim())return aft;if(cur.includes(bef))return cur.replace(bef,()=>aft);
@@ -4734,7 +4831,7 @@ ${H?`[지금까지 대화]\n${H}\n`:''}
 JSON 하나만 출력하세요:
 {"reply":"교사에게 하는 답(한국어, 간결하게, 마크다운 기호 없이)",
  "edits":[{"field":"칸 id(예: stem, ask, ch.2, box.0.t, subs.0.crit, ans)","before":"그 칸에서 바꿀 부분을 글자 그대로(칸 전체면 빈 문자열)","after":"바꾼 글","why":"짧은 이유"}],
- "items":[{"kind":"mc 또는 sa","type":"simple|box|dialog|data|exp","stem":"발문·자료 글","ask":"물음(예: …옳은 것은?)","box":["<보기> 진술(ㄱ 없이)"],"ok":[옳은 <보기> 진술 번호, 0부터],"dia":[{"who":"A","t":"학생 말","ok":true}],"ch":["선지1","선지2","선지3","선지4","선지5"],"ans":정답 번호 1~5,"diff":"상|중|하","subs":[{"t":"소문항 물음","ans":"모범답안","crit":"채점 기준(요소별 점수)","pts":0}],"svg":"문항에 그림이 필요하면 SVG(없으면 빼기)","why":"출제 의도·정답 근거"}],
+ "items":[{"kind":"mc 또는 sa","type":"simple|box|dialog|data|exp","stem":"발문·자료 글","ask":"물음(예: …옳은 것은?)","tbl":[["자료 표가 필요하면 제목 행","칸2"],["값","값"]],"box":["<보기> 진술(ㄱ 없이)"],"ok":[옳은 <보기> 진술 번호, 0부터],"dia":[{"who":"A","t":"학생 말","ok":true}],"ch":["선지1","선지2","선지3","선지4","선지5"],"ans":정답 번호 1~5,"diff":"상|중|하","subs":[{"t":"소문항 물음","ans":"모범답안","crit":"채점 기준(요소별 점수)","pts":0}],"svg":"문항에 그림이 필요하면 SVG(없으면 빼기)","why":"출제 의도·정답 근거"}],
  "figs":[{"cap":"그림 설명(짧게)","svg":"<svg …>…</svg>"}]}
 규칙:
 - 지금 문항을 고치라는 요청이면 edits만, 새 문항을 만들라는 요청(붙여넣은 문제를 옮기는 것 포함)이면 items만 쓰세요. 질문·검토·상담이면 둘 다 빈 배열.
@@ -4743,6 +4840,7 @@ JSON 하나만 출력하세요:
 - 서술형(sa)은 subs에 소문항마다 물음·모범답안·채점 기준을 쓰세요.
 - 그림을 그려 달라는 요청이면 figs에, 새 문항에 그림이 꼭 필요하면 그 문항의 svg에 SVG 코드를 쓰세요. 수능 과학탐구 시험지 그림처럼: 흰 바탕에 검은 선(굵기 1.2~1.5), 색 없음(구분이 필요하면 회색 음영·빗금만), 글자는 serif(바탕체) 13~15px, 표지는 (가)(나)·A·B·P·Q처럼 짧게, 그래프는 화살표 축·눈금·축 이름과 단위(예: 시간(s)), 실험 장치는 단면도처럼 단순하게. 그림 안에 제목·설명 문장·정답 단서는 넣지 마세요. viewBox를 쓰고 너비 600 이하, <script>·외부 그림·foreignObject는 쓰지 마세요.
 - 교사가 그림(사진·캡처)을 함께 보내면 그 그림을 보고 답하세요.
+- 표(실험 결과·자료 등)는 stem에 쓰지 말고 tbl에 2차원 배열로 쓰세요(첫 행은 제목 행, 칸 안에는 짧은 글·수·단위만, 마크다운 | 표 금지). 표를 고칠 때 edits의 field는 tbl, after는 줄마다 한 행·칸은 | 로 구분.
 - 쓰지 않는 칸은 빼도 됩니다. 사실·계산이 확실하지 않으면 reply에 그렇다고 쓰세요.`},
  async send(){const t=$('#xain'),q=(t?.value||'').trim();if(!q||XA.busy||!XC)return;
   if(!$('#model').value){alert('AI 모델이 없습니다. 첫 화면 ⚙ 설정에서 AI를 연결하세요.');return}
@@ -4780,7 +4878,7 @@ JSON 하나만 출력하세요:
   d.ch=[...d.ch].map(x=>x||'');d.box=[...d.box].map(x=>x||'');d.subs=[...d.subs].map(x=>x||{});if(!d.box.length)delete d.box;return d},
  /* AI가 준 문항 → 앱 문항 */
  mk(d){const cv=s=>QC.conv('',String(s??'')),kind=d.kind==='sa'?'sa':'mc';let type=kind==='sa'?'sa':(['simple','box','dialog','data','exp'].includes(d.type)?d.type:'simple');
-  const it=XM.newItem(kind,type);it.stem=cv(d.stem);it.ask=cv(d.ask);it.diff=['상','중','하'].includes(d.diff)?d.diff:'중';if(+d.pts>0)it.pts=+d.pts;it.why=String(d.why||'');if(/<svg[\s>]/i.test(String(d.svg||'')))it.svg=XA.clean(d.svg);
+  const it=XM.newItem(kind,type);it.stem=cv(d.stem);it.ask=cv(d.ask);/* v32: 자료 표 */it.tbl=XM.tblNorm(d.tbl);if(!it.tbl){const m=XM.tblFromStem(it.stem);if(m){it.stem=m.stem;it.tbl=m.tbl}}if(it.tbl&&kind==='mc'&&type==='simple')it.type=type='data';it.diff=['상','중','하'].includes(d.diff)?d.diff:'중';if(+d.pts>0)it.pts=+d.pts;it.why=String(d.why||'');if(/<svg[\s>]/i.test(String(d.svg||'')))it.svg=XA.clean(d.svg);
   if(kind==='mc'){const ok=new Set([].concat(d.ok??[]).map(Number));
    if(type==='dialog'&&Array.isArray(d.dia)&&d.dia.length)it.dia=d.dia.slice(0,5).map((x,k)=>({who:String(x?.who||'ABCDE'[k]),t:cv(x?.t),ok:!!x?.ok}));
    else if(type!=='simple'&&Array.isArray(d.box)&&d.box.length)it.box=d.box.slice(0,4).map((x,k)=>({t:cv(String(x).replace(/^\s*[ㄱ-ㅎ]\s*[.)]\s*/,'')),ok:ok.has(k)}));
