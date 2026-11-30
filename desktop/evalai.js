@@ -130,7 +130,7 @@ async function cliConnect(n){const S=SET[n],st=(step,msg)=>{S.step=step;S.msg=ms
   if(r.ok)return st('ok',`${NAME[n]} 연결 완료 — 시험 질문에 "${r.text}"라고 답했습니다.`);
   st('fail',`시험 질문 실패: ${(r.err||r.text||'').slice(0,240)}`)}
  catch(e){st('fail',e.message)}}
-function serve(){
+function serve(onReady){
 http.createServer((req,res)=>{
  /* v21: 주소 이름(Host)이 이 프로그램이 아니면(다른 사이트가 DNS를 바꿔 붙는 공격) 거부. 브라우저가 다른 출처(Origin)를 달고 오면 거부 */
  const h0=String(req.headers.host||''),o0=req.headers.origin;
@@ -141,6 +141,8 @@ http.createServer((req,res)=>{
  if(req.method==='GET'&&/^\/app(\/|$)/.test(req.url.replace(/\?.*$/,''))){const h=String(req.headers.host||'');if(h!==`127.0.0.1:${PORT}`&&h!==`localhost:${PORT}`){res.writeHead(403);return res.end()}const html=appHtml();if(!html){res.writeHead(404);return res.end('no app')}res.writeHead(200,{...SEC,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"frame-ancestors 'none'; object-src 'none'; base-uri 'none'"});return res.end(html.replace('<head>',`<head><script>window.EVALAI_DESKTOP={token:${JSON.stringify(TOKEN)},base:'http://127.0.0.1:${PORT}/v1',ver:'${VER}',exeNew:${JSON.stringify(UPD.exeNew)},exeUrl:${JSON.stringify(UPD.url||'')},appVer:${JSON.stringify(verOf(html))}}</script>`))}
  const auth=String(req.headers.authorization||'').replace(/^Bearer\s+/i,'').trim()||String(req.headers['x-api-key']||'').trim();
  const url=req.url.replace(/\?.*$/,'').replace(/\/+$/,'');
+ /* v21: 신원 확인 — 켜질 때 이미 8787을 쓰는 프로그램이 진짜 이 프로그램인지(암호를 아는지) 암호를 보내지 않고 확인 */
+ if(req.method==='GET'&&url==='/whoami'){const n=String(new URLSearchParams(req.url.split('?')[1]||'').get('n')||'');if(!/^[a-f0-9]{32}$/.test(n))return err(res,400,'n');return send(res,200,{app:'eval-ai-cli-bridge',ver:VER,proof:proof(n)})}
  if(req.method==='GET'&&(url===''||url==='/')){const m=models();return send(res,200,{ok:true,app:'eval-ai-cli-bridge',ver:VER,cli:{claude:HAS.claude,gemini:HAS.gemini,claudePath:auth===TOKEN?CLIP.claude||'':undefined},ready:m.length>0,paired:auth===TOKEN})}
  /* v21: 짝짓기(/pair)·주소 처리기 허락(/approve)은 뺌 — 앱 화면이 암호를 직접 받으므로 필요 없고, 다른 웹사이트가 암호를 얻는 통로가 될 수 있었음 */
  if(auth!==TOKEN)return err(res,401,'중계 암호가 맞지 않습니다. 앱 설정의 API 키 칸에 중계 창에 나온 암호를 넣으세요.');
@@ -165,7 +167,7 @@ http.createServer((req,res)=>{
  console.log(` 서버 주소 : http://127.0.0.1:${PORT}/v1`);
  console.log(` 중계 암호 : ${TOKEN}   (앱의 🔗 연결 버튼이 자동으로 받아 갑니다)`);
  console.log(` 쓸 수 있는 CLI: ${[HAS.claude&&'Claude Code(claude)',HAS.gemini&&'Gemini CLI(gemini)'].filter(Boolean).join(', ')||'없음 — claude 또는 gemini를 먼저 설치하세요'}`);
- console.log('──────────────────────────────────────────────')}).on('error',e=>{console.error(e.code==='EADDRINUSE'?`포트 ${PORT}을(를) 이미 쓰고 있습니다. 중계가 이미 켜져 있는지 확인하세요.`:e.message);process.exit(1)});}
+ console.log('──────────────────────────────────────────────');if(onReady)onReady()}).on('error',e=>{console.error(e.code==='EADDRINUSE'?`포트 ${PORT}을(를) 이미 쓰고 있습니다. 중계가 이미 켜져 있는지 확인하세요.`:e.message);if(onReady&&e.code==='EADDRINUSE')box(`다른 프로그램이 127.0.0.1:${PORT}을(를) 쓰고 있어 앱을 열지 못했습니다. 컴퓨터를 다시 시작한 뒤 다시 실행하세요.`,'Warning');process.exit(1)});}
 
 /* ===== v18: 통합 평가 도우미 데스크톱(EvalAI.exe 하나) =====
    더블클릭 → (처음 한 번 확인) → 이 프로그램이 앱 화면과 Claude CLI 연결을 함께 맡고, Edge 앱 창으로 엽니다. 중계 설치·주소 확인·암호 없음.
@@ -199,13 +201,23 @@ function openWin(){const url=`http://127.0.0.1:${PORT}/app`;if(!WIN){try{spawn(p
  if(b)spawn(b,['--app='+url,'--window-size=1440,920'],{detached:true,stdio:'ignore'}).unref();else spawn('cmd',['/c','start','',url],{detached:true,stdio:'ignore',windowsHide:true}).unref();return url}
 async function desktop(){const CF=path.join(D,'desktop-ok.txt');
  if(!fs.existsSync(CF)){const y=await ask('통합 평가 도우미(데스크톱)가 이 컴퓨터의 Claude Code를 쓰도록 할까요?\n\n· 출제·문제 코치·채점·세특의 AI 요청(문항, 그리고 채점·세특 때는 학생 답안·보고서)이 이 컴퓨터의 Claude Code(또는 Gemini CLI)를 거쳐 Anthropic·Google로 전송되고, 그 계정 사용량으로 계산됩니다.\n· 이 프로그램은 이 컴퓨터 안(127.0.0.1)에서만 열리고, CLI에는 읽기 도구만 줍니다.\n· 아니요를 누르면 앱은 열리고, AI는 설정에서 API 키로 쓸 수 있습니다.');try{fs.writeFileSync(CF,y?'yes':'no')}catch{}}
- await cleanupOld().catch(()=>{});const i=await alive();if(i&&+i.ver>=+VER){openWin();return}
- if(i)await stopIt();logToFile();await update();serve();setTimeout(openWin,400);setInterval(()=>update().catch(()=>{}),6*3600e3)}
+ await cleanupOld().catch(()=>{});
+ /* v21: 포트 선점 막기 — 8787에서 답하는 것이 같은 암호를 가진 v21 이상이면 창만 엶. 예전 판(v20 이하)이면 끄고 새로 켬. 그 밖의 프로그램이면 창을 열지 않고 알림 */
+ const n=crypto.randomBytes(16).toString('hex'),w=await getNoAuth('/whoami?n='+n);
+ if(w&&w.proof===proof(n)&&+w.ver>=+VER){openWin();return}
+ if(w){const i=await alive();if(i&&+i.ver<21&&i.paired)await stopIt();
+  if(await getNoAuth('/')!==null){logToFile();console.log('포트 '+PORT+'을(를) 다른 프로그램이 쓰고 있어 열지 않음');box(`이 컴퓨터의 다른 프로그램이 통합 평가 도우미 자리(127.0.0.1:${PORT})를 쓰고 있어서 앱을 열지 않았습니다.\n\n가짜 프로그램이 앱 화면을 흉내 내 자료를 가로챌 수 있기 때문입니다. 컴퓨터를 다시 시작한 뒤 EvalAI.exe를 다시 실행하고, 그래도 이 창이 뜨면 학교 정보 담당 선생님께 알려 주세요.`,'Warning');return}}
+ rotateToken();/* 켤 때마다 새 암호 — 예전 암호가 새어 나갔어도 쓸모없게 */
+ logToFile();await update();serve(()=>setTimeout(openWin,300));setInterval(()=>update().catch(()=>{}),6*3600e3)}
 /* v21: 예전 v16·v17 CLI 중계 기능(설치·시작 프로그램·evalai-cli:// 주소·짝짓기)은 뺐음. 예전 것이 이 컴퓨터에 있으면 켤 때 찾아서 지움 */
 const EXE=path.join(D,'evalai-cli.exe'),LOG=path.join(D,'bridge-log.txt'),SELF=process.execPath,{execFileSync}=require('child_process');
 const box=(t,icon='Information')=>{if(!WIN){console.log(t);return}try{const ps=`Add-Type -AssemblyName System.Windows.Forms;$f=New-Object System.Windows.Forms.Form -Property @{TopMost=$true;ShowInTaskbar=$false};[void][System.Windows.Forms.MessageBox]::Show($f,'${t.replace(/'/g,"''")}','통합 평가 도우미','OK','${icon}')`;execFileSync('powershell',['-NoProfile','-STA','-WindowStyle','Hidden','-EncodedCommand',Buffer.from(ps,'utf16le').toString('base64')],{windowsHide:true})}catch{}};
 const reg=(...a)=>{try{execFileSync('reg',a,{windowsHide:true,stdio:'ignore'});return true}catch{return false}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const proof=n=>crypto.createHmac('sha256',TOKEN).update('evalai-whoami:'+n).digest('hex');
+/* 암호 없이 묻기(가짜 프로그램에 암호를 넘기지 않게) */
+function getNoAuth(p){return new Promise(ok=>{const r=http.request({host:'127.0.0.1',port:PORT,path:p,method:'GET',timeout:1500},res=>{let b='';res.on('data',d=>b+=d);res.on('end',()=>{try{ok(JSON.parse(b))}catch{ok({})}})});r.on('error',()=>ok(null));r.on('timeout',()=>{r.destroy();ok({})});r.end()})}
+function rotateToken(){TOKEN=crypto.randomBytes(16).toString('hex');try{fs.writeFileSync(TF,TOKEN)}catch{}}
 function req(method,p){return new Promise(ok=>{let tok='';try{tok=fs.readFileSync(TF,'utf8').trim()}catch{}
  const r=http.request({host:'127.0.0.1',port:PORT,path:p,method,headers:{Authorization:'Bearer '+tok},timeout:1500},res=>{let b='';res.on('data',d=>b+=d);res.on('end',()=>{try{ok(JSON.parse(b))}catch{ok(null)}})});r.on('error',()=>ok(null));r.on('timeout',()=>{r.destroy();ok(null)});r.end()})}
 const alive=async()=>{const d=await req('GET','/');return d&&d.app==='eval-ai-cli-bridge'?d:null};
