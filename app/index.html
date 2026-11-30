@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>통합 평가 도우미</title>
-<meta name="evalai-ver" content="26.0">
+<meta name="evalai-ver" content="27.0">
 <!-- v24 보안: 외부 라이브러리는 무결성 값(integrity)이 맞을 때만 실행, CSP로 허용한 곳에만 연결 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob: https://cdn.jsdelivr.net https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://api.anthropic.com https://generativelanguage.googleapis.com https://*.apigw.ntruss.com https://*.apigw.fin-ntruss.com https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css" integrity="sha384-STKhRt1NV3HXjdmg+AShIj4xPalD60MD7yH6ukZ6j92lz4b5f/7O/FB+LFVBipAU" crossorigin="anonymous">
@@ -81,6 +81,9 @@ body.busy #runb{opacity:.55}
 .sum{font-weight:600;color:#065f46;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:999px;padding:1px 12px;font-size:15px}.sum b{font-size:17px}
 .sk{opacity:.6}
 .pfw .pfgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-top:8px}
+#runp{position:fixed;inset:auto 16px 16px auto;margin:0;width:min(360px,calc(100vw - 32px));border:1px solid #c4b5fd;border-radius:12px;background:#fff;box-shadow:0 10px 30px #0f172a33;padding:10px 12px;display:grid;gap:5px;font-size:14px;color:var(--tx)}
+#runp.mini{width:auto;padding:4px}#runp.fin{width:auto;background:#f0fdf4;border-color:#86efac;display:flex;gap:8px}.runh{display:flex;gap:8px;align-items:center}.runh b{flex:1;color:var(--vio)}.runt{font-weight:700;font-size:15px}.runm{color:#334155;overflow-wrap:anywhere}
+.runb{height:6px;background:#ede9fe;border-radius:3px;overflow:hidden}.runb i{display:block;height:100%;background:var(--vio)}#runp small{color:var(--mut)}.runa{display:flex;gap:8px;align-items:center;justify-content:space-between}.runx{border:0;background:transparent;cursor:pointer;font:inherit;color:#334155;padding:2px 6px}
 body.pfq #listoff{display:none}.pfc>*{min-width:0}.pfc select{max-width:100%}.pfc .acts>*{max-width:100%}.pfrub span{overflow-wrap:anywhere}
 .pfc{min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:8px;align-content:start;background:#fff}.pfc.on{border-color:var(--vio);box-shadow:0 0 0 2px #ede9fe}.pfc.dn{background:#f8fafc}
 .pfh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.pfh b{font-size:17px}.pfh small{color:var(--mut);font-size:13px;flex-basis:100%}.pfn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--vio);color:#fff;font-weight:700;font-size:14px}.pfc.dn .pfn{background:var(--grn)}
@@ -816,7 +819,7 @@ async function post(url,opt){for(let k=0;;k++){let r=null,e=null;try{r=await fet
 /* ===== API 사용 로그: 호출마다 용도·문항·모델·토큰·시간·재시도·오류를 기록(최근 20,000건, 이 브라우저에만 저장) ===== */
 let LOG=[],logT=0;
 const PURP=[[/답안지 판독 보조/,'전사(OCR)'],[/서술형 묶음 채점 보조/,'채점(묶음)'],[/서술형 채점 보조/,'채점'],[/답안지 이미지에서 각 문항/,'답안 영역 인식'],[/채점기준 검토/,'모범답안 점검'],[/상충 분석/,'기준 충돌 분석'],[/채점기준 다듬기/,'수정 사례로 다듬기'],
- [/채점기준표 정리/,'양식 정리'],[/채점 규칙 정하기/,'태그 규칙 제안'],[/그룹으로 나누세요/,'태그 쪼개기'],[/태그끼리 묶어/,'태그 합치기'],[/문제지\/평가기준표/,'기준표 읽기(AI)'],[/^서술형 \S+번 \(배점/,'채점기준 제안'],[/^연결 테스트/,'연결 테스트'],[/채점기준표\(루브릭\)를 읽어/,'루브릭 표 읽기(AI)']];
+ [/채점기준표 정리/,'양식 정리'],[/채점 규칙 정하기/,'태그 규칙 제안'],[/그룹으로 나누세요/,'태그 쪼개기'],[/태그끼리 묶어/,'태그 합치기'],[/문제지\/평가기준표/,'기준표 읽기(AI)'],[/^서술형 \S+번 \(배점/,'채점기준 제안'],[/^연결 테스트/,'연결 테스트'],[/채점기준표\(루브릭\)를 읽어/,'루브릭 표 읽기(AI)'],[/수행평가 활동지 판독/,'활동지 전사(OCR)'],[/수행평가 영역을 모두 찾아/,'평가계획서 읽기'],[/수행평가 채점 보조|루브릭 채점/,'채점']];
 /* 역할: 이미지 전사·영역 인식 = ocr, 채점·점검·분석 = think (설정 ②가 '①과 같은 연결'이어도 역할로 구분) */
 const ROLEN={ocr:'전사·영역',think:'채점·분석'},roleOf=e=>e.r||(/^(전사\(OCR\)|답안 영역 인식)$/.test(e.p)?'ocr':'think');
 function logCall({n,M,content,d,ms,tries,status,err,fr,role}){const T=(Array.isArray(content)?content:[{type:'text',text:String(content)}]),txt=T.filter(x=>x.type=='text').map(x=>x.text).join('\n'),imgs=T.filter(x=>x.type=='image_url'),
@@ -850,7 +853,10 @@ function logClear(){if(!confirm('API 사용 로그를 모두 지울까요? (채�
 /* 다시 보내도 소용없는 오류(결제·키·권한): 재시도하지 않고 즉시 전체 중지 */
 const FATAL={401:'API 키가 잘못되었습니다(HTTP 401) — 설정의 API 키를 확인하세요.',402:'결제·크레딧 문제입니다(HTTP 402) — Google AI Studio에서 결제 수단·선불 크레딧·지출 한도를 확인하세요.',403:'API 사용 권한이 없습니다(HTTP 403) — 키의 권한·결제 프로젝트를 확인하세요.'};
 const NOSCHEMA={};/* 응답 형식(JSON 스키마) 지정을 지원하지 않는 서버는 이후 지정 없이 보냄 */
-async function llm(content,role,raw,o={}){const n=role=='think'&&sep2()?2:1,M=role=='think'?($('#model2').value||(n==1?$('#model').value:'')):$('#model').value;
+/* v27: 실행 중 팝업에 'AI 요청 N건(목적)'을 보이려고 모든 AI 호출을 이 감싸개로 */
+async function llm(content,role,raw,o={}){const T=Array.isArray(content)?content:[{type:'text',text:String(content)}],txt=T.filter(x=>x&&x.type=='text').map(x=>x.text).join('\n'),p=(PURP.find(([re])=>re.test(txt))||[,role=='ocr'?'글자 읽기(AI)':'AI 분석'])[1];
+ RUN.ai(p,1);try{return await llm0(content,role,raw,o)}finally{RUN.ai(p,-1)}}
+async function llm0(content,role,raw,o={}){const n=role=='think'&&sep2()?2:1,M=role=='think'?($('#model2').value||(n==1?$('#model').value:'')):$('#model').value;
  if(!M)throw new Error(n==2?'채점 모델을 선택하세요(설정 ② → ↻ 모델 목록).':'OCR 모델을 선택하세요(설정 ① → ↻ 모델 목록).');
  /* 출력 한도를 넉넉히 지정. 정상 응답(200)인데 비었거나 잘렸거나 JSON이 깨졌으면 한 번 더 시도 */
  let last='';
@@ -915,9 +921,35 @@ let PS={t:0,d:0,at:0};
 function setProg(d,t){$('#pbar').style.width=t?(100*d/t)+'%':'0';if(!t||d<PS.d||t!==PS.t)PS={t,d,at:Date.now()};let eta='';
  if(t&&busy&&d>PS.d){const r=(d-PS.d)/((Date.now()-PS.at)/1000),sec=(t-d)/r;if(isFinite(sec)&&d<t)eta=sec>=90?` · 약 ${Math.round(sec/60)}분 남음`:` · 약 ${Math.max(1,Math.round(sec))}초 남음`}
  $('#pstat').textContent=t?`${d} / ${t}${eta}`:''}
-async function go(f,el){if(busy){alert('다른 작업이 진행 중입니다. 중지한 뒤 다시 시도하세요.');if(el)el.value='';return}
- busy=true;stop=false;document.body.classList.add('busy');
- try{await f()}catch(e){msg('오류: '+e.message);alert('오류: '+e.message)}finally{busy=false;document.body.classList.remove('busy');if(el)el.value='';render(true);save()}}
+async function go(f,el,lab){if(busy){alert(`다른 작업(${RUN.lab||'작업'})이 진행 중입니다. 오른쪽 아래 실행 중 창에서 중지한 뒤 다시 시도하세요.`);if(el)el.value='';return}
+ busy=true;stop=false;document.body.classList.add('busy');RUN.begin(lab||(typeof agentRun!='undefined'&&f===agentRun?'🤖 자동 진행 (영역·전사·채점)':''),el);let ok=true;
+ try{await f()}catch(e){ok=false;msg('오류: '+e.message);RUN.end(false);alert('오류: '+e.message)}finally{busy=false;document.body.classList.remove('busy');if(el)el.value='';if(ok)RUN.end(true);render(true);save()}}
+/* ===== v27 ⏳ 실행 중 창: 오래 걸리는 작업(go로 실행하는 모든 작업)과 AI 요청이 진행되는 동안 오른쪽 아래에 작업 이름·지금 하는 일·진행률·경과 시간·중지 단추를 띄움.
+   popover(맨 위 층)라 설정·편집 창 위에도 보임. 0.6초 안에 끝나는 일은 띄우지 않음. 작업 이름 = 방금 누른 단추 글자(go 세 번째 인자로 지정 가능) */
+var RUN={lab:'',last:'',t0:0,A:{},on:0,min:false,tm:null,dlg:0,done:null,
+ click(e){const b=e.target?.closest?.('button,label.btn,summary.btn,[role=button]');if(b&&!b.closest('#runp')){RUN.last=(b.textContent||'').replace(/\s+/g,' ').trim().slice(0,48);RUN.lt=Date.now()}},
+ begin(lab,el){const fl=el?.closest?.('label')?.textContent?.replace(/\s+/g,' ').trim().slice(0,48);RUN.lab=lab||fl||(Date.now()-(RUN.lt||0)<5000?RUN.last:'')||'작업';RUN.last='';RUN.t0=Date.now();RUN.done=null;RUN.kick()},
+ end(ok){RUN.done={ok,at:Date.now()};RUN.kick()},
+ ai(p,d){RUN.A[p]=(RUN.A[p]||0)+d;if(RUN.A[p]<=0)delete RUN.A[p];if(d>0&&!busy&&!RUN.t0x)RUN.t0x=Date.now();if(!Object.keys(RUN.A).length)RUN.t0x=0;RUN.kick()},
+ active(){return busy||Object.keys(RUN.A).length>0},
+ kick(){if(!RUN.tm)RUN.tm=setInterval(RUN.tick,500);RUN.tick()},
+ el(){let e=document.getElementById('runp');if(!e){e=document.createElement('div');e.id='runp';e.setAttribute('popover','manual');e.setAttribute('role','status');e.setAttribute('aria-live','polite');document.body.appendChild(e)}return e},
+ tick(){const e=RUN.el(),act=RUN.active(),t0=busy?RUN.t0:RUN.t0x,now=Date.now(),D=RUN.done;
+  if(!act){if(D&&now-D.at<1800&&now-RUN.t0>600){RUN.draw(e,true)}else{RUN.hide(e);clearInterval(RUN.tm);RUN.tm=null}return}
+  if(now-t0<600)return;RUN.draw(e,false)},
+ hide(e){try{if(e.matches(':popover-open'))e.hidePopover()}catch{}e.hidden=true},
+ draw(e,fin){const now=Date.now(),t0=busy?RUN.t0:RUN.t0x||now,s=Math.max(0,Math.round((now-t0)/1000)),el=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+  const A=Object.entries(RUN.A),lab=busy?RUN.lab:A.length?A.map(([p])=>p).join(' · '):RUN.lab,m=($('#msg')?.textContent||'').trim(),pw=$('#pbar')?.style.width||'0',ps=($('#pstat')?.textContent||'').trim();
+  const nd=document.querySelectorAll('dialog[open]').length;e.hidden=false;
+  try{if(!e.matches(':popover-open')||nd!==RUN.dlg){if(e.matches(':popover-open'))e.hidePopover();e.showPopover()}}catch{}RUN.dlg=nd;/* 나중에 연 창보다 위로 */
+  if(fin){const ok=RUN.done?.ok;e.className='runp fin';e.innerHTML=`<b>${ok?'✔ 끝났습니다':'⚠ 오류로 멈췄습니다'}</b> <span>${esc(RUN.lab)}</span>`;return}
+  if(RUN.min){e.className='runp mini';e.innerHTML=`<button class="runx" onclick="RUN.min=false;RUN.tick()" title="펼치기">⏳ 실행 중 · ${esc(lab).slice(0,24)} · ${el}${ps?' · '+esc(ps.split(' · ')[0]):''}</button>`;return}
+  e.className='runp';e.innerHTML=`<div class="runh"><b>⏳ 실행 중</b><span>${el}</span><button class="runx" onclick="RUN.min=true;RUN.tick()" title="작게 접기">–</button></div>
+   <div class="runt">${esc(lab)}</div>${m&&busy?`<div class="runm">${esc(m).slice(0,160)}</div>`:''}
+   ${busy&&pw!=='0'&&pw!=='0%'?`<div class="runb"><i style="width:${pw}"></i></div><small>${esc(ps)}</small>`:''}
+   ${A.length?`<small>🤖 AI 요청 ${A.reduce((a,[,n])=>a+n,0)}건 진행 중: ${A.map(([p,n])=>esc(p)+(n>1?' '+n+'건':'')).join(', ')}</small>`:''}
+   ${busy?`<div class="runa"><small>끝난 것은 그대로 저장됩니다</small><button class="btn red sm" onclick="stop=true;this.disabled=true;this.textContent='멈추는 중…'"${stop?' disabled':''}>${stop?'멈추는 중…':'■ 중지'}</button></div>`:''}`}};
+document.addEventListener('click',RUN.click,true);
 
 /* 파일 → 이미지 */
 async function toImgs(f,scale,max,pre='',asBlob){
@@ -1780,7 +1812,7 @@ function agLog(m){const a=AG();a.log=[...(a.log||[]),{t:Date.now(),m}].slice(-40
 function agCp(k,step,title,body,btns,ff){const a=AG();a.cp={k,step,title,body,btns:btns||[]};agLog(k=='done'?title:`멈춤 — ${title}`);if(step)S.step=step;if(ff!=null){$('#ff').value=ff;PG=0}}
 function agOk(k){const a=AG();a.ok={...(a.ok||{}),[k]:true};a.cp=null;save();agentGo()}
 function agReset(){if(!confirm('자동 진행 기록과 확인 표시(기준 확인·표본 검토·최종 재채점 여부)를 지울까요? 답안·점수·채점기준은 그대로입니다.'))return;S.auto={log:[]};save();render();msg('자동 진행 기록을 지웠습니다.')}
-function agentGo(){go(agentRun)}
+function agentGo(){go(agentRun,null,'🤖 자동 진행 (영역·전사·채점)')}
 async function agFinal(){await go(async()=>{if(await finalRegrade()){const a=AG();a.ok={...(a.ok||{}),E:true};a.cp=null;agLog('최종 일관성 재채점 완료')}});if(AG().ok?.E&&!stop)agentGo()}
 /* 전사 전 준비: 답안 영역(공통 영역 없으면 AI가 장마다) → 캡처. 빈칸 자동 찾기가 캡처를 씀 */
 async function agPrep(){const I=S.pages.map((p,i)=>[p,i]).filter(([p])=>!p.skip&&S.qs.some(q=>!p.res?.[q.id]?.crop));let n=0;errSeq=0;
@@ -2707,7 +2739,7 @@ var PF={
  /* ===== ③ 학생 활동지 → 자동 채점 ===== */
  async stuUp(fs){if(!pfOn()){if(!confirm('활동지 양식(쪽·가림)을 아직 정하지 않았습니다. 이대로 올리면 개인정보 가림 없이 1쪽씩 처리됩니다. 계속할까요?\n(취소하고 ② 활동지 양식을 먼저 올리는 것을 권장)'))return}
   if(!S.qs.length)return alert('먼저 ① 평가계획서를 올려 평가 기준을 넣으세요.');
-  PF.autoTpl();PF.lastOdd=0;await upPages(fs);if(stop)return;
+  PF.autoTpl();PF.lastOdd=0;RUN.lab='📥 학생 활동지 올리기 (쪽 나누기·가림)';await upPages(fs);if(stop)return;
   if(PF.lastOdd)return msg(`쪽수가 다른 학생 ${PF.lastOdd}명이 있어 채점을 시작하지 않았습니다. 📑 쪽 묶음 확인에서 고친 뒤 🤖 채점 이어서를 누르세요.`);
   if(!((S.auto||{}).ok||{}).A){render();return msg('학생 활동지를 올렸습니다. ① 평가 기준을 확인하고 "✔ 이 기준으로 채점"을 누르면 채점을 시작합니다.')}
   setTimeout(()=>agentGo(),30)},
