@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>통합 평가 도우미</title>
-<meta name="evalai-ver" content="33.0">
+<meta name="evalai-ver" content="34.0">
 <!-- v24 보안: 외부 라이브러리는 무결성 값(integrity)이 맞을 때만 실행, CSP로 허용한 곳에만 연결 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://api.anthropic.com https://generativelanguage.googleapis.com https://*.apigw.ntruss.com https://*.apigw.fin-ntruss.com https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css" integrity="sha384-STKhRt1NV3HXjdmg+AShIj4xPalD60MD7yH6ukZ6j92lz4b5f/7O/FB+LFVBipAU" crossorigin="anonymous">
@@ -414,6 +414,9 @@ details.xsub{display:block}details.xsub>*{margin-top:6px}
 .srdet{display:grid;gap:6px}.srrep{border:1px solid #ddd6fe;border-radius:8px;padding:6px 8px;display:grid;gap:4px;background:#fff}.srrep .sp,.srdet .sp{flex:1}.srai{font-size:14px;background:#f8fafc;border-radius:6px;padding:4px 8px}.srai ul{margin:2px 0;padding-left:20px}.srpre{white-space:pre-wrap;font:13px/1.5 inherit;margin:4px 0}
 .hset>summary{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;cursor:pointer;list-style:none}.hset>summary h2{margin:0;font-size:18px}.hset>summary::after{content:'▾';color:var(--mut)}.hset[open]>summary::after{content:'▴'}#homeAi #aiSec{display:grid;gap:6px;max-width:760px}
 .cxst{border:1px solid #c4b5fd;background:#faf5ff;border-radius:8px;padding:6px 10px;font-size:14px;line-height:1.7}.cxst .btn{margin:2px 4px 2px 0}
+#upubadge{position:fixed;left:8px;bottom:6px;z-index:90;font-size:12px;color:var(--mut);background:#fffc;border:1px solid var(--line);border-radius:8px;padding:2px 8px;display:flex;gap:6px;align-items:center}
+#upubadge button{font-size:12px;padding:1px 6px;border:1px solid var(--line2);border-radius:6px;background:#fff;cursor:pointer}
+.deskupd button{margin-left:6px}
 .deskupd{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:100;background:#fef3c7;border:1px solid #f59e0b;border-radius:10px;padding:8px 14px;font-size:14px;box-shadow:0 4px 14px #0002}
 
 /* v21: 메뉴+팝업, 출제 AI 채팅 */
@@ -4936,6 +4939,39 @@ JSON만: {"t":"세특 초안","basis":["어느 자료의 어떤 내용을 근거
 /* ===== CLI 중계 v17: [🔗 Claude CLI 연결] 한 번 → evalai-cli:// 주소(브라우저가 '열기'를 물음) → 설치된 중계가 켜지고 이 앱을 허락 → 앱이 암호를 받아 연결 =====
    처음 한 번은 설치 프로그램(EvalAI-CLI-Setup.exe)을 실행해야 함: 웹 페이지는 보안상 컴퓨터에 프로그램을 설치·실행할 수 없음.
    설치 뒤에는 Windows 로그인 때 자동으로 켜지고, 꺼져 있어도 이 버튼이 주소로 켭니다. */
+
+/* ===== v34: 쉬운 업데이트 — 판 표시, [업데이트 확인], 새 화면은 새로 고침만으로, 새 프로그램(exe)은 [지금 업데이트] 한 번(받기·서명 지문 확인·바꾸기·다시 켜기를 프로그램이 함) ===== */
+var UPU={st:null,busy:false,
+ cur(){return(document.querySelector('meta[name=evalai-ver]')||{}).content||'?'},
+ async api(m,p){const E=window.EVALAI_DESKTOP;const r=await fetch(p,{method:m,headers:{Authorization:'Bearer '+E.token}});if(!r.ok)throw Object.assign(new Error('HTTP '+r.status),{status:r.status});return r.json()},
+ badge(){let b=$('#upubadge');if(!b){b=document.createElement('div');b.id='upubadge';document.body.appendChild(b)}const E=window.EVALAI_DESKTOP,s=UPU.st;
+  b.innerHTML=`<span>앱 v${esc(UPU.cur())}${E?' · 프로그램 v'+esc(E.ver):''}</span>`+(E?`<button onclick="UPU.check(true)" ${UPU.busy?'disabled':''}>${UPU.busy?'확인 중…':'업데이트 확인'}</button>`:'')},
+ bar(html){let d=$('#upubar');if(!html){d&&d.remove();return}if(!d){d=document.createElement('div');d.id='upubar';d.className='deskupd';document.body.prepend(d)}d.innerHTML=html},
+ show(manual){const s=UPU.st,E=window.EVALAI_DESKTOP;if(!s)return;
+  if(/^(download|verify|install|restart)$/.test(s.step)){UPU.bar(`⏳ 프로그램 업데이트: ${esc(s.msg)}`);return}
+  const parts=[];
+  if(s.exeAvail)parts.push(`새 프로그램 <b>v${esc(s.latestExe)}</b>이 있습니다${s.must?' (꼭 필요한 업데이트)':''}. `+(s.auto?`<button onclick="UPU.exe()">지금 업데이트</button> <small>1분쯤 걸리고 저절로 다시 켜집니다</small>`:`<a href="${esc(s.url||E.exeUrl||'')}" target="_blank" rel="noopener">받으러 가기</a>`));
+  else if(s.latestApp&&UPU.gt(s.latestApp,UPU.cur())&&UPU.gt(s.app,UPU.cur()))parts.push(`새 앱 화면 <b>v${esc(s.app)}</b>을 받아 두었습니다. <button onclick="UPU.reload()">지금 적용</button> <small>(화면만 새로 고침, 자료는 그대로)</small>`);
+  if(s.step==='fail')parts.push(`<span class="warnl">${esc(s.msg)}</span>`);
+  if(parts.length)UPU.bar(parts.join('<br>')+` <button onclick="UPU.bar('')">닫기</button>`);
+  else{UPU.bar('');if(manual)msg(`최신입니다 — 앱 v${UPU.cur()} · 프로그램 v${E.ver}`)}},
+ gt(a,b){const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false},
+ async check(manual){const E=window.EVALAI_DESKTOP;if(!E||UPU.busy)return;UPU.busy=true;UPU.badge();
+  try{UPU.st=await UPU.api('POST','/update/check');UPU.show(manual)}
+  catch(e){/* 예전 프로그램(v24 이하)에는 업데이트 창구가 없음 → 예전 안내 */if(e.status===404&&E.exeNew)UPU.bar(`새 데스크톱 프로그램(v${esc(E.exeNew)})이 있습니다. 이번 한 번만 직접 받아 주세요(다음부터는 앱에서 [지금 업데이트]로 됩니다). <a href="${esc(E.exeUrl)}" target="_blank" rel="noopener">받으러 가기</a> <button onclick="UPU.bar('')">닫기</button>`);else if(manual)msg('업데이트를 확인하지 못했습니다: '+e.message)}
+  finally{UPU.busy=false;UPU.badge()}},
+ reload(){if(typeof busy!=='undefined'&&busy&&!confirm('작업이 진행 중입니다. 그래도 새로 고칠까요?'))return;location.reload()},
+ async exe(){if(!confirm('새 프로그램으로 업데이트할까요?\n\n받기 → 서명 지문 확인 → 바꾸기 → 다시 켜기를 프로그램이 저절로 합니다(1분쯤). 그동안 AI 요청은 잠시 멈춥니다. 자료는 그대로입니다.'))return;
+  try{UPU.st=await UPU.api('POST','/update/exe');UPU.show()}catch(e){UPU.bar(`<span class="warnl">업데이트를 시작하지 못했습니다: ${esc(e.message)}</span> <button onclick="UPU.bar('')">닫기</button>`);return}
+  const t0=Date.now();while(Date.now()-t0<300000){await sleep(1500);let r=null;try{r=await fetch('/update/status',{headers:{Authorization:'Bearer '+EVALAI_DESKTOP.token},signal:AbortSignal.timeout(3000)})}catch{}
+   if(r&&r.ok){UPU.st=await r.json();UPU.show();if(UPU.st.step==='fail'||UPU.st.step==='none')return;continue}
+   /* 새 프로그램이 켜지면 암호가 바뀌어 401 → 화면을 새로 받음 */
+   if(r&&r.status===401){location.reload();return}
+   UPU.bar('⏳ 새 프로그램이 켜지기를 기다리는 중…')}
+  UPU.bar(`<span class="warnl">새 프로그램이 켜지지 않았습니다. EvalAI.exe를 다시 실행해 주세요.</span>`)},
+ start(){UPU.badge();if(!window.EVALAI_DESKTOP)return;UPU.check(false);clearInterval(UPU.it);UPU.it=setInterval(()=>UPU.check(false),3600e3)}
+};
+document.addEventListener('DOMContentLoaded',()=>{if(!window.EVALAI_DESKTOP)UPU.badge()});
 var CX={info:null,busy:false,err:'',stage:'',miss:false,
  root(){const u=$('#prov').value=='cx'&&$('#url').value.trim()?$('#url').value.trim():PD.cx[0];return u.replace(/\/+$/,'').replace(/\/v1$/,'')},
  key(){return($('#prov').value=='cx'?$('#key').value.trim():'')||kGet('cx')},
@@ -4955,7 +4991,7 @@ var CX={info:null,busy:false,err:'',stage:'',miss:false,
   if(first&&$('#prov').value!='cx'){$('#prov').value='cx';prov()}
   if($('#prov').value=='cx'){await CX.probe();$('#url').value=E.base;$('#key').value=E.token;kSet('cx',E.token);PVK[1]='cx';cfgSave();const m0=$('#model').value;await models();if(!/-cli\//.test(m0)){const o=[...$('#model').options].map(x=>x.value);setModel(o.includes(PD.cx[1])?PD.cx[1]:o.find(v=>/-cli\//.test(v))||'');cfgSave()}setSum()}
   else kSet('cx',E.token);
-  if(E.exeNew){const d=document.createElement('div');d.className='deskupd';d.innerHTML=`새 데스크톱 프로그램(v${esc(E.exeNew)})이 있습니다. 앱 화면은 저절로 업데이트되지만, 이번에는 연결 프로그램도 바뀌어 exe를 새로 받아야 합니다. <a href="${esc(E.exeUrl)}" target="_blank" rel="noopener">받으러 가기</a> <button onclick="this.parentNode.remove()">닫기</button>`;document.body.prepend(d)}
+  UPU.start();
   CX.probe()},
  async done(token){if($('#prov').value!='cx'){$('#prov').value='cx';prov()}$('#key').value=token;kSet('cx',token);PVK[1]='cx';cfgSave();
   await models();if(!/^(claude|gemini)-cli\//.test($('#model').value)){const o=[...$('#model').options].map(x=>x.value);setModel(o.includes(PD.cx[1])?PD.cx[1]:o.find(v=>/-cli\//.test(v))||'');cfgSave()}

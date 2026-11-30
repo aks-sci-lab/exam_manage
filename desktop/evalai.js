@@ -41,7 +41,7 @@ function findCli(n){const env=process.env[n.toUpperCase()+'_CMD'];if(env&&(fs.ex
   try{const o=execSync('where '+n,{windowsHide:true,stdio:['ignore','pipe','ignore'],timeout:1500}).toString().split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const pick=o.find(x=>/\.exe$/i.test(x))||o.find(x=>/\.cmd$/i.test(x))||o[0];if(pick)return pick}catch{}
   return null}
  return has(n)?n:(fs.existsSync(path.join(os.homedir(),'.local','bin',n))?path.join(os.homedir(),'.local','bin',n):null)}
-const VER='24';let CLIP={},HAS={},HAST=0;
+const VER='25';let CLIP={},HAS={},HAST=0;
 const recheck=(force)=>{if(force||Date.now()-HAST>(KINDS.some(k=>HAS[k])?60000:15000)){/* v23: 못 찾았을 때도 15초는 기억(where·reg 조회가 프로그램을 잠깐 멈추게 해서 다른 요청이 늦어졌음) */CLIP={};HAS={};for(const k of KINDS){CLIP[k]=findCli(k);HAS[k]=!!CLIP[k]}HAST=Date.now()}};recheck(true);/* 중계를 켠 뒤 CLI를 설치해도 알아챔 */
 const models=()=>{recheck();return[...(HAS.claude?['claude-cli/sonnet','claude-cli/opus','claude-cli/haiku']:[]),...(HAS.gemini?['gemini-cli/gemini-2.5-pro','gemini-cli/gemini-2.5-flash']:[]),...(HAS.codex?['codex-cli/default']:[]),...(HAS.agy?['agy-cli/default']:[])]};
 /* 짝짓기 허용 창: Windows는 맨 위 메시지 상자, macOS는 osascript, 리눅스는 zenity — 없으면 이 창(터미널)에서 y/n */
@@ -181,6 +181,9 @@ http.createServer((req,res)=>{
     try{if(p)fs.writeFileSync(CLIF(n),p);else fs.unlinkSync(CLIF(n))}catch{}recheck(true);console.log(`CLI 경로 지정: ${n} = ${p||'(자동)'}`);send(res,200,{ok:true,cli:HAS,path:CLIP[n]||''})})});return}
  if(req.method==='POST'&&url==='/cli/connect'){let b='';req.on('data',d=>b+=d);req.on('end',()=>{let j={};try{j=JSON.parse(b)}catch{}const n=KINDS.includes(j.name)?j.name:'claude';if(!/^(ask|install|login|test)$/.test(SET[n].step)){SET[n]={step:'start',msg:'시작'};cliConnect(n)}send(res,200,{ok:true,state:SET[n]})});return}
  if(req.method==='GET'&&url==='/cli/status'){recheck();return send(res,200,{state:SET,cli:HAS,path:CLIP})}
+ if(req.method==='GET'&&url==='/update/status')return send(res,200,updStatus());
+ if(req.method==='POST'&&url==='/update/check'){update().catch(()=>{}).finally(()=>send(res,200,updStatus()));return}
+ if(req.method==='POST'&&url==='/update/exe'){selfUpdate();setTimeout(()=>send(res,200,updStatus()),300);return}
  if(req.method==='POST'&&url==='/quit'){send(res,200,{ok:true});console.log('끄기 요청');setTimeout(()=>process.exit(0),200);return}
  if(req.method==='GET'&&url==='/v1/models')return send(res,200,{object:'list',data:models().map(id=>({id,object:'model'}))});
  if(req.method==='POST'&&url==='/v1/chat/completions'){let b='';req.on('data',d=>{b+=d;if(b.length>60e6)req.destroy()});
@@ -202,7 +205,7 @@ http.createServer((req,res)=>{
 const SEA=(()=>{try{const s=require('node:sea');return s.isSea()?s:null}catch{return null}})();
 /* 업데이트: 켤 때 GitHub의 app/version.json을 보고 새 앱 화면(app/index.html)을 받아 %LOCALAPPDATA%\\EvalAI-CLI\\app-cache.html에 둠 → exe를 바꾸지 않아도 새 기능. 연결 프로그램 자체가 바뀌면(exeMin) 앱이 새 exe를 받으라고 알림 */
 const UPD_REPO=process.env.EVALAI_REPO||'aks-sci-lab/exam_manage',UPD_BRANCH='main',UPD_RAW=r=>`https://raw.githubusercontent.com/${UPD_REPO}/${UPD_BRANCH}/${r}`;
-const CACHE=path.join(D,'app-cache.html'),CMAN=path.join(D,'app-cache.manifest.json');let UPD={exeNew:'',notes:'',checked:false};
+const CACHE=path.join(D,'app-cache.html'),CMAN=path.join(D,'app-cache.manifest.json');let UPD={exeNew:'',notes:'',checked:false,latestApp:'',latestExe:'',zipSha:'',url:'',step:'',msg:'',at:0};
 /* v21: 업데이트 서명 확인 — app/version.json에 desktop/sign.js로 붙인 ed25519 서명(app/version.json.sig)이 아래 공개 키와 맞고,
    받은 app/index.html의 SHA-256이 version.json의 sha256과 같을 때만 씀. 서명 열쇠(개인 키)는 저장소에 없음 → GitHub 계정·저장소만 털려서는 가짜 업데이트를 못 넣음 */
 const UPD_PUB=crypto.createPublicKey({key:Buffer.from('MCowBQYDK2VwAyEAH/OAP26MuSCdlZEwM23HCPeKTec0M7PUZ9A48Y+sVmA=','base64'),format:'der',type:'spki'});
@@ -215,6 +218,8 @@ function get(u,ms=5000){return new Promise(ok=>{try{const r=require('https').get
 async function update(){if(!/^[\w.-]+\/[\w.-]+$/.test(UPD_REPO))return;UPD.checked=true;const t=Date.now(),[j,sg]=await Promise.all([get(UPD_RAW('app/version.json')+'?t='+t,4000),get(UPD_RAW('app/version.json.sig')+'?t='+t,4000)]);
  if(!sigOk(j,sg)){if(j)console.log('업데이트 정보의 서명이 맞지 않아 업데이트하지 않습니다');return}let v=null;try{v=JSON.parse(j)}catch{}if(!v)return;
  if(v.exeMin&&vgt(v.exeMin,VER)&&EXE_OK(String(v.exeUrl||''))){UPD.exeNew=String(v.exe||v.exeMin);UPD.url=String(v.exeUrl)}UPD.notes=String(v.notes||'');
+ /* v25: 서명된 정보에서 최신 판·exe zip 지문을 기억(앱의 '업데이트 확인'·'지금 업데이트'가 씀) */
+ UPD.latestApp=String(v.app||'');UPD.latestExe=String(v.exe||'');UPD.at=Date.now();if(EXE_OK(String(v.exeUrl||''))){UPD.url=String(v.exeUrl);UPD.zipSha=/^[a-f0-9]{64}$/.test(v.exeZipSha256||'')?v.exeZipSha256:''}
  const cur=verOf(appHtml());if(v.app&&vgt(v.app,cur)&&/^[a-f0-9]{64}$/.test(v.sha256||'')){const h=await get(UPD_RAW('app/index.html')+'?t='+Date.now(),20000);
   if(h&&verOf(h)===String(v.app)&&sha(h)===v.sha256){try{fs.writeFileSync(CACHE+'.tmp',h);fs.writeFileSync(CMAN,JSON.stringify({v:j,sig:String(sg).trim()}));fs.renameSync(CACHE+'.tmp',CACHE);APPH=h;console.log('앱 화면 업데이트(서명 확인): '+cur+' → '+v.app)}catch(e){console.log('업데이트 저장 실패: '+e.message)}}
   else if(h)console.log('받은 앱 화면이 서명된 정보와 달라 쓰지 않습니다')}}
@@ -222,11 +227,39 @@ let APPH=null;function appHtml(){if(APPH==null){let e='',c='';try{e=SEA?SEA.getA
   /* v21: 저장해 둔 새 화면도 켤 때마다 서명된 정보와 다시 대조 */
   if(c){let ok=false;try{const m=JSON.parse(fs.readFileSync(CMAN,'utf8'));ok=sigOk(m.v,m.sig)&&JSON.parse(m.v).sha256===sha(c)}catch{}if(!ok)c=''}
   APPH=c&&vgt(verOf(c),verOf(e))?c:e}return APPH}
+/* ===== v25: exe 스스로 업데이트 — 서명된 version.json의 exeZipSha256과 같은 zip만 받아 풀고, 지금 exe를 새 것으로 바꾼 뒤 다시 켬 ===== */
+const UHOST=/^https:\/\/(github\.com|raw\.githubusercontent\.com|objects\.githubusercontent\.com|media\.githubusercontent\.com)\//;
+function getBuf(u,ms=120000,hop=0){return new Promise(ok=>{if(!UHOST.test(u)||hop>5)return ok(null);try{const r=require('https').get(u,{timeout:ms,headers:{'User-Agent':'evalai-desktop'}},res=>{
+  if([301,302,303,307,308].includes(res.statusCode)&&res.headers.location){res.resume();return getBuf(new URL(res.headers.location,u).href,ms,hop+1).then(ok)}
+  if(res.statusCode!==200){res.resume();return ok(null)}const B=[];let n=0;res.on('data',d=>{n+=d.length;if(n>300e6){r.destroy();ok(null)}else{B.push(d);if(UPD.step==='download')UPD.msg=`받는 중… ${(n/1e6).toFixed(0)}MB`}});res.on('end',()=>ok(Buffer.concat(B)))});
+ r.on('timeout',()=>{r.destroy();ok(null)});r.on('error',()=>ok(null))}catch{ok(null)}})}
+const ustep=(st,m)=>{UPD.step=st;UPD.msg=m;console.log(`[업데이트] ${st} ${m}`)};
+async function selfUpdate(){if(/^(download|verify|install|restart)$/.test(UPD.step))return;
+ try{if(!WIN)return ustep('fail','프로그램 자동 업데이트는 Windows에서만 됩니다.');
+  ustep('download','최신 정보 확인 중…');await update();
+  if(!(UPD.latestExe&&vgt(UPD.latestExe,VER)))return ustep('none',`이미 최신 프로그램(v${VER})입니다.`);
+  if(!UPD.zipSha||!EXE_OK(UPD.url))return ustep('fail','서명된 업데이트 정보에 exe 지문이 없어 자동으로 바꿀 수 없습니다. 받으러 가기로 직접 받아 주세요.');
+  ustep('download','받는 중…');const z=await getBuf(UPD.url);if(!z)return ustep('fail','새 프로그램을 받지 못했습니다(인터넷 연결 확인).');
+  ustep('verify','확인 중…');if(crypto.createHash('sha256').update(z).digest('hex')!==UPD.zipSha)return ustep('fail','받은 파일이 서명된 지문과 달라 쓰지 않았습니다.');
+  ustep('install','설치 중…');const W=path.join(D,'upd');try{fs.rmSync(W,{recursive:true,force:true})}catch{}fs.mkdirSync(W,{recursive:true});const zp=path.join(W,'EvalAI.zip');fs.writeFileSync(zp,z);
+  try{execFileSync('tar',['-xf',zp,'-C',W],{windowsHide:true,stdio:'ignore'})}catch{try{execFileSync('powershell',['-NoProfile','-Command',`Expand-Archive -LiteralPath '${zp.replace(/'/g,"''")}' -DestinationPath '${W.replace(/'/g,"''")}' -Force`],{windowsHide:true,stdio:'ignore'})}catch{}}
+  const NEW=path.join(W,'EvalAI.exe');if(!fs.existsSync(NEW))return ustep('fail','새 프로그램 압축을 풀지 못했습니다.');
+  /* 실행 중인 exe는 지울 수 없지만 이름은 바꿀 수 있음 → 지금 것을 .old로 바꾸고 그 자리에 새 것을 둠. 안 되면(쓰기 막힌 폴더) 내 폴더에 설치하고 바탕화면 바로 가기를 만듦 */
+  let target=SELF;const OLD=SELF+'.old';
+  try{try{fs.unlinkSync(OLD)}catch{}fs.renameSync(SELF,OLD);try{fs.copyFileSync(NEW,SELF)}catch(e){fs.renameSync(OLD,SELF);throw e}}
+  catch{target=path.join(D,'EvalAI.exe');try{fs.copyFileSync(NEW,target)}catch{return ustep('fail','새 프로그램을 설치하지 못했습니다. 받으러 가기로 직접 받아 주세요.')}
+   try{execFileSync('powershell',['-NoProfile','-Command',`$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop')+'\\통합 평가 도우미.lnk');$s.TargetPath='${target.replace(/'/g,"''")}';$s.Save()`],{windowsHide:true,stdio:'ignore'})}catch{}}
+  ustep('restart',`새 프로그램(v${UPD.latestExe})으로 다시 켜는 중… 잠시 뒤 화면이 저절로 새로 고쳐집니다.`);
+  spawn(target,['--updated'],{detached:true,stdio:'ignore',windowsHide:true,cwd:path.dirname(target)}).unref();
+  setTimeout(()=>process.exit(0),800)}
+ catch(e){ustep('fail','업데이트 실패: '+e.message)}}
+const updStatus=()=>({exe:VER,app:verOf(appHtml()),latestApp:UPD.latestApp,latestExe:UPD.latestExe,exeAvail:!!(UPD.latestExe&&vgt(UPD.latestExe,VER)),must:!!UPD.exeNew,auto:WIN&&!!UPD.zipSha,url:UPD.url||'',notes:UPD.notes,step:UPD.step,msg:UPD.msg,at:UPD.at});
 function openWin(){const url=`http://127.0.0.1:${PORT}/app`;if(!WIN){try{spawn(process.platform==='darwin'?'open':'xdg-open',[url],{detached:true,stdio:'ignore'}).unref()}catch{}return url}
  const C=[path.join(process.env['ProgramFiles(x86)']||'','Microsoft\\Edge\\Application\\msedge.exe'),path.join(process.env.ProgramFiles||'','Microsoft\\Edge\\Application\\msedge.exe'),path.join(process.env.LOCALAPPDATA||'','Microsoft\\Edge\\Application\\msedge.exe'),path.join(process.env.ProgramFiles||'','Google\\Chrome\\Application\\chrome.exe'),path.join(process.env['ProgramFiles(x86)']||'','Google\\Chrome\\Application\\chrome.exe'),path.join(process.env.LOCALAPPDATA||'','Google\\Chrome\\Application\\chrome.exe')];
  const b=C.find(p=>{try{return fs.existsSync(p)}catch{return false}});
  if(b)spawn(b,['--app='+url,'--window-size=1440,920'],{detached:true,stdio:'ignore'}).unref();else spawn('cmd',['/c','start','',url],{detached:true,stdio:'ignore',windowsHide:true}).unref();return url}
-async function desktop(){const CF=path.join(D,'desktop-ok.txt');
+async function desktop(upd){const CF=path.join(D,'desktop-ok.txt');
+ if(upd){await sleep(1500);try{fs.unlinkSync(SELF+'.old')}catch{}try{fs.rmSync(path.join(D,'upd'),{recursive:true,force:true})}catch{}}/* v25: 스스로 업데이트한 뒤 — 예전 exe(.old)·내려받은 파일 정리, 창은 앱이 스스로 새로 고침 */
  if(!fs.existsSync(CF)){const y=await ask('통합 평가 도우미(데스크톱)가 이 컴퓨터의 Claude Code를 쓰도록 할까요?\n\n· 출제·문제 코치·채점·세특의 AI 요청(문항, 그리고 채점·세특 때는 학생 답안·보고서)이 이 컴퓨터의 Claude Code(또는 Gemini CLI)를 거쳐 Anthropic·Google로 전송되고, 그 계정 사용량으로 계산됩니다.\n· 이 프로그램은 이 컴퓨터 안(127.0.0.1)에서만 열리고, CLI에는 읽기 도구만 줍니다.\n· 아니요를 누르면 앱은 열리고, AI는 설정에서 API 키로 쓸 수 있습니다.');try{fs.writeFileSync(CF,y?'yes':'no')}catch{}}
  await cleanupOld().catch(()=>{});
  /* v21: 포트 선점 막기 — 8787에서 답하는 것이 같은 암호를 가진 v21 이상이면 창만 엶. 예전 판(v20 이하)이면 끄고 새로 켬. 그 밖의 프로그램이면 창을 열지 않고 알림 */
@@ -240,7 +273,7 @@ async function desktop(){const CF=path.join(D,'desktop-ok.txt');
  if(w){for(let k=0;k<15&&await getNoAuth('/')!==null;k++)await sleep(400);
   if(await getNoAuth('/')!==null){logToFile();console.log('포트 '+PORT+'을(를) 다른 프로그램이 쓰고 있어 열지 않음');box(`이 컴퓨터의 다른 프로그램이 통합 평가 도우미 자리(127.0.0.1:${PORT})를 쓰고 있어서 앱을 열지 않았습니다(가짜 프로그램이 앱을 흉내 내 자료를 가로챌 수 있어서).\n\n대개는 예전 EvalAI가 아직 켜져 있는 경우입니다:\n1) Ctrl+Shift+Esc로 작업 관리자를 엽니다.\n2) 'EvalAI' 또는 'evalai-cli'를 골라 [작업 끝내기]를 누릅니다.\n3) EvalAI.exe를 다시 실행합니다.\n\n그래도 이 창이 뜨면 컴퓨터를 다시 시작해 보세요.`,'Warning');return}}
  rotateToken();/* 켤 때마다 새 암호 — 예전 암호가 새어 나갔어도 쓸모없게 */
- logToFile();cleanTmp();await update();serve(()=>setTimeout(openWin,300));setInterval(()=>update().catch(()=>{}),6*3600e3)}
+ logToFile();cleanTmp();await update();serve(()=>{if(!upd)setTimeout(openWin,300)});setInterval(()=>update().catch(()=>{}),6*3600e3)}
 /* v21: 예전 v16·v17 CLI 중계 기능(설치·시작 프로그램·evalai-cli:// 주소·짝짓기)은 뺐음. 예전 것이 이 컴퓨터에 있으면 켤 때 찾아서 지움 */
 const EXE=path.join(D,'evalai-cli.exe'),LOG=path.join(D,'bridge-log.txt'),SELF=process.execPath,{execFileSync}=require('child_process');
 const box=(t,icon='Information')=>{if(!WIN){console.log(t);return}try{const ps=`Add-Type -AssemblyName System.Windows.Forms;$f=New-Object System.Windows.Forms.Form -Property @{TopMost=$true;ShowInTaskbar=$false};[void][System.Windows.Forms.MessageBox]::Show($f,'${t.replace(/'/g,"''")}','통합 평가 도우미','OK','${icon}')`;execFileSync('powershell',['-NoProfile','-STA','-WindowStyle','Hidden','-EncodedCommand',Buffer.from(ps,'utf16le').toString('base64')],{windowsHide:true})}catch{}};
@@ -277,4 +310,4 @@ async function cleanupOld(){if(!WIN)return[];const found=[];
  if(a.some(x=>/^evalai-cli:/i.test(x)))return;/* 예전 주소 처리기로 불려도 아무것도 하지 않음 */
  if(a.includes('--uninstall')||a.includes('--cleanup')){await cleanupOld();return}
  if(a.includes('--foreground')||!WIN){rotateToken();cleanTmp();return serve()}/* macOS·리눅스, 또는 화면에 기록을 보며 실행(v24: 이때도 켤 때마다 새 암호) */
- return desktop()})();
+ return desktop(a.includes('--updated'))})();
