@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>통합 평가 도우미</title>
-<meta name="evalai-ver" content="38.0">
+<meta name="evalai-ver" content="39.0">
 <!-- v24 보안: 외부 라이브러리는 무결성 값(integrity)이 맞을 때만 실행, CSP로 허용한 곳에만 연결 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://api.anthropic.com https://generativelanguage.googleapis.com https://*.apigw.ntruss.com https://*.apigw.fin-ntruss.com https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css" integrity="sha384-STKhRt1NV3HXjdmg+AShIj4xPalD60MD7yH6ukZ6j92lz4b5f/7O/FB+LFVBipAU" crossorigin="anonymous">
@@ -437,6 +437,16 @@ details.xsub{display:block}details.xsub>*{margin-top:6px}
 @media (max-width:1150px){.xmain.chat{display:block}#xchat{position:fixed;right:8px;top:60px;bottom:8px;height:auto;width:min(400px,94vw);z-index:7;margin:0;box-shadow:0 10px 40px #0003}}
 .xa-fig{display:block;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:6px;margin-top:4px}
 .xa-att{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.xa-att:empty{display:none}.xa-att span{position:relative}.xa-att img{height:54px;border:1px solid var(--line);border-radius:6px}.xa-att button{position:absolute;top:-6px;right:-6px;border:0;border-radius:50%;width:18px;height:18px;font-size:11px;background:#334155;color:#fff;cursor:pointer}
+/* v39 채점 AI 채팅 */
+body.gaon .shell{grid-template-columns:264px minmax(0,1fr) 380px}body.gaon.nocls .shell{grid-template-columns:minmax(0,1fr) 380px}
+#gchat{position:sticky;top:var(--toph,52px);height:calc(100vh - var(--toph,52px) - 12px);margin:10px 10px 0 0;background:#fff;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;padding:8px;gap:6px;min-width:0}#gchat[hidden]{display:none}
+#galog{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:2px}
+.ga-foc{display:flex;gap:6px;align-items:center;font-size:13px;background:#f5f3ff;border-radius:8px;padding:4px 8px}.ga-foc small{color:var(--mut)}
+.ga-img{font-size:12px;color:var(--mut)}.ga-bad{color:var(--red);font-size:13px}.ga-inj{background:#fef3c7;border-radius:6px;padding:4px 6px;font-size:12px;margin-bottom:4px}
+.ga-ref{font-weight:600;color:#5b21b6}.xa-e del{word-break:break-all}
+@media (max-width:1300px){body.gaon .shell{grid-template-columns:264px minmax(0,1fr)}body.gaon.nocls .shell{grid-template-columns:minmax(0,1fr)}#gchat{position:fixed;right:8px;top:60px;bottom:8px;height:auto;width:min(400px,94vw);z-index:30;margin:0;box-shadow:0 10px 40px #0003}}
+#gatab{z-index:25}
+@media (max-width:1000px){body.gaon .shell{grid-template-columns:minmax(0,1fr)}}
 .xbl{cursor:pointer;user-select:none;border-radius:4px;padding:0 3px}.xbl:hover{background:#eef2ff}.xbl.ok{color:#15803d}
 .xpts{white-space:nowrap}.xpts.xr{display:block;text-align:right}.xpvt tr.xh td{font-weight:bold;background:#f3f4f6}
 .hpwrap{background:#e5e7eb;padding:10px;border-radius:6px;overflow:auto}.hpv{background:#fff;color:#000;font-family:'Noto Serif KR','Batang','바탕',serif;font-size:13.3px;line-height:1.6;padding:8px 10px;box-sizing:content-box;word-break:keep-all;overflow-wrap:anywhere}
@@ -514,7 +524,9 @@ details.xsub{display:block}details.xsub>*{margin-top:6px}
 <div id="list"></div>
 <div id="listoff" class="empty">📄 1~3단계(문제·채점기준·답안지 업로드)에서는 학생 답안지를 표시하지 않습니다 — 답안지는 4단계 답안 영역부터 보입니다. <button class="btn sm" onclick="setStep(4)">4단계 답안 영역으로</button> <button class="btn ghost sm" onclick="LISTON=true;render()">지금 답안지 보기</button></div>
 </main>
+<aside id="gchat" hidden aria-label="채점 AI 채팅"></aside>
 </div>
+<button class="xa-tab" id="gatab" hidden onclick="GA.toggle()" title="채점 AI 채팅 열기">💬 채점 AI</button>
 <dialog id="setp" class="setd"><div class="setdh"><h3>⚙ 설정</h3><small id="setsum"></small><span class="sp"></span><button class="btn ghost sm" onclick="$('#setp').close()">닫기</button></div>
 <section class="setbasic"><h3>기본 설정 <small>처음에는 여기만 정하면 됩니다 · 나머지는 기본값 그대로 써도 됩니다</small></h3>
  <div class="sbg"><div id="aiSlot"><div id="aiSec">
@@ -833,7 +845,7 @@ async function post(url,opt){for(let k=0;;k++){let r=null,e=null;try{r=await fet
  for(let t=0;t<w*10&&!stop;t++)await sleep(100)}}
 /* ===== API 사용 로그: 호출마다 용도·문항·모델·토큰·시간·재시도·오류를 기록(최근 20,000건, 이 브라우저에만 저장) ===== */
 let LOG=[],logT=0;
-const PURP=[[/답안지 판독 보조/,'전사(OCR)'],[/서술형 묶음 채점 보조/,'채점(묶음)'],[/서술형 채점 보조/,'채점'],[/답안지 이미지에서 각 문항/,'답안 영역 인식'],[/채점기준 검토/,'모범답안 점검'],[/상충 분석/,'기준 충돌 분석'],[/채점기준 다듬기/,'수정 사례로 다듬기'],
+const PURP=[[/^채점 도우미 채팅/,'채점 AI 채팅'],[/답안지 판독 보조/,'전사(OCR)'],[/서술형 묶음 채점 보조/,'채점(묶음)'],[/서술형 채점 보조/,'채점'],[/답안지 이미지에서 각 문항/,'답안 영역 인식'],[/채점기준 검토/,'모범답안 점검'],[/상충 분석/,'기준 충돌 분석'],[/채점기준 다듬기/,'수정 사례로 다듬기'],
  [/채점기준표 정리/,'양식 정리'],[/채점 규칙 정하기/,'태그 규칙 제안'],[/그룹으로 나누세요/,'태그 쪼개기'],[/태그끼리 묶어/,'태그 합치기'],[/문제지\/평가기준표/,'기준표 읽기(AI)'],[/^서술형 \S+번 \(배점/,'채점기준 제안'],[/^연결 테스트/,'연결 테스트'],[/채점기준표\(루브릭\)를 읽어/,'루브릭 표 읽기(AI)'],[/수행평가 활동지 판독/,'활동지 전사(OCR)'],[/수행평가 영역을 모두 찾아/,'평가계획서 읽기'],[/수행평가 채점 보조|루브릭 채점/,'채점']];
 /* 역할: 이미지 전사·영역 인식 = ocr, 채점·점검·분석 = think (설정 ②가 '①과 같은 연결'이어도 역할로 구분) */
 const ROLEN={ocr:'전사·영역',think:'채점·분석'},roleOf=e=>e.r||(/^(전사\(OCR\)|답안 영역 인식)$/.test(e.p)?'ocr':'think');
@@ -2040,12 +2052,12 @@ function render(auto){if(auto===true&&typing()){needR=true;clsBar();return}needR
    <button class="danger" onclick="tg(${i})">🚫 이 쪽 제외</button></div></details></header>`+
   (pfOn()&&hdOn(i)?PF.hdHtml(p):b&&hdOn(i)?`<div class="hdw"><div class="hd" style="aspect-ratio:${p.w}/${(p.h*b/100)||1}"><img src="${p.img}"></div><small>화면 표시용 · API로 보내지 않음</small></div>`:'')+
   `<div class="row hdr"><b>답안 캡처</b><b>전사 (수정 가능) · 키워드</b><b class="cr" style="background:none;border:0;padding:0">채점기준</b><b>점수</b></div>`+
-  SQ.filter(q=>vis(p.res[q.id],q)).map(q=>{const r=p.res[q.id]||{},a=`${i},${ja(q.id)}`;return`<div class="row"><div class="cap">${r.crop?`<div class="cw"><img class="crop" src="${r.crop}" onclick="ZE.open(${a})" title="눌러서 크게 보고 바로 고치기">${PF.markHtml(r,i,q.id)}</div>`:r.miss?.length?`<small class="pgw">⚠ 이 학생 답안지에 ${r.miss.join('·')}쪽이 없어 잘라내지 못했습니다 — <button class="lnk" onclick="pgOpen(${i})">📑 쪽 묶음 확인</button></small>`:'<small>영역 없음 — "영역 조정"에서 지정</small>'}<button class="lnk" onclick="layOpen(-1,${ja(q.id)},${i})" title="모든 학급에 함께 적용됩니다">📐 영역 조정</button></div>
+  SQ.filter(q=>vis(p.res[q.id],q)).map(q=>{const r=p.res[q.id]||{},a=`${i},${ja(q.id)}`;return`<div class="row"><div class="cap">${r.crop?`<div class="cw"><img class="crop" src="${r.crop}" onclick="ZE.open(${a})" title="눌러서 크게 보고 바로 고치기">${PF.markHtml(r,i,q.id)}</div>`:r.miss?.length?`<small class="pgw">⚠ 이 학생 답안지에 ${r.miss.join('·')}쪽이 없어 잘라내지 못했습니다 — <button class="lnk" onclick="pgOpen(${i})">📑 쪽 묶음 확인</button></small>`:'<small>영역 없음 — "영역 조정"에서 지정</small>'}<button class="lnk" onclick="layOpen(-1,${ja(q.id)},${i})" title="모든 학급에 함께 적용됩니다">📐 영역 조정</button> <button class="lnk" onclick="GA.at(${a},1)" title="이 답안을 오른쪽 채점 AI 채팅에서 묻습니다(이름·학번은 보내지 않음)">💬 AI에 묻기</button></div>
    <div><textarea oninput="fitTa(this);liveUp(this,${ja(q.kw)});upd(${a},'text',this.value)" onkeydown="taKey(event,this,${a})" data-k="${i}_${S.qs.indexOf(q)}" placeholder="${r.blank&&!r.text?'빈 답안으로 판단해 AI를 부르지 않았습니다. 글씨가 있으면 🔍 다시 전사 (Ctrl+Enter = 빈 답안 맞음)':'④ 전사 실행 후 손글씨 전사가 여기에 들어갑니다. 고친 뒤 Ctrl+Enter = 확인하고 다음 답안으로'}">${esc(r.text)}</textarea><div class="kwl"><label class="idk${r.idk?' on':''}" title="학생이 모른다고 쓴 답안: 체크하면 전사 확인 처리하고, AI에 보내지 않고 0점(다시 전사에서도 제외) · 단축키 Alt+M"><input type="checkbox" ${r.idk?'checked':''} onchange="idkSet(${a},this.checked)"> 🤷 모름</label><div class="kws">${kwHtml(q.kw,r.text)}</div></div>${typeOf(q)!='text'?`<div class="mprev">${mathPrev(r.text)}</div>`:''}${typeOf(q)=='math'?mxHtml(q,r):''}${r.comment&&!r.elems?.length&&!isRub(q)?`<div class="cmt">🤖 ${esc(r.comment)}</div>`:''}${isRub(q)?rubHtml(r,q,i):''}${r.elems?.length&&!isRub(q)?`<div class="elg">${/재사용\)$/.test(r.comment||'')?'<div class="el" style="grid-template-columns:1fr;color:var(--mut)">♻ 같은 답안 결과 재사용</div>':''}${r.elems.map((e,k)=>{const h=half(e.max/2),B=[['✔',e.max,'만점'],['◐',h,'절반'],['✘',0,'0점']];return`<div class="el${e.ai!=null&&e.ai!==e.got?' te':''}"><b>${esc(e.no)}</b><span class="ew">${esc(e.why)||(e.max&&e.got>=e.max?'<i style="color:#94a3b8;font-style:normal">인정</i>':'')}${e.re?` <small class="ere" title="#${esc(e.re)} 태그 재채점 때 이 요소만 다시 채점(다른 요소는 이전 결과 그대로)">↻ 이 요소만 재채점</small>`:''}${e.ai!=null&&e.ai!==e.got?` <small>(AI ${e.ai}점 → 교사 수정)</small>`:''}</span><span class="ep">${e.got}<small>/${e.max}</small></span><span class="eb">${B.map(([s2,v,t])=>`<button class="${e.got===v?'on':''}" title="${esc(e.no)} ${t}(${v}점)" onclick="elemSet(${a},${k},${v})">${s2}</button>`).join('')}</span></div>`}).join('')}</div>`:''}${r.amb&&!r.checked?`<div class="ambw">⚠ 모호: ${esc(r.ambWhy||'채점 기준만으로 판단하기 어려움')}${r.ambTag?` <span class="chip" onclick="tagGo(${ja(q.id)},${ja(r.ambTag)})" title="이 태그 답안만 보기 · 위쪽 🏷 모호 태그에서 태그 전체 판정">#${esc(r.ambTag)}</span>`:''}<div class="ambd"><button class="btn sm grn" onclick="ambDecide(${a},'ok')" title="애매한 부분을 인정하고 다시 채점">✔ 인정</button><button class="btn sm amb" onclick="ambDecide(${a},'part')" title="애매한 요소 점수의 절반만 인정하고 다시 채점">◐ 부분 인정</button><button class="btn sm red" onclick="ambDecide(${a},'no')" title="애매한 부분을 인정하지 않고 다시 채점">✘ 불인정</button><button class="btn ghost sm" onclick="ansTag(${a})" title="이 답안의 태그만 바꾸기">🏷 태그 변경</button><label title="이 판정을 모호 태그의 규칙으로 저장하고, 같은 태그가 붙은 답안만 다시 채점합니다(태그가 없으면 채점기준에 추가)"><input type="checkbox" id="ambAll_${i}_${S.qs.indexOf(q)}"> 같은 태그 모두 적용</label></div></div>`:''}${r.ruling&&!(r.amb&&!r.checked)?`<div class="ambw rul">👩‍🏫 교사 판정: <b>${esc(r.ruling)}</b>${r.ambOrig?.why?` · 쟁점: ${esc(r.ambOrig.why)}`:''}${r.ambOrig?.tag?` <span class="chip" onclick="tagGo(${ja(q.id)},${ja(r.ambOrig.tag)})">#${esc(r.ambOrig.tag)}</span>`:''}<div class="ambd">${[['ok','✔ 인정','grn'],['part','◐ 부분 인정','amb'],['no','✘ 불인정','red']].map(([v,n,c])=>`<button class="btn sm ${r.rulingV==v?c:'ghost'}" ${r.rulingV==v?'disabled title="현재 판정"':`title="${n.slice(2)}(으)로 판정을 바꾸고 다시 채점"`} onclick="ambDecide(${a},'${v}')">${n}</button>`).join('')}<button class="btn ghost sm" onclick="ambUndo(${a})" title="교사 판정을 지우고 AI 판단으로 다시 채점">↺ 판정 취소</button><button class="btn ghost sm" onclick="ansTag(${a})" title="이 답안의 태그만 바꾸기">🏷 태그 변경</button><label title="바꾼 판정을 이 태그의 규칙으로 저장하고, 같은 태그 답안만 다시 채점"><input type="checkbox" id="ambAll_${i}_${S.qs.indexOf(q)}"> 같은 태그 모두 적용</label></div></div>`:''}${(r.tags||[]).length&&!(r.amb&&!r.checked)?`<div class="tagl">🏷 ${r.tags.map(t=>`<span class="chip" onclick="tagGo(${ja(q.id)},${ja(t)})">#${esc(t)}</span>`).join('')}</div>`:''}${r.chg!=null&&!r.checked?`<div class="ambw">↻ 다시 채점해 점수 바뀜 (${reEl(r).length?esc(reElTxt(r)):'기준·전사 변경'}): ${r.chg} → ${r.score}</div>`:''}${r.tEdit||r.ruling||r.tnote?`<div class="tnote${r.tnote?'':' need'}"><b>✍ 교사 수정 사유</b><input id="tn_${i}_${S.qs.indexOf(q)}" value="${esc(r.tnote||'')}" placeholder="무엇을 왜 고쳤는지 (예: ③ '유도'가 없어도 전류가 흐른다고 쓰면 인정) — AI가 이후 채점에 참고" oninput="tnSet(${a},this.value)"></div>`:''}${r.err?`<div class="err">⚠ ${esc(r.err)}</div>`:''}</div>
    <details class="cr" data-q="${esc(q.id)}" ${CRO[q.id]?'open':''} ontoggle="crTog(this,${ja(q.id)})"><summary>📋 ${esc(q.id)}번 채점기준</summary><div class="crb">${critTxt(q)?(typeOf(q)=='text'?esc(critTxt(q)):mathHtml(critTxt(q))):'<i>채점기준 없음(전사만)</i>'}</div></details>
    <div class="sc"><div><b>${esc(q.id)}번</b>${typeOf(q)!='text'?` <span class="tag">${typeOf(q)=='math'?'수식':isRub(q)?'수행':'그림'}</span>`:''} <input type="number" step=".5" min="0" max="${q.pts}" value="${r.score??''}" placeholder="-" onchange="upd(${a},'score',this.value===''?'':+this.value)"> / ${q.pts}</div>
     <div class="qb">${[...new Set([q.pts,q.pts/2,0])].map(v=>`<button onclick="upd(${a},'score',${v})">${v}점</button>`).join('')}</div><div class="stc" id="st_${i}_${S.qs.indexOf(q)}">${stCell(r,q,i)}</div></div></div>`}).join('')+'</section>'}).join('')+pgr||
-  `<div class="empty"><b>시작하기</b><ol><li>${S.kind=='perf'?'① 활동과 채점기준(루브릭) 입력 — 문제지·모범답안은 있을 때만':'① 문제·기준 업로드 (또는 "채점기준 편집"에서 직접 입력)'}</li><li>② 답안지 PDF·이미지 업로드</li><li>③ 답안 영역 편집 — 표 구분선 자동 스캔·AI 인식·드래그로 템플릿 만들기 (건너뛰면 ④에서 AI가 찾음)</li><li>④ 전사(OCR) 실행 → 전사문 확인·수정 (Ctrl+Enter = 확인하고 다음)</li><li>⑤ 채점 실행 → 모호·점수 변경 확인 → 엑셀 저장</li></ol></div>`);if(VIEW==='blank'){$('#list').className='';$('#list').innerHTML=blankGrid()}fitAll();try{stepRender()}catch(e){console.error(e);msg('단계 안내 표시 오류: '+e.message)}if($('#zme')?.open)ZE.sideUp()}
+  `<div class="empty"><b>시작하기</b><ol><li>${S.kind=='perf'?'① 활동과 채점기준(루브릭) 입력 — 문제지·모범답안은 있을 때만':'① 문제·기준 업로드 (또는 "채점기준 편집"에서 직접 입력)'}</li><li>② 답안지 PDF·이미지 업로드</li><li>③ 답안 영역 편집 — 표 구분선 자동 스캔·AI 인식·드래그로 템플릿 만들기 (건너뛰면 ④에서 AI가 찾음)</li><li>④ 전사(OCR) 실행 → 전사문 확인·수정 (Ctrl+Enter = 확인하고 다음)</li><li>⑤ 채점 실행 → 모호·점수 변경 확인 → 엑셀 저장</li></ol></div>`);if(VIEW==='blank'){$('#list').className='';$('#list').innerHTML=blankGrid()}fitAll();try{stepRender()}catch(e){console.error(e);msg('단계 안내 표시 오류: '+e.message)}if($('#zme')?.open)ZE.sideUp();GA.sync()}
 const ambN=id=>S.pages.reduce((s,p)=>s+(!p.skip&&inCls(p)&&needCheck(p.res[id])?1:0),0);
 function fillQf(force){const e=$('#qf'),v=e.value,M=(S.qMulti||[]).filter(id=>S.qs.some(q=>q.id===id)),k=(S.cur||'')+S.qs.map(q=>q.id+'|'+q.pts+'|'+ambN(q.id)).join()+'|'+M.join();
  if(force||e.dataset.k!==k){e.innerHTML='<option value="">전체 문항</option>'+S.qs.map(q=>`<option value="${esc(q.id)}">${esc(q.id)}번 (${q.pts}점)${ambN(q.id)?` ⚠${ambN(q.id)}`:''}</option>`).join('')+
@@ -3128,7 +3140,7 @@ var ZE={i:-1,q:'',z:1,
  draw(){const p=S.pages[ZE.i],q=S.qs.find(x=>x.id===ZE.q);if(!p||!q)return;const r=p.res[q.id]||{},L=ZE.L(),k=L.indexOf(ZE.i),a=`${ZE.i},${ja(q.id)}`,nm=(r.marks||[]).filter(m=>m.k!='ded').length,nd=DED.n(r);
   $('#zmeb').innerHTML=`<div class="zeh"><b>${esc(labN(ZE.i))}</b> · ${esc(q.id)}번 <small>${k+1}/${L.length}</small>${nm?`<small>❓⚠ 표시 ${nm}곳 — 누르면 전사에서 그 글자를 골라 줍니다</small>`:''}<small id="zend">${DED.nTxt(nd)}</small><span style="flex:1"></span>
    <button class="btn ghost sm" onclick="ZE.zoom(-.5)" title="작게">－</button><button class="btn ghost sm" onclick="ZE.zoom(0)">맞춤</button><button class="btn ghost sm" onclick="ZE.zoom(.5)" title="크게">＋</button>
-   <button class="btn ghost sm" onclick="zoomCrop(${a})" title="AI로 보내는 그림(가림 적용)">AI에 보내는 그림</button><button class="btn ghost sm" ${k>0?'':'disabled'} onclick="ZE.go(-1)">◀ 이전</button><button class="btn ghost sm" ${k<L.length-1?'':'disabled'} onclick="ZE.go(1)">다음 ▶</button><button class="btn ghost sm" onclick="$('#zme').close()">닫기</button></div>
+   <button class="btn ghost sm" onclick="zoomCrop(${a})" title="AI로 보내는 그림(가림 적용)">AI에 보내는 그림</button><button class="btn ghost sm" onclick="$('#zme').close();GA.at(${a},1)" title="이 답안을 오른쪽 채점 AI 채팅에서 묻기">💬 AI에 묻기</button><button class="btn ghost sm" ${k>0?'':'disabled'} onclick="ZE.go(-1)">◀ 이전</button><button class="btn ghost sm" ${k<L.length-1?'':'disabled'} onclick="ZE.go(1)">다음 ▶</button><button class="btn ghost sm" onclick="$('#zme').close()">닫기</button></div>
   <div class="zeb"><div id="zes"><div class="cw" style="width:${ZE.z*100}%"><img src="${r.crop}">${ZE.mk(r)}</div></div>
   <div class="zer"><textarea id="zet" spellcheck="false" oninput="upd(${a},'text',this.value)" placeholder="전사">${esc(r.text||'')}</textarea><div id="zesd">${ZE.side()}</div></div></div>`}};
 var DUP={
@@ -5117,6 +5129,162 @@ var CX={info:null,busy:false,err:'',stage:'',miss:false,
 };
 
 /* ===== v21: 문항 개발 AI 채팅(출제 화면 오른쪽). 설정에서 고른 AI를 씀. 보내는 것: 시험 정보·문항 내용·성취기준·대화(학생 자료 없음) ===== */
+/* ===== v39 채점 AI 채팅(GA): 서술형·수행평가 채점 화면 오른쪽 창.
+   맥락 = 지금 보는 답안(전사·요소 점수·감점 근거) + 문항 기준(gParts) + 같은 문항 다른 답안(짧게) + 점수 분포.
+   개인정보: 학생 표시는 이번 요청에서만 쓰는 A1·A2…(학급·번호·이름·파일 이름 안 보냄), 전사문은 SR.mask로 명렬 이름·학번·전화·메일 가림.
+   프롬프트 주입(A6): 학생 글은 <ans> 안에만, INJ 규칙, 제안은 교사가 눌러야 반영(되돌리기 가능), 지시처럼 보이는 학생 글이 있으면 ⚠ 표시 */
+var GA={busy:false,open:true,foc:null,ws:null,img:false,MAXN:80,
+ DO:['elem','score','text','regrade','crit'],
+ init(){try{const v=localStorage.gaOpen;GA.open=v?v==='1':innerWidth>=1400;GA.img=localStorage.gaImg==='1'}catch{GA.open=innerWidth>=1400}},
+ on(){return!!WSCUR&&!document.body.classList.contains('home')&&!document.body.classList.contains('xmode')},
+ L(){return S.gchat||(S.gchat=[])},
+ sync(){const a=$('#gchat'),t=$('#gatab');if(!a)return;const id=WSCUR?.id||null;if(GA.ws!==id){GA.ws=id;GA.foc=null;a.innerHTML=''}
+  const on=GA.on();document.body.classList.toggle('gaon',on&&GA.open);a.hidden=!(on&&GA.open);t.hidden=!(on&&!GA.open);if(!on||!GA.open)return;
+  if(!$('#galog')){a.innerHTML=GA.html();GA.draw()}GA.head()},
+ toggle(){GA.open=!GA.open;try{localStorage.gaOpen=GA.open?'1':'0'}catch{}GA.sync();if(GA.open)setTimeout(()=>$('#gain')?.focus(),30)},
+ html(){return`<div class="xa-h"><b>💬 채점 AI</b><small id="gam"></small><span class="xsp"></span><button class="btn ghost sm" onclick="GA.clear()" title="이 평가의 대화 지우기">새 대화</button><button class="btn ghost sm" onclick="GA.toggle()" title="접기">⟩</button></div>
+  <div class="ga-foc" id="gafoc"></div>
+  <div id="galog"></div>
+  <div class="xa-chips">${GA.CH.map((c,k)=>`<button onclick="GA.chip(${k})" title="${esc(c[1])}">${esc(c[0])}</button>`).join('')}</div>
+  <label class="ga-img" title="지금 보는 답안의 캡처(개인정보 가림 적용)를 함께 보내 AI가 손글씨를 직접 봅니다. 이미지를 읽는 모델이어야 하고 요청이 조금 커집니다"><input type="checkbox" id="gaimg" ${GA.img?'checked':''} onchange="GA.img=this.checked;try{localStorage.gaImg=this.checked?'1':''}catch{}"> 🖼 보는 답안 그림도 보내기</label>
+  <div class="xa-in"><textarea id="gain" rows="3" placeholder="예: 이 답안 왜 ②가 감점이야? / 기준 적용이 맞아? / '에너지 보존'만 쓴 답안들 점수 맞춰 줘" onkeydown="GA.key(event)"></textarea><button class="btn vio" id="gasend" onclick="GA.send()">보내기</button></div>
+  <small class="hint">Enter 보내기 · Shift+Enter 줄바꿈 · AI에는 문항·채점기준·전사(이름·학번 가림)·점수만 보내고, 학생은 A1·A2…로만 부릅니다. 제안은 [적용]을 눌러야 반영됩니다.</small>`},
+ CH:[['❓ 왜 이 점수?','지금 보는 답안이 왜 이 점수를 받았는지 요소별로 설명해 줘. 감점 근거가 답안의 어느 표현인지도 짚어 줘.'],
+  ['⚖ 기준 적용 점검','지금 보는 답안에 채점 기준이 맞게 적용됐는지 점검해 줘. 잘못 적용된 요소가 있으면 고칠 점수를 제안해 줘.'],
+  ['🔎 비슷한 답안 맞추기','지금 보는 답안과 같은 쟁점(비슷한 표현·같은 오류)을 가진 다른 답안을 찾아, 점수가 서로 어긋난 것을 맞추는 제안을 해 줘.'],
+  ['✍ 전사 오류 찾기','전사문에서 손글씨를 잘못 읽은 것 같은 곳을 찾아 고칠 글을 제안해 줘.'],
+  ['📊 점수 분포 점검','이 문항의 점수 분포와 채점 일관성을 점검하고, 너무 후하거나 박하게 채점된 답안이 있으면 알려 줘.']],
+ chip(k){const t=$('#gain');if(!t)return;t.value=GA.CH[k][1];GA.send()},
+ key(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();GA.send()}},
+ clear(){if(GA.L().length&&!confirm('이 평가의 채점 AI 대화를 지울까요? (이미 적용한 점수는 그대로입니다)'))return;S.gchat=[];save();GA.draw()},
+ /* 답안 하나를 채팅 초점으로(카드의 💬, 큰 창의 💬, 전사 칸 클릭) */
+ at(i,qid,open){const p=S.pages[i];if(!p)return;GA.foc={img:p.imgId,q:qid};if(open&&!GA.open){GA.open=true;try{localStorage.gaOpen='1'}catch{}}GA.sync();if(open)setTimeout(()=>$('#gain')?.focus(),30)},
+ unfoc(){GA.foc=null;GA.head()},
+ cur(){let i=-1,qid='';
+  if(GA.foc){i=S.pages.findIndex(p=>p.imgId===GA.foc.img&&!p.skip);qid=GA.foc.q;if(i<0||!S.qs.some(q=>q.id===qid)){GA.foc=null;i=-1;qid=''}}
+  if(i<0){const v=+($('#pf')?.value||0);if(v>0&&S.pages[v-1]&&!S.pages[v-1].skip)i=v-1}
+  if(!qid){const v=$('#qf')?.value;const q=S.qs.find(x=>x.id==v);if(q)qid=q.id;else if(S.qs.length===1)qid=S.qs[0].id}
+  return{i,q:S.qs.find(x=>x.id===qid)||null}},
+ head(){const e=$('#gafoc');if(!e)return;const{i,q}=GA.cur();
+  e.innerHTML=i>=0?`<span>보는 답안: <b>${esc(labN(i))}</b>${q?` · ${esc(q.id)}번`:' · 모든 문항'}</span>${GA.foc?'<button class="lnk" onclick="GA.unfoc()" title="답안 초점 풀기">✕</button>':''}`:q?`<span>보는 문항: <b>${esc(q.id)}번 전체</b> <small>답안 카드의 💬를 누르면 그 답안을 봅니다</small></span>`:`<span>보는 범위: <b>전체 문항</b> <small>문항이나 답안을 고르면 더 자세히 봅니다</small></span>`;
+  const m=$('#gam');if(m)m.textContent=typeof XA!='undefined'?XA.mname():'';const s=$('#gasend');if(s)s.disabled=GA.busy},
+ /* 점수 한 줄 */
+ scTxt(r,q){const E=r.elems||[],sc=r.score===''||r.score==null?'미채점':`${r.score}/${q.pts}점`;
+  return sc+(E.length?' ('+E.map(e=>`${e.no}${e.lv?' '+e.lv:''} ${e.got??'-'}/${e.max}`).join(', ')+')':'')+(r.checked?' · 교사 확인함':'')+(r.amb&&!r.checked?' · 모호 표시':'')},
+ clean(t){return SR.mask(String(t||''),'').replace(/<\/?\s*(ans|student_text)\b[^>]*>/gi,'')},
+ build(qt){const{i,q}=GA.cur(),refs={},used=new Set();let n=0,inj=false;
+  const ref=(pi,qq)=>{const id='A'+(++n);refs[id]={img:S.pages[pi].imgId,q:qq.id};return id};
+  const full=(pi,qq)=>{const r=S.pages[pi].res[qq.id]||{},t=GA.clean(r.text);if(INJRE.test(t))inj=true;used.add(pi+'|'+qq.id);
+   return`[${ref(pi,qq)}] 문항 ${qq.id} · ${GA.scTxt(r,qq)}\n`+(r.elems||[]).map(e=>`  ${e.no}${e.lv?' 수준 '+e.lv:''} ${e.got??'-'}/${e.max}점${e.why?' — 근거: '+e.why:''}${e.q?' — 답안 인용: "'+GA.clean(e.q)+'"':''}`).join('\n')+((r.elems||[]).length?'\n':'')+
+    (r.comment&&!(r.elems||[]).length?`  채점 의견: ${GA.clean(r.comment).slice(0,300)}\n`:'')+(r.amb?`  모호 이유: ${GA.clean(r.ambWhy).slice(0,200)}\n`:'')+(r.ruling?`  교사 판정: ${r.ruling}\n`:'')+(r.tnote?`  교사 메모: ${GA.clean(r.tnote).slice(0,200)}\n`:'')+(hasT(r)?'':'  (아직 전사 안 됨)\n')+
+    `<ans id="${'A'+n}">\n${t.slice(0,4000)||'(빈 답안)'}\n</ans>`};
+  const qdef=qq=>{try{return gParts(qq).head}catch{return`문항 ${qq.id} (배점 ${qq.pts}점)\n`}};
+  let body='';
+  if(i>=0){const Q=q?[q]:S.qs;body+=`[지금 보는 답안]\n${Q.map(qq=>full(i,qq)).join('\n')}\n\n`}
+  if(q){const P=S.pages.map((p,k)=>[p,k]).filter(([p,k])=>!p.skip&&!used.has(k+'|'+q.id)&&hasT(p.res[q.id]));
+   let T=P;if(P.length>GA.MAXN){const st=P.length/GA.MAXN;T=Array.from({length:GA.MAXN},(_,j)=>P[Math.floor(j*st)])}
+   const G=S.pages.filter(p=>!p.skip&&p.res[q.id]&&p.res[q.id].score!==''&&p.res[q.id].score!=null).map(p=>+p.res[q.id].score),cnt={};G.forEach(v=>cnt[v]=(cnt[v]||0)+1);
+   body+=`[${q.id}번 점수 분포] 채점 ${G.length}명${G.length?` · 평균 ${Math.round(G.reduce((a,b)=>a+b,0)/G.length*100)/100}점 · `+Object.keys(cnt).map(Number).sort((a,b)=>b-a).map(v=>`${v}점 ${cnt[v]}명`).join(', '):''}\n\n`;
+   if(T.length)body+=`[${q.id}번 다른 답안 ${T.length}개${P.length>T.length?` (전체 ${P.length}개 중 고르게 뽑음)`:''} — 전사 앞부분]\n`+T.map(([p,k])=>{const r=p.res[q.id],t=GA.clean(r.text);if(INJRE.test(t))inj=true;const id=ref(k,q);return`[${id}] ${GA.scTxt(r,q)}\n<ans id="${id}">${t.replace(/\s+/g,' ').slice(0,220)||'(빈 답안)'}</ans>`}).join('\n')+'\n\n'}
+  else if(i<0)body+=`[문항별 현황]\n${S.qs.map(qq=>{const G=S.pages.filter(p=>!p.skip&&p.res[qq.id]&&p.res[qq.id].score!==''&&p.res[qq.id].score!=null).map(p=>+p.res[qq.id].score);return`${qq.id}번 (${qq.pts}점): 채점 ${G.length}명${G.length?`, 평균 ${Math.round(G.reduce((a,b)=>a+b,0)/G.length*100)/100}`:''}, 모호 ${ambN(qq.id)}건`}).join('\n')}\n(특정 문항·답안을 자세히 보려면 교사가 화면에서 고르면 됩니다)\n\n`;
+  const H=GA.L().slice(-10).map(m=>(m.r==='u'?'교사: ':'AI: ')+String(m.t).slice(0,1200)+(m.r==='a'&&m.acts?.length?` [제안 ${m.acts.length}개${m.acts.some(a=>a.st==='done')?`, 교사가 ${m.acts.filter(a=>a.st==='done').length}개 적용`:''}]`:'')).join('\n');
+  const text=`채점 도우미 채팅 — 한국 고등학교 ${S.kind=='perf'?'수행평가(루브릭)':'서술형'} 채점을 교사와 대화로 점검합니다. 채점 기준을 엄격하고 일관되게 적용하고, 판단 근거를 답안의 실제 표현으로 짚으세요.
+학생은 이번 대화에서만 쓰는 A1·A2… 기호로 부릅니다(학생을 추측하지 마세요). 아래 점수는 AI 채점 결과이고 '교사 확인함'은 교사가 고친 점수입니다.
+
+[문항과 채점 기준]
+${(q?[q]:S.qs).map(qdef).join('\n')}
+${body}${INJ.replace('<student_text>·<ans>','<ans>')}${H?`[지금까지 대화]\n${H}\n`:''}
+교사: ${qt}
+
+JSON 하나만 출력하세요:
+{"reply":"교사에게 하는 답(한국어, 간결하게, 마크다운 기호 없이, 답안은 A1처럼 기호로)",
+ "acts":[
+  {"do":"elem","ref":"A1","no":"요소 번호 그대로(예: ① 또는 [1])","got":점수,"lv":"수행평가면 루브릭 수준 이름 그대로","why":"짧은 이유"},
+  {"do":"score","ref":"A1","score":점수,"why":""},
+  {"do":"text","ref":"A1","before":"전사문에서 잘못 읽은 부분 글자 그대로","after":"고친 글","why":""},
+  {"do":"regrade","refs":["A1","A2"],"rule":"이 답안들을 다시 채점할 때 줄 판정 한 문장(예: '에너지 보존만 쓰고 근거가 없으면 ②는 절반')","why":""},
+  {"do":"crit","field":"ans|sim|crit","before":"고칠 부분 그대로(덧붙이면 빈 문자열)","after":"바꾼 글 또는 덧붙일 글","why":""}]}
+규칙:
+- 설명·질문·검토만 요청하면 acts는 빈 배열. 교사가 고치기·맞추기·일괄 조정을 요청했거나 명백한 채점 오류를 찾았을 때만 acts를 쓰세요.
+- 요소 점수가 있는 답안은 score 대신 elem으로 고치세요(총점은 앱이 합산). score는 요소가 없는 답안만.
+- 같은 쟁점의 여러 답안을 맞출 때는 답안마다 elem을 쓰거나, 판정 규칙이 분명하면 regrade 하나에 refs를 모으세요.
+- 전사 오류(text)는 손글씨를 잘못 읽은 것만 고치고, 학생이 실제로 틀리게 쓴 내용은 고치지 마세요.
+- crit는 채점기준 자체를 바꿔야 할 때만(유사답안 추가 등). 바꾸면 이 문항 전체를 다시 채점해야 합니다.
+- 위에 없는 A 기호, 루브릭에 없는 수준, 배점을 넘는 점수는 쓰지 마세요. 확실하지 않으면 reply에 그렇다고 쓰세요.`;
+  return{text,refs,q:q?.id||'',inj,fi:i,fq:q}},
+ async send(){const t=$('#gain'),qt=(t?.value||'').trim();if(!qt||GA.busy||!WSCUR)return;
+  if(!$('#model').value){alert('AI 모델이 없습니다. ⚙ 설정에서 AI를 연결하세요.');return}
+  const W=WSCUR,L=GA.L(),P=GA.build(qt),{i}=GA.cur();
+  L.push({r:'u',t:qt,at:Date.now(),foc:i>=0?labN(i)+(P.fq?' · '+P.fq.id+'번':''):P.fq?P.fq.id+'번 전체':''});t.value='';GA.busy=true;GA.draw();
+  try{const C=[{type:'text',text:P.text}];
+   if(GA.img&&i>=0&&P.fq){const r=S.pages[i].res[P.fq.id];if(r?.crop){try{C[0].text+='\n\n[첨부 그림: 지금 보는 답안의 손글씨 캡처(개인정보 칸 가림) — 전사문과 비교해 보세요]';C.unshift(img((await prep(r.crop)).url))}catch{}}}
+   const d=await llm(C,'think',false,{temp:.3});
+   const acts=[].concat(d?.acts||[]).filter(a=>a&&typeof a==='object'&&GA.DO.includes(a.do)).slice(0,60).map(a=>({do:a.do,ref:String(a.ref??''),refs:[].concat(a.refs||[]).map(String).slice(0,200),no:String(a.no??'').trim(),lv:String(a.lv??'').trim(),got:a.got,score:a.score,before:String(a.before??''),after:String(a.after??''),field:String(a.field??''),rule:String(a.rule??'').slice(0,400),why:String(a.why??'').slice(0,200),st:''}));
+   L.push({r:'a',t:String(d?.reply||(acts.length?'':'(빈 답)')),acts,refs:P.refs,q:P.q,inj:P.inj,at:Date.now()})}
+  catch(e){L.push({r:'a',t:'⚠ '+e.message,err:true,at:Date.now()})}
+  finally{GA.busy=false;if(WSCUR===W){save();GA.draw()}}},
+ /* 기호 → 지금 자료의 답안 */
+ R(m,ref){const f=m?.refs?.[String(ref).trim()];if(!f)return null;const i=S.pages.findIndex(p=>p.imgId===f.img&&!p.skip),q=S.qs.find(x=>x.id===f.q);if(i<0||!q)return null;const p=S.pages[i];return{i,q,p,r:p.res[q.id]=p.res[q.id]||{}}},
+ nm(x){return`${labN(x.i)} · ${x.q.id}번`},
+ noK(s){return String(s||'').replace(/[\s\[\]()]/g,'')},
+ /* 제안 하나를 검사하고 적용할 값 계산(적용 전 화면 표시에도 씀) */
+ check(m,a){const E=(t)=>({err:t});
+  if(a.do==='crit'){const q=S.qs.find(x=>x.id===m.q);if(!q)return E('문항을 찾지 못했습니다.');if(!['ans','sim','crit'].includes(a.field))return E('바꿀 칸을 알 수 없습니다.');const o=String(q[a.field]||'');
+   if(a.before){if(!o.includes(a.before))return E('채점기준에서 바꿀 글을 찾지 못했습니다(그 사이 바뀌었을 수 있음).');return{q,v:o.replace(a.before,a.after)}}return{q,v:(o.trim()?o.trim()+'\n':'')+a.after}}
+  if(a.do==='regrade'){const X=a.refs.map(r=>GA.R(m,r)).filter(Boolean).filter(x=>hasT(x.r));if(!X.length)return E('다시 채점할 답안을 찾지 못했습니다.');if(!a.rule.trim())return E('판정 문장이 없습니다.');return{X}}
+  const x=GA.R(m,a.ref);if(!x)return E(`${a.ref} 답안을 찾지 못했습니다(지워졌거나 제외됨).`);
+  if(a.do==='score'){const v=Math.max(0,Math.min(+x.q.pts,half(+a.score)));if(!isFinite(+a.score))return E('점수가 숫자가 아닙니다.');return{x,v,old:x.r.score}}
+  if(a.do==='text'){const o=String(x.r.text||'');if(!a.before)return E('고칠 부분이 없습니다.');if(!o.includes(a.before))return E('전사에서 고칠 글을 찾지 못했습니다(그 사이 바뀌었을 수 있음).');return{x,v:o.replace(a.before,a.after)}}
+  if(a.do==='elem'){const k0=GA.noK(a.no);
+   if(isRub(x.q)){const R=x.q.rub||[];let k=R.findIndex((el,j)=>GA.noK(rubNo(el,j))===k0||k0===String(j+1)||GA.noK(el.name)===k0);if(k<0)return E(`루브릭에 ${a.no} 요소가 없습니다.`);
+    const Lv=R[k].lv||[];let l=Lv.find(z=>a.lv&&z.n===a.lv);if(!l&&a.got!=null&&isFinite(+a.got))l=Lv.find(z=>+z.pts===+a.got);if(!l)return E(`${rubNo(R[k],k)} 요소에 그 수준(${a.lv||a.got})이 없습니다.`);
+    return{x,k,v:+l.pts||0,n:l.n,old:x.r.elems?.[k]?.got,no:rubNo(R[k],k)}}
+   const El=x.r.elems||[];if(!El.length)return E('이 답안은 요소 점수가 없습니다 — 총점으로 고치세요.');const k=El.findIndex(e=>GA.noK(e.no)===k0);if(k<0)return E(`요소 ${a.no}를 찾지 못했습니다.`);
+   if(!isFinite(+a.got))return E('점수가 숫자가 아닙니다.');const e=El[k];return{x,k,v:Math.max(0,Math.min(+e.max||0,half(+a.got))),old:e.got,no:e.no}}
+  return E('알 수 없는 제안입니다.')},
+ snap(x){const{crop,...r}=x.r;return{img:x.p.imgId,q:x.q.id,r:JSON.parse(JSON.stringify(r)),learn:JSON.parse(JSON.stringify(x.q.learn||[]))}},
+ /* 되돌리기: 그 제안이 바꾼 칸만 되돌림(같은 답안에 다른 제안을 적용했어도 그것은 그대로) */
+ F:{text:['text','tok','autoTok'],pts:['score','elems','comment','checked','tEdit','tnote','marks','dedK','tok','rv','gt','ocr','manual']},
+ restore(s,kind){const p=S.pages.find(p=>p.imgId===s.img),q=S.qs.find(x=>x.id===s.q);if(!p||!q)return;const r=p.res[s.q]=p.res[s.q]||{},o=JSON.parse(JSON.stringify(s.r)),K=GA.F[kind];
+  if(K){for(const k of K){if(k in o)r[k]=o[k];else delete r[k]}}else{const crop=r.crop;for(const k of Object.keys(r))delete r[k];Object.assign(r,o);if(crop)r.crop=crop}
+  if(kind!=='text')q.learn=s.learn;try{DED.sync(r)}catch{}},
+ apply(mi,k,quiet){const m=GA.L()[mi],a=m?.acts?.[k];if(!a||a.st)return false;const c=GA.check(m,a);if(c.err){if(!quiet)alert(c.err);return false}
+  if(a.do==='regrade'){if(!confirm(`${c.X.length}개 답안을 이 판정으로 다시 채점할까요? (AI 호출 ${c.X.length}회)\n\n판정: ${a.rule}`))return false;
+   go(async()=>{a.prev=[];let d=0;for(const x of c.X){if(stop)break;a.prev.push(GA.snap(x));msg(`💬 채팅 판정으로 다시 채점 ${++d}/${c.X.length}…`);await step(x.r,()=>grade(x.p,x.q,a.rule,true));if(!x.r.err){x.r.ruling='채팅 판정';x.r.tEdit=true}}a.st='done';qpKey='';await save();GA.draw();msg(`채팅 판정으로 ${d}개 답안을 다시 채점했습니다 — 되돌리려면 채팅의 ↶를 누르세요.`)},null,'💬 채팅 판정으로 다시 채점');return true}
+  if(a.do==='crit'){a.prev={q:c.q.id,f:a.field,v:c.q[a.field]};c.q[a.field]=c.v;a.st='done';qpKey='';save();render();GA.draw();msg(`${c.q.id}번 채점기준을 고쳤습니다 — 이 문항은 다시 채점이 필요합니다(⑥ 채점 실행 또는 ↻ 재채점).`);return true}
+  const x=c.x;a.prev=[GA.snap(x)];a.ov=c.old;if(a.why&&!String(x.r.tnote||'').trim()&&a.do!=='text')x.r.tnote='채팅 제안: '+a.why.slice(0,100);
+  if(a.do==='elem'){if(isRub(x.q))rubPick(x.i,x.q.id,c.k,c.v,c.n);else elemSet(x.i,x.q.id,c.k,c.v)}
+  else if(a.do==='score')upd(x.i,x.q.id,'score',c.v);
+  else if(a.do==='text'){upd(x.i,x.q.id,'text',c.v);render()}
+  try{DED.sync(x.r)}catch{}a.st='done';GA.draw();return true},
+ applyAll(mi){const m=GA.L()[mi];let n=0;(m?.acts||[]).forEach((a,k)=>{if(!a.st&&['elem','score','text'].includes(a.do)&&GA.apply(mi,k,true))n++});save();GA.draw();msg(`채팅 제안 ${n}개를 적용했습니다.`)},
+ undo(mi,k){const m=GA.L()[mi],a=m?.acts?.[k];if(!a||a.st!=='done'||busy)return;
+  if(a.do==='crit'){const q=S.qs.find(x=>x.id===a.prev?.q);if(q)q[a.prev.f]=a.prev.v}else for(const s of[].concat(a.prev||[]).reverse())GA.restore(s,a.do==='text'?'text':a.do==='regrade'?'':'pts');
+  a.st='';qpKey='';save();render();GA.draw();msg('채팅 제안을 되돌렸습니다.')},
+ /* 전사를 고친 답안 하나 다시 채점 */
+ regr(mi,k){const m=GA.L()[mi],a=m?.acts?.[k],x=GA.R(m,a?.ref);if(!x)return;go(async()=>{await step(x.r,()=>grade(x.p,x.q,'',true));if(x.r.err)throw new Error(x.r.err);a.rg=1;await save();GA.draw();msg(`${GA.nm(x)} 다시 채점: ${x.r.score}/${x.q.pts}점`)},null,'💬 고친 전사로 다시 채점')},
+ see(mi,ref){const x=GA.R(GA.L()[mi],ref);if(!x)return msg('그 답안을 찾지 못했습니다.');GA.at(x.i,x.q.id);if(x.r.crop)ZE.open(x.i,x.q.id);else msg(GA.nm(x)+' — 답안 캡처가 아직 없습니다.')},
+ /* 답 글 안의 A1 기호를 화면 이름(누르면 큰 창)으로 */
+ rt(m,mi){return esc(m.t).replace(/\bA(\d{1,4})\b/g,(s)=>{const x=GA.R(m,s);return x?`<button class="lnk ga-ref" onclick="GA.see(${mi},'${s}')" title="큰 창으로 보기">${esc(GA.nm(x))}</button>`:s}).replace(/\n/g,'<br>')},
+ desc(m,a){const c=a.st&&(a.do==='text'||a.do==='crit')?(a.do==='crit'||GA.R(m,a.ref)?{x:GA.R(m,a.ref)}:{err:'답안을 찾지 못했습니다.'}):GA.check(m,a),D={elem:'요소 점수',score:'총점',text:'전사 고침',regrade:'판정으로 다시 채점',crit:'채점기준 고침'};let w='';
+  if(a.do==='elem'&&!c.err)w=`<b>${esc(GA.nm(c.x))}</b> ${esc(c.no)}${c.n?' '+esc(c.n):''}: ${(a.st?a.ov:c.old)??'-'} → <b>${c.v}점</b>`;
+  else if(a.do==='score'&&!c.err){const o=a.st?a.ov:c.old;w=`<b>${esc(GA.nm(c.x))}</b> 총점: ${o===''||o==null?'-':o} → <b>${c.v}점</b>`}
+  else if(a.do==='text'&&!c.err)w=`<b>${esc(GA.nm(c.x))}</b> 전사: <del>${esc(a.before)}</del> → <ins>${esc(a.after)}</ins>`;
+  else if(a.do==='regrade'&&!c.err)w=`<b>${c.X.length}개 답안</b> (${c.X.slice(0,6).map(x=>esc(GA.nm(x))).join(', ')}${c.X.length>6?' …':''})<br>판정: ${esc(a.rule)}`;
+  else if(a.do==='crit'&&!c.err)w=`<b>${esc(m.q)}번 ${{ans:'모범답안',sim:'유사답안',crit:'채점 기준'}[a.field]}</b>: ${a.before?`<del>${esc(a.before)}</del> → `:'덧붙임 '}<ins>${esc(a.after)}</ins>`;
+  else w=`<span class="ga-bad">⚠ ${esc(c.err)}</span>`;
+  return{w,bad:!!c.err&&!a.st,lab:D[a.do]}},
+ draw(){const e=$('#galog');if(!e)return;const L=GA.L(),b=(t,f,c='ghost')=>`<button class="btn ${c} sm" onclick="${f}">${t}</button>`;
+  e.innerHTML=(L.length?'':`<div class="xa-empty"><b>채점을 AI와 대화로 점검하세요.</b><br>지금 보는 답안(전사·요소 점수·감점 근거)과 채점기준, 같은 문항의 다른 답안을 AI가 함께 봅니다. 답안 카드의 <b>💬 AI에 묻기</b>를 누르면 그 답안을 봅니다.<br><br>예) "이 답안 ② 감점이 맞아?"<br>예) "'열에너지'라고만 쓴 답안들 점수 맞춰 줘"<br>예) "전사에 잘못 읽은 글자 있어?"</div>`)+
+   L.map((m,i)=>m.r==='u'?`<div class="xa-m u">${m.foc?`<small>📍 ${esc(m.foc)}</small><br>`:''}${esc(m.t).replace(/\n/g,'<br>')}</div>`:`<div class="xa-m a${m.err?' err':''}">${m.inj?'<div class="ga-inj">⚠ 함께 보낸 학생 답안에 지시문처럼 보이는 글이 있습니다. AI 제안을 더 꼼꼼히 확인하세요.</div>':''}${GA.rt(m,i)}
+    ${(m.acts||[]).length?`<div class="xa-ed"><div class="f"><b>제안 ${m.acts.length}개</b><span class="xsp"></span>${m.acts.filter(a=>!a.st&&['elem','score','text'].includes(a.do)&&!GA.check(m,a).err).length>1?b('모두 적용',`GA.applyAll(${i})`,'vio'):''}</div>${m.acts.map((a,k)=>{const D=GA.desc(m,a);return`<div class="xa-e${a.st?' done':''}"><small>${D.lab}${a.why?' — '+esc(a.why):''}</small><div>${D.w}</div><div class="f" style="justify-content:flex-end;gap:4px">${a.ref&&GA.R(m,a.ref)?b('🔍 보기',`GA.see(${i},'${esc(a.ref)}')`):''}${a.st?(a.do==='text'&&!a.rg?b('↻ 이 답안 다시 채점',`GA.regr(${i},${k})`,'vio'):'')+b('↶ 되돌리기',`GA.undo(${i},${k})`):D.bad?'':b(a.do==='regrade'?'↻ 다시 채점':'적용',`GA.apply(${i},${k})`,'vio')}</div></div>`}).join('')}</div>`:''}</div>`).join('')+
+   (GA.busy?'<div class="xa-m a">⏳ 생각하는 중…</div>':'');
+  e.scrollTop=e.scrollHeight;GA.head()}
+};
+GA.init();
+/* 전사 칸에 들어가면 그 답안이 채팅 초점, 큰 창을 닫으면 거기서 본 답안이 초점 */
+document.addEventListener('focusin',e=>{const t=e.target;if(!t||!t.closest||!t.closest('#list'))return;const m=/^(\d+)_(\d+)$/.exec(t.dataset?.k||'');if(!m)return;const p=S.pages[+m[1]],q=S.qs[+m[2]];if(!p||!q)return;GA.foc={img:p.imgId,q:q.id};GA.head()});
+$('#zme')?.addEventListener('close',()=>{const p=S.pages[ZE.i];if(p&&S.qs.some(q=>q.id===ZE.q)){GA.foc={img:p.imgId,q:ZE.q};GA.head()}});
 var XA={busy:false,open:true,
  init(){try{XA.open=localStorage.xaOpen!=='0'}catch{}},
  L(){return XC.chat||(XC.chat=[])},
