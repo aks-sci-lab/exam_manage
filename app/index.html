@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>통합 평가 도우미</title>
-<meta name="evalai-ver" content="27.0">
+<meta name="evalai-ver" content="28.0">
 <!-- v24 보안: 외부 라이브러리는 무결성 값(integrity)이 맞을 때만 실행, CSP로 허용한 곳에만 연결 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob: https://cdn.jsdelivr.net https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://api.anthropic.com https://generativelanguage.googleapis.com https://*.apigw.ntruss.com https://*.apigw.fin-ntruss.com https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css" integrity="sha384-STKhRt1NV3HXjdmg+AShIj4xPalD60MD7yH6ukZ6j92lz4b5f/7O/FB+LFVBipAU" crossorigin="anonymous">
@@ -853,6 +853,7 @@ function logClear(){if(!confirm('API 사용 로그를 모두 지울까요? (채�
 /* 다시 보내도 소용없는 오류(결제·키·권한): 재시도하지 않고 즉시 전체 중지 */
 const FATAL={401:'API 키가 잘못되었습니다(HTTP 401) — 설정의 API 키를 확인하세요.',402:'결제·크레딧 문제입니다(HTTP 402) — Google AI Studio에서 결제 수단·선불 크레딧·지출 한도를 확인하세요.',403:'API 사용 권한이 없습니다(HTTP 403) — 키의 권한·결제 프로젝트를 확인하세요.'};
 const NOSCHEMA={};/* 응답 형식(JSON 스키마) 지정을 지원하지 않는 서버는 이후 지정 없이 보냄 */
+/* v28: 채팅에서 AI가 그린 그림은 고른 문항에 저절로 들어감 */
 /* v27: 실행 중 팝업에 'AI 요청 N건(목적)'을 보이려고 모든 AI 호출을 이 감싸개로 */
 async function llm(content,role,raw,o={}){const T=Array.isArray(content)?content:[{type:'text',text:String(content)}],txt=T.filter(x=>x&&x.type=='text').map(x=>x.text).join('\n'),p=(PURP.find(([re])=>re.test(txt))||[,role=='ocr'?'글자 읽기(AI)':'AI 분석'])[1];
  RUN.ai(p,1);try{return await llm0(content,role,raw,o)}finally{RUN.ai(p,-1)}}
@@ -4590,7 +4591,7 @@ JSON 하나만 출력하세요:
 - 쓰지 않는 칸은 빼도 됩니다. 사실·계산이 확실하지 않으면 reply에 그렇다고 쓰세요.`},
  async send(){const t=$('#xain'),q=(t?.value||'').trim();if(!q||XA.busy||!XC)return;
   if(!$('#model').value){alert('AI 모델이 없습니다. 첫 화면 ⚙ 설정에서 AI를 연결하세요.');return}
-  const X=XC,att=XA.att.splice(0);XA.drawAtt();XA.L().push({r:'u',t:q,at:Date.now(),nimg:att.length||undefined});t.value='';XA.busy=true;XA.draw();
+  const X=XC,on=XSEL,att=XA.att.splice(0);XA.drawAtt();XA.L().push({r:'u',t:q,at:Date.now(),nimg:att.length||undefined});t.value='';XA.busy=true;XA.draw();
   try{const d=await llm([{type:'text',text:XA.prompt(q)+(att.length?`\n\n[교사가 함께 보낸 그림 ${att.length}장 — 아래 이미지]`:'')},...att.map(u=>({type:'image_url',image_url:{url:u}}))],'think',false,{temp:.4});
    const figs=[].concat(d?.figs||[]).filter(f=>f&&/<svg[\s>]/i.test(String(f.svg||''))).slice(0,4).map(f=>({cap:String(f.cap||''),svg:XA.clean(f.svg)})).filter(f=>f.svg);
    const items=[].concat(d?.items||[]).filter(x=>x&&typeof x==='object').slice(0,10).map(x=>{try{return XA.mk(x)}catch{return null}}).filter(Boolean);
@@ -4598,7 +4599,9 @@ JSON 하나만 출력하세요:
    /* 빈 칸을 edits로 채우려 한 경우: 고칠 글이 없으니 문항 하나로 바꿔 [빈 칸에 넣기]로 */
    const cur=XM.it(XSEL);if(!items.length&&edits.length&&cur&&XM.isBlank(cur)){try{items.push(XA.mk(XA.fromEdits(cur,edits)));edits=[]}catch{}}
    edits=edits.slice(0,12);
-   X.chat.push({r:'a',t:String(d?.reply||(items.length||edits.length||figs.length?'':'(빈 답)')),items,edits,figs,on:XSEL,at:Date.now()})}
+   X.chat.push({r:'a',t:String(d?.reply||(items.length||edits.length||figs.length?'':'(빈 답)')),items,edits,figs,on,at:Date.now()});
+   /* v28: AI가 그린 그림은 보낼 때 고른 문항에 바로 넣음(문항을 고르지 않았으면 [문항에 넣기] 단추로) */
+   const tg=X===XC&&XM.it(on);if(tg&&figs.length){let n=0;for(const f of figs)if(await XA.svgTo(tg.id,f.svg)){f._st='done';n++}if(n)msg(QC.label(tg)+'에 AI 그림 '+n+'장을 바로 넣었습니다 — 필요 없으면 그림 칸에서 지우세요.')}}
   catch(e){X.chat.push({r:'a',t:'⚠ '+e.message,err:true,at:Date.now()})}
   finally{XA.busy=false;if(X===XC){XM.save();XA.draw()}}},
  att:[],
@@ -4609,7 +4612,7 @@ JSON 하나만 출력하세요:
  svgUrl(v){return'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(v)},
  svgPng(v){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{let w=im.naturalWidth||600,h=im.naturalHeight||400;const m=/viewBox\s*=\s*["'][\d.\-]+[\s,]+[\d.\-]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i.exec(v);if(m&&(!im.naturalWidth||!/\swidth=/i.test(v.slice(0,v.indexOf('>'))))){w=+m[1];h=+m[2]}
    const k=Math.min(3,1600/Math.max(w,1)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(new Error('그림 변환 실패')),'image/png')};im.onerror=()=>no(new Error('AI가 그린 그림(SVG)을 읽지 못했습니다'));im.src=XA.svgUrl(v)})},
- async svgTo(id,v){try{const b=await XA.svgPng(v);await XM.imgAdd(id,[new File([b],'AI그림.png',{type:'image/png'})])}catch(e){alert('그림을 넣지 못했습니다: '+e.message)}},
+ async svgTo(id,v){try{const b=await XA.svgPng(v);await XM.imgAdd(id,[new File([b],'AI그림.png',{type:'image/png'})]);return true}catch(e){alert('그림을 넣지 못했습니다: '+e.message);return false}},
  async figAdd(mi,k){const f=XA.L()[mi]?.figs?.[k],it=XM.it(XSEL);if(!f||!it)return alert('그림을 넣을 문항을 왼쪽에서 고르세요.');await XA.svgTo(it.id,f.svg);f._st='done';XM.save();XA.draw();msg(QC.label(it)+'에 그림을 넣었습니다 — 크기는 그림 칸에서 고치세요.')},
  /* 채팅칸에 붙여넣은 그림: 긴 변 1600px로 줄여 AI에 함께 보냄 */
  async attach(F){for(const f of F){try{const bm=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);XA.att.push(c.toDataURL('image/jpeg',.9))}catch{}}XA.att=XA.att.slice(-4);XA.drawAtt()},
@@ -4655,7 +4658,7 @@ JSON 하나만 출력하세요:
    L.map((m,i)=>m.r==='u'?`<div class="xa-m u">${m.nimg?`<small>🖼 그림 ${m.nimg}장</small><br>`:''}${esc(m.t).replace(/\n/g,'<br>')}</div>`:`<div class="xa-m a${m.err?' err':''}">${esc(m.t).replace(/\n/g,'<br>')}
     ${(m.edits||[]).length?`<div class="xa-ed"><div class="f"><b>수정 제안 ${m.edits.length}곳</b>${XM.it(m.on)?` <small>(${esc(QC.label(XM.it(m.on)))})</small>`:''}<span class="xsp"></span>${m.edits.some(x=>!x.st)?b('모두 적용',`XA.editAll(${i})`,'vio'):''}</div>${m.edits.map((x,k)=>`<div class="xa-e${x.st?' done':''}"><small>${esc(XM.it(m.on)?QC.fname(XM.it(m.on),x.field):x.field)}${x.why?' — '+esc(x.why):''}</small>${x.before?`<del>${esc(x.before)}</del>`:''}<ins>${esc(x.after)}</ins>${x.st?b('↶ 되돌리기',`XA.undo(${i},${k})`):b('적용',`XA.edit(${i},${k})`)}</div>`).join('')}</div>`:''}
     ${(m.items||[]).map((x,k)=>`<div class="xa-it${x._st?' done':''}"><div class="f"><b>제안 문항 ${k+1}</b><small>${x.kind==='sa'?'서술형':(XT.find(t=>t[0]===x.type)||[,''])[1]} · ${esc(x.diff||'')}</small><span class="xsp"></span>${x._st?`<small>${x._st==='added'?'✔ 넣음':'✔ 바꿈'}</small>`:b('➕ '+XA.tgt(x.kind),`XA.add(${i},${k})`,'vio')+(XM.it(XSEL)&&XM.it(XSEL).kind===x.kind&&XA.slot(x.kind)!==XM.it(XSEL)?b(`지금 문항(${esc(QC.label(XM.it(XSEL)))})에 덮어쓰기`,`XA.repl(${i},${k})`):'')}</div><div class="xa-pv">${XA.pv(x)}${x.svg?`<img class="xa-fig" src="${XA.svgUrl(x.svg)}" alt="">`:''}</div>${x.why?`<small class="hint">${esc(x.why)}</small>`:''}</div>`).join('')}
-    ${(m.figs||[]).map((f,k)=>`<div class="xa-it${f._st?' done':''}"><div class="f"><b>그림 ${k+1}</b><small>${esc(f.cap)}</small><span class="xsp"></span>${f._st?'<small>✔ 넣음</small>':b('🖼 '+(XM.it(XSEL)?QC.label(XM.it(XSEL))+'에 넣기':'문항에 넣기'),`XA.figAdd(${i},${k})`,'vio')}</div><img class="xa-fig" src="${XA.svgUrl(f.svg)}" alt=""></div>`).join('')}
+    ${(m.figs||[]).map((f,k)=>`<div class="xa-it${f._st?' done':''}"><div class="f"><b>그림 ${k+1}</b><small>${esc(f.cap)}</small><span class="xsp"></span>${f._st?'<small>✔ 문항에 넣음</small>':b('🖼 '+(XM.it(XSEL)?QC.label(XM.it(XSEL))+'에 넣기':'문항에 넣기'),`XA.figAdd(${i},${k})`,'vio')}</div><img class="xa-fig" src="${XA.svgUrl(f.svg)}" alt=""></div>`).join('')}
     ${(m.items||[]).filter(x=>!x._st).length>1?`<div class="f">${b('➕ 제안 문항 모두 넣기',`XA.addAll(${i})`,'vio')}</div>`:''}</div>`).join('')+
    (XA.busy?'<div class="xa-m a">⏳ 생각하는 중…</div>':'');
   e.scrollTop=e.scrollHeight;const s=$('#xasend');if(s)s.disabled=XA.busy;const n=$('#xam');if(n)n.textContent=XA.mname()}
