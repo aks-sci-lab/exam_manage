@@ -39,8 +39,8 @@ function findCli(n){const env=process.env[n.toUpperCase()+'_CMD'];if(env&&(fs.ex
   try{const o=execSync('where '+n,{windowsHide:true,stdio:['ignore','pipe','ignore']}).toString().split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const pick=o.find(x=>/\.exe$/i.test(x))||o.find(x=>/\.cmd$/i.test(x))||o[0];if(pick)return pick}catch{}
   return null}
  return has(n)?n:(fs.existsSync(path.join(os.homedir(),'.local','bin',n))?path.join(os.homedir(),'.local','bin',n):null)}
-const VER='22';let CLIP={},HAS={},HAST=0;
-const recheck=(force)=>{if(force||Date.now()-HAST>60000||!KINDS.some(k=>HAS[k])){CLIP={};HAS={};for(const k of KINDS){CLIP[k]=findCli(k);HAS[k]=!!CLIP[k]}HAST=Date.now()}};recheck(true);/* 중계를 켠 뒤 CLI를 설치해도 알아챔 */
+const VER='23';let CLIP={},HAS={},HAST=0;
+const recheck=(force)=>{if(force||Date.now()-HAST>(KINDS.some(k=>HAS[k])?60000:15000)){/* v23: 못 찾았을 때도 15초는 기억(where·reg 조회가 프로그램을 잠깐 멈추게 해서 다른 요청이 늦어졌음) */CLIP={};HAS={};for(const k of KINDS){CLIP[k]=findCli(k);HAS[k]=!!CLIP[k]}HAST=Date.now()}};recheck(true);/* 중계를 켠 뒤 CLI를 설치해도 알아챔 */
 const models=()=>{recheck();return[...(HAS.claude?['claude-cli/sonnet','claude-cli/opus','claude-cli/haiku']:[]),...(HAS.gemini?['gemini-cli/gemini-2.5-pro','gemini-cli/gemini-2.5-flash']:[]),...(HAS.codex?['codex-cli/default']:[]),...(HAS.agy?['agy-cli/default']:[])]};
 /* 짝짓기 허용 창: Windows는 맨 위 메시지 상자, macOS는 osascript, 리눅스는 zenity — 없으면 이 창(터미널)에서 y/n */
 
@@ -225,10 +225,15 @@ async function desktop(){const CF=path.join(D,'desktop-ok.txt');
  if(!fs.existsSync(CF)){const y=await ask('통합 평가 도우미(데스크톱)가 이 컴퓨터의 Claude Code를 쓰도록 할까요?\n\n· 출제·문제 코치·채점·세특의 AI 요청(문항, 그리고 채점·세특 때는 학생 답안·보고서)이 이 컴퓨터의 Claude Code(또는 Gemini CLI)를 거쳐 Anthropic·Google로 전송되고, 그 계정 사용량으로 계산됩니다.\n· 이 프로그램은 이 컴퓨터 안(127.0.0.1)에서만 열리고, CLI에는 읽기 도구만 줍니다.\n· 아니요를 누르면 앱은 열리고, AI는 설정에서 API 키로 쓸 수 있습니다.');try{fs.writeFileSync(CF,y?'yes':'no')}catch{}}
  await cleanupOld().catch(()=>{});
  /* v21: 포트 선점 막기 — 8787에서 답하는 것이 같은 암호를 가진 v21 이상이면 창만 엶. 예전 판(v20 이하)이면 끄고 새로 켬. 그 밖의 프로그램이면 창을 열지 않고 알림 */
- const n=crypto.randomBytes(16).toString('hex'),w=await getNoAuth('/whoami?n='+n);
- if(w&&w.proof===proof(n)&&+w.ver>=+VER){openWin();return}
- if(w){const i=await alive();if(i&&+i.ver<21&&i.paired)await stopIt();
-  if(await getNoAuth('/')!==null){logToFile();console.log('포트 '+PORT+'을(를) 다른 프로그램이 쓰고 있어 열지 않음');box(`이 컴퓨터의 다른 프로그램이 통합 평가 도우미 자리(127.0.0.1:${PORT})를 쓰고 있어서 앱을 열지 않았습니다.\n\n가짜 프로그램이 앱 화면을 흉내 내 자료를 가로챌 수 있기 때문입니다. 컴퓨터를 다시 시작한 뒤 EvalAI.exe를 다시 실행하고, 그래도 이 창이 뜨면 학교 정보 담당 선생님께 알려 주세요.`,'Warning');return}}
+ /* v23: 이미 켜진 것이 '내 것'(같은 암호)이면 — 같은 판 이상이면 창만 열고, 예전 판이면 끄고 새로 켬(v22에서는 예전 v21을 남의 것으로 잘못 보고 막았음).
+    답이 늦어도(바쁠 때) 몇 번 다시 물음 */
+ let n='',w=null;for(let k=0;k<3;k++){n=crypto.randomBytes(16).toString('hex');w=await getNoAuth('/whoami?n='+n);if(!w||w.proof)break;await sleep(700)}
+ const mine=!!(w&&w.proof===proof(n));
+ if(mine&&+w.ver>=+VER){openWin();return}
+ if(mine)await stopIt();
+ else if(w){const i=await alive();if(i&&i.paired){if(+i.ver>=+VER){openWin();return}await stopIt()}}
+ if(w){for(let k=0;k<15&&await getNoAuth('/')!==null;k++)await sleep(400);
+  if(await getNoAuth('/')!==null){logToFile();console.log('포트 '+PORT+'을(를) 다른 프로그램이 쓰고 있어 열지 않음');box(`이 컴퓨터의 다른 프로그램이 통합 평가 도우미 자리(127.0.0.1:${PORT})를 쓰고 있어서 앱을 열지 않았습니다(가짜 프로그램이 앱을 흉내 내 자료를 가로챌 수 있어서).\n\n대개는 예전 EvalAI가 아직 켜져 있는 경우입니다:\n1) Ctrl+Shift+Esc로 작업 관리자를 엽니다.\n2) 'EvalAI' 또는 'evalai-cli'를 골라 [작업 끝내기]를 누릅니다.\n3) EvalAI.exe를 다시 실행합니다.\n\n그래도 이 창이 뜨면 컴퓨터를 다시 시작해 보세요.`,'Warning');return}}
  rotateToken();/* 켤 때마다 새 암호 — 예전 암호가 새어 나갔어도 쓸모없게 */
  logToFile();await update();serve(()=>setTimeout(openWin,300));setInterval(()=>update().catch(()=>{}),6*3600e3)}
 /* v21: 예전 v16·v17 CLI 중계 기능(설치·시작 프로그램·evalai-cli:// 주소·짝짓기)은 뺐음. 예전 것이 이 컴퓨터에 있으면 켤 때 찾아서 지움 */
@@ -238,10 +243,10 @@ const reg=(...a)=>{try{execFileSync('reg',a,{windowsHide:true,stdio:'ignore'});r
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const proof=n=>crypto.createHmac('sha256',TOKEN).update('evalai-whoami:'+n).digest('hex');
 /* 암호 없이 묻기(가짜 프로그램에 암호를 넘기지 않게) */
-function getNoAuth(p){return new Promise(ok=>{const r=http.request({host:'127.0.0.1',port:PORT,path:p,method:'GET',timeout:1500},res=>{let b='';res.on('data',d=>b+=d);res.on('end',()=>{try{ok(JSON.parse(b))}catch{ok({})}})});r.on('error',()=>ok(null));r.on('timeout',()=>{r.destroy();ok({})});r.end()})}
+function getNoAuth(p){return new Promise(ok=>{const r=http.request({host:'127.0.0.1',port:PORT,path:p,method:'GET',timeout:4000},res=>{let b='';res.on('data',d=>b+=d);res.on('end',()=>{try{ok(JSON.parse(b))}catch{ok({})}})});r.on('error',()=>ok(null));r.on('timeout',()=>{r.destroy();ok({})});r.end()})}
 function rotateToken(){TOKEN=crypto.randomBytes(16).toString('hex');try{fs.writeFileSync(TF,TOKEN)}catch{}}
 function req(method,p){return new Promise(ok=>{let tok='';try{tok=fs.readFileSync(TF,'utf8').trim()}catch{}
- const r=http.request({host:'127.0.0.1',port:PORT,path:p,method,headers:{Authorization:'Bearer '+tok},timeout:1500},res=>{let b='';res.on('data',d=>b+=d);res.on('end',()=>{try{ok(JSON.parse(b))}catch{ok(null)}})});r.on('error',()=>ok(null));r.on('timeout',()=>{r.destroy();ok(null)});r.end()})}
+ const r=http.request({host:'127.0.0.1',port:PORT,path:p,method,headers:{Authorization:'Bearer '+tok},timeout:4000},res=>{let b='';res.on('data',d=>b+=d);res.on('end',()=>{try{ok(JSON.parse(b))}catch{ok(null)}})});r.on('error',()=>ok(null));r.on('timeout',()=>{r.destroy();ok(null)});r.end()})}
 const alive=async()=>{const d=await req('GET','/');return d&&d.app==='eval-ai-cli-bridge'?d:null};
 async function stopIt(){if(!await alive())return;await req('POST','/quit');for(let i=0;i<20&&await alive();i++)await sleep(200)}
 function logToFile(){try{const st=fs.statSync(LOG);if(st.size>2e6)fs.renameSync(LOG,LOG+'.old')}catch{}const w=(...a)=>{try{fs.appendFileSync(LOG,a.map(String).join(' ')+'\n')}catch{}};console.log=w;console.error=w}
