@@ -1,7 +1,9 @@
 {
- "app": "23.0",
- "exe": "20",
- "exeMin": "20",
+ "app": "24.0",
+ "exe": "21",
+ "exeMin": "21",
  "exeUrl": "https://github.com/aks-sci-lab/exam_manage/raw/main/release/EvalAI.zip",
- "notes": "v23: 목록에서 문항 고르면 AI 채팅칸에 바로 입력, 난이도·문항 수가 바뀌면 배점 자동으로 다시 나눔(직접 고치면 자동 끔)."
+ "notes": "v24 보안 업데이트: 조작한 PDF 막기, 외부 라이브러리 무결성 확인, 업데이트 서명 확인, CLI 경로 지정 제한, 다른 사이트 요청 거부, 예전 CLI 중계 자동 정리. 데스크톱 프로그램(exe)도 새로 받아야 합니다.",
+ "sha256": "f0c6291cf66fc545c57aa874beddd29a386b7f5b6cccca21a60865d49bae2463",
+ "exeZipSha256": "6b7fde339a2081e0331bedbec15b80a0bfb5f3cacc51e1c57fa7c00602ac5250"
 }

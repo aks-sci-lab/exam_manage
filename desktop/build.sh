@@ -4,6 +4,10 @@ set -euo pipefail
 cd "$(dirname "$0")"
 NODEV=${NODEV:-22.23.5}
 [ -f node-win.exe ] || curl -sSLo node-win.exe "https://nodejs.org/dist/v$NODEV/win-x64/node.exe"
+# 받은 node.exe가 Node.js 공식 체크섬과 같은지 확인(다르면 멈춤)
+WANT=$(curl -sSL "https://nodejs.org/dist/v$NODEV/SHASUMS256.txt" | awk '$2=="win-x64/node.exe"{print $1}')
+GOT=$(sha256sum node-win.exe | cut -d' ' -f1)
+[ -n "$WANT" ] && [ "$WANT" = "$GOT" ] || { echo "node-win.exe 체크섬이 맞지 않습니다($GOT ≠ $WANT)"; exit 1; }
 cat > sea-config.json <<J
 {"main":"evalai.js","output":"sea-prep.blob","disableExperimentalSEAWarning":true,"useCodeCache":false,"useSnapshot":false,"assets":{"app.html":"../app/index.html"}}
 J

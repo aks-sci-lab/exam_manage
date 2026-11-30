@@ -3,3 +3,5 @@ EvalAI.exe
 EvalAI.zip
 sea-prep.blob
 sea-config.json
+*.pem
+*.key
