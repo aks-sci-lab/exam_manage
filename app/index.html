@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>통합 평가 도우미</title>
-<meta name="evalai-ver" content="24.0">
+<meta name="evalai-ver" content="25.0">
 <!-- v24 보안: 외부 라이브러리는 무결성 값(integrity)이 맞을 때만 실행, CSP로 허용한 곳에만 연결 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob: https://cdn.jsdelivr.net https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://api.anthropic.com https://generativelanguage.googleapis.com https://*.apigw.ntruss.com https://*.apigw.fin-ntruss.com https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css" integrity="sha384-STKhRt1NV3HXjdmg+AShIj4xPalD60MD7yH6ukZ6j92lz4b5f/7O/FB+LFVBipAU" crossorigin="anonymous">
@@ -310,6 +310,7 @@ body.nolist #listoff{padding:12px 20px;margin:12px 20px;text-align:left;font-siz
 .texh{margin:0 0 6px;font-size:14px;color:var(--mut)}.texh summary{cursor:pointer;color:var(--vio);font-weight:600}.texh code{background:#f1f5f9;border-radius:4px;padding:0 4px}
 @media(max-width:700px){.stdr{grid-template-columns:auto minmax(0,1fr)}}
 
+/* v25: 그림 붙여넣기(문항·AI 채팅), AI 그림(수능 스타일 SVG→PNG), 출제 교사 자동(혼자면 생략·공동출제는 고름·지난 시험 명단 불러옴), CLI 4종(Claude·Gemini·Codex·Antigravity) */
 /* v21: 설정은 첫 화면 메뉴의 팝업, 시험 설계도 팝업(문항 화면이 기본), 출제 오른쪽 AI 채팅(XA), 이전/다음 문항·Alt+↑↓ */
 /* v23: 목록에서 문항 고르면 채팅칸에 커서, 자동 배점(난이도·문항 수 바뀌면 다시 나눔, 직접 고치면 끔) */
 /* v22: 빈 칸에 AI 문항 넣기·한 줄 칸 Enter=다음 칸·설계 때 배점 자동·빈 문항 표시 */
@@ -418,6 +419,8 @@ details.xsub{display:block}details.xsub>*{margin-top:6px}
 .xa-tab{position:fixed;right:0;top:45%;z-index:6;writing-mode:vertical-rl;background:#6d28d9;color:#fff;border:0;border-radius:10px 0 0 10px;padding:12px 6px;cursor:pointer;font-weight:600}
 .xnav{display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);padding-top:8px}
 @media (max-width:1150px){.xmain.chat{display:block}#xchat{position:fixed;right:8px;top:60px;bottom:8px;height:auto;width:min(400px,94vw);z-index:7;margin:0;box-shadow:0 10px 40px #0003}}
+.xa-fig{display:block;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:6px;margin-top:4px}
+.xa-att{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.xa-att:empty{display:none}.xa-att span{position:relative}.xa-att img{height:54px;border:1px solid var(--line);border-radius:6px}.xa-att button{position:absolute;top:-6px;right:-6px;border:0;border-radius:50%;width:18px;height:18px;font-size:11px;background:#334155;color:#fff;cursor:pointer}
 </style></head><body>
 <div id="exam" hidden></div>
 <div id="xrw" hidden></div>
@@ -3304,6 +3307,9 @@ const XM={
  ser(el){let s='';const w=(n,top)=>{for(const c of n.childNodes){if(c.nodeType===3)s+=c.nodeValue.replace(/\u00a0/g,' ').replace(/\u200b/g,'');else if(c.nodeType===1){if(c.dataset?.t){s+=c.dataset.t;continue}if(c.tagName==='BR'){s+='\n';continue}const blk=/^(DIV|P)$/.test(c.tagName);if(blk&&s&&!s.endsWith('\n'))s+='\n';w(c);}}};w(el,true);return s.replace(/\n+$/,'')},
  stdCodes(it,br){return(it.std||[]).map(id=>STDL.list.find(s=>s.id===id)).filter(Boolean).map(s=>s.code?(br&&!/^\s*\[/.test(s.code)?`[${s.code.trim()}]`:s.code):s.text.slice(0,20)).join(', ')},
  it:id=>XC?.items.find(i=>i.id===id),
+ /* v25: 출제 교사 — 검토 교사가 아닌 사람. 한 명뿐이면 모든 문항에 저절로, 여럿이면 문항마다 고를 수 있고 안 고르면 첫 출제자 */
+ authors(){return(XC?.members||[]).filter(m=>m.role!=='검토'&&String(m.name||'').trim())},
+ byDef(){const A=XM.authors();return(A.find(m=>m.role==='출제')||A[0])?.name||''},
  /* v22: 아직 아무것도 안 쓴 칸(설계로 만든 빈 문항) */
  isBlank(it){const T=x=>String(x??'').trim();if(!it)return false;if((it.imgs||[]).length||T(it.stem)||T(it.ask)||T(it.tbl))return false;if(it.kind==='sa')return!(it.subs||[]).some(s=>T(s.t)||T(s.ans)||T(s.crit));return!(it.box||[]).some(b=>T(b.t))&&!(it.dia||[]).some(d=>T(d.t))&&!(it.ch||[]).some(c=>T(c))&&!T(it.exp)},
  defType(){return XC?.opt?.defType||(/수학|영어|국어|english|math/i.test(XC?.info?.subj||'')?'simple':'box')},
@@ -3345,7 +3351,7 @@ const XM={
  /* ---------- 저장 ---------- */
  save(now){if(!XC)return;clearTimeout(xsT);const f=async()=>{try{await xtx('k','readwrite',s=>{s.put(clone(XC),'X:'+XC.id)});const w=WS.list.find(x=>x.id===XC.id);if(w){w.upd=Date.now();Object.assign(w,{year:XC.info.year,sem:XC.info.sem,round:XC.info.round,subj:XC.info.subj,grade:XC.info.grade});wsSaveIdx().catch(()=>{})}const sv=$('#xsave');if(sv)sv.textContent='저장됨 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}catch(e){const sv=$('#xsave');if(sv)sv.textContent='⚠ 저장 안 됨';alert('⚠ 자동 저장에 실패했습니다: '+e.message+'\n💾 시험 백업 저장으로 파일을 남겨 두세요.')}};if(now)return f();xsT=setTimeout(f,500)},
  async enter(w,isNew){XC=(await xtx('k','readonly',s=>s.get('X:'+w.id)))||null;
-  if(!XC){XC={ver:1,id:w.id,info:{year:w.year||new Date().getFullYear(),sem:w.sem||1,round:w.round||1,grade:w.grade||'',subj:w.subj||'',date:'',period:'',code:'',time:'',pages:''},dz:{mcN:20,mcPts:70,saN:4,saPts:30,w:{하:1,중:1.25,상:1.5}},members:[],items:[],form:null,opt:{stdStu:false}};await XM.save(true)}
+  if(!XC){XC={ver:1,id:w.id,info:{year:w.year||new Date().getFullYear(),sem:w.sem||1,round:w.round||1,grade:w.grade||'',subj:w.subj||'',date:'',period:'',code:'',time:'',pages:''},dz:{mcN:20,mcPts:70,saN:4,saPts:30,w:{하:1,중:1.25,상:1.5}},members:[],items:[],form:null,opt:{stdStu:false}};/* v25: 지난 시험의 출제·검토 교사 명단을 그대로 불러옴 */try{const L=WS.list.filter(x=>x.kind==='exam'&&x.id!==w.id).sort((a,b)=>(b.upd||0)-(a.upd||0));for(const o of L){const P=await xtx('k','readonly',s=>s.get('X:'+o.id));if(P?.members?.length){XC.members=P.members.map(m=>({...m,id:uid()}));break}}}catch{}await XM.save(true)}
   XIMG={};const ids=XC.items.flatMap(i=>(i.imgs||[]).map(m=>m.id));for(const id of ids){const b=await xtx('img','readonly',s=>s.get(id));if(b)XIMG[id]={blob:b,url:URL.createObjectURL(b),data:new Uint8Array(await b.arrayBuffer())}}
   XFORM=null;XTAB='items';XSEL=XC.items[0]?.id||'';WSCUR=null;WS.last=w.id;wsSaveIdx().catch(()=>{});
   document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('#home').hidden=true;document.body.classList.remove('home');document.body.classList.add('xmode');$('#exam').hidden=false;document.title=XM.examName(XC)+' — 통합 평가 도우미';XM.render();if(isNew||!XC.items.length)setTimeout(()=>XM.des(),60)},
@@ -3433,9 +3439,9 @@ const XM={
  get(o,path){return path.split('.').reduce((a,k)=>a==null?a:a[k],o)??''},
  put(o,path,v){const ks=path.split('.'),last=ks.pop();const t=ks.reduce((a,k)=>a[k],o);t[last]=v},
  edHtml(it){const no=XM.no(it),isMc=it.kind==='mc';const tsel=`<select onchange="XM.setType('${it.id}',this.value)">${XT.filter(t=>isMc?t[0]!=='sa':t[0]==='sa').map(([v,n])=>`<option value="${v}"${it.type===v?' selected':''}>${esc(n)}</option>`).join('')}</select>`;
-  const by=`<select onchange="XM.setv('${it.id}','by',this.value)"><option value="">(출제 교사)</option>${XC.members.map(m=>`<option value="${m.id}"${it.by===m.id?' selected':''}>${esc(m.name||'(이름 없음)')}</option>`).join('')}</select>`;
+  const by=XM.authors().length<2?'':`<select onchange="XM.setv('${it.id}','by',this.value)" title="공동 출제: 이 문항을 낸 교사"><option value="">${esc(XM.byDef()?XM.byDef()+'(기본)':'(출제 교사)')}</option>${XC.members.map(m=>`<option value="${m.id}"${it.by===m.id?' selected':''}>${esc(m.name||'(이름 없음)')}</option>`).join('')}</select>`;
   const std=`<span class="xstd">${(it.std||[]).map(id=>STDL.list.find(s=>s.id===id)).filter(Boolean).map(s=>`<span title="${esc(s.text)}">${esc(s.code||s.text.slice(0,16))}<button onclick="XM.stdDel('${it.id}','${s.id}')">✕</button></span>`).join('')}<button class="btn ghost sm" onclick="XM.stdPick('${it.id}')">+ 성취기준</button></span>`;
-  const imgs=`<div class="xsub"><b>그림</b> <label class="btn ghost sm">+ 그림 올리기<input type="file" hidden accept="image/*" multiple onchange="XM.imgAdd('${it.id}',this.files);this.value=''"></label><small class="hint">그림 2장 이상은 나란히(아래에 (가)(나))</small>
+  const imgs=`<div class="xsub"><b>그림</b> <label class="btn ghost sm">+ 그림 올리기<input type="file" hidden accept="image/*" multiple onchange="XM.imgAdd('${it.id}',this.files);this.value=''"></label><small class="hint">Ctrl+V로 클립보드 그림 붙여넣기 · 그림 2장 이상은 나란히(아래에 (가)(나))</small>
    <div class="ximgs">${(it.imgs||[]).map((m,k)=>`<div class="ximg"><img src="${XIMG[m.id]?.url||''}" alt=""><div class="f"><label>크기 <input type="number" min="10" max="100" value="${m.pct||((it.imgs.length>1)?100:70)}" style="width:70px" onchange="XM.imgSet('${it.id}',${k},'pct',+this.value)">%</label>${it.imgs.length>1?`<input value="${esc(m.cap||'')}" placeholder="(${'가나다라'[k]})" style="width:60px" onchange="XM.imgSet('${it.id}',${k},'cap',this.value)">`:''}<button class="btn ghost sm" onclick="XM.imgDel('${it.id}',${k})">✕</button></div></div>`).join('')}</div></div>`;
   const tbl=`<details class="xsub"${String(it.tbl||'').trim()?' open':''}><summary><b>자료 표</b> <small>엑셀·한글 표를 복사해 붙여넣기(탭으로 나뉜 글)</small></summary><textarea rows="3" style="width:100%" onchange="XM.setv('${it.id}','tbl',this.value,true)">${esc(it.tbl||'')}</textarea></details>`;
   let mid='';
@@ -3608,7 +3614,7 @@ const XM={
    if(!XWARN.some(w=>/^\[양식 검사/.test(w)))XWARN.unshift('✓ 양식 검사에서 걸린 것이 없습니다(쪽 설정·모양 참조·내어쓰기·문항 묶음·표 너비·문항 길이).');}catch(e){console.error(e);XWARN=['⚠ 검사하지 못했습니다: '+e.message]}
   const w=$('#xexw');if(w)w.innerHTML=`<ul class="xwarn">${XWARN.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`},
  dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)},
- xlsxGo(){if(!window.XLSX)return alert('엑셀 기능을 불러오지 못했습니다(인터넷 연결 확인).');const MC=XC.items.filter(i=>i.kind==='mc'),SA=XC.items.filter(i=>i.kind==='sa');const who=id=>XC.members.find(m=>m.id===id)?.name||'';
+ xlsxGo(){if(!window.XLSX)return alert('엑셀 기능을 불러오지 못했습니다(인터넷 연결 확인).');const MC=XC.items.filter(i=>i.kind==='mc'),SA=XC.items.filter(i=>i.kind==='sa');const who=id=>XC.members.find(m=>m.id===id)?.name||XM.byDef();
   const R=[['번호','형태','정답','배점','난이도','내용 영역','성취기준','출제 교사','채점기준'],...MC.map((it,k)=>[k+1,(XT.find(t=>t[0]===it.type)||[])[1]||'',it.ans?'①②③④⑤'[it.ans-1]:'',+it.pts||0,it.diff||'',it.area||'',XM.stdCodes(it),who(it.by)]),
    ...SA.flatMap((it,k)=>(it.subs||[]).length?it.subs.map((s,j)=>[`서술형 ${k+1}-${j+1}`,'서술형',XM.plain(s.ans||''),+s.pts||0,it.diff||'',it.area||'',XM.stdCodes(it),who(it.by),XM.plain(s.crit||'')]):[[`서술형 ${k+1}`,'서술형','',+it.pts||0,it.diff||'',it.area||'',XM.stdCodes(it),who(it.by)]]),
    [],['합계','','',Math.round(([...MC.map(i=>+i.pts||0),...SA.map(XM.saPts)].reduce((a,b)=>a+b,0))*10)/10]];
@@ -4258,7 +4264,8 @@ var CX={info:null,busy:false,err:'',stage:'',miss:false,
  auto(){return CX.probe()},
  /* v18 데스크톱(EvalAI.exe)으로 열렸을 때: 같은 프로그램이 CLI를 맡으므로 확인·설치 없이 바로 연결 */
  cs:null,
- async cliConn(n){if(!confirm((n=='claude'?'Claude Code':'Gemini CLI')+'를 연결합니다.\n없으면 설치 창이, 로그인이 필요하면 로그인 창이 이 컴퓨터에 열립니다. 계속할까요?'))return;CX.err='';
+ LAB:{claude:'Claude Code',gemini:'Gemini CLI',codex:'OpenAI Codex',agy:'Google Antigravity'},
+ async cliConn(n){if((n=='codex'||n=='agy')&&+EVALAI_DESKTOP.ver<22){CX.err=CX.LAB[n]+' 연결은 새 데스크톱 프로그램(v22)이 필요합니다 — 화면 위 안내대로 EvalAI.zip을 새로 받으세요.';CX.show();return}if(!confirm(CX.LAB[n]+'를 연결합니다.\n없으면 설치 창이, 로그인이 필요하면 로그인 창이 이 컴퓨터에 열립니다. 계속할까요?'))return;CX.err='';
   try{const r=await fetch(CX.root()+'/cli/connect',{method:'POST',headers:{Authorization:'Bearer '+EVALAI_DESKTOP.token,'Content-Type':'application/json'},body:JSON.stringify({name:n})});
    if(r.status===404)throw new Error('이 프로그램(v'+EVALAI_DESKTOP.ver+')에는 연결 기능이 없습니다 — 새 EvalAI.zip을 받아 압축을 풀고 그 EvalAI.exe를 실행하세요.');if(!r.ok)throw new Error('HTTP '+r.status);CX.cpoll()}catch(e){CX.err=e.message;CX.show()}},
  async cpoll(){clearTimeout(CX.pt);try{const r=await fetch(CX.root()+'/cli/status',{headers:{Authorization:'Bearer '+EVALAI_DESKTOP.token}});const d=await r.json();CX.cs=d.state;CX.show();
@@ -4279,9 +4286,9 @@ var CX={info:null,busy:false,err:'',stage:'',miss:false,
  show(){const e=$('#cxst');if(!e)return;const p=$('#prov').value,i=CX.info;
   if(window.EVALAI_DESKTOP){e.hidden=false;const E=EVALAI_DESKTOP;if(p=='cx'){$('#url').hidden=true;$('#key').hidden=true;const n=$('#provNote');if(n)n.textContent='데스크톱 앱이 이 컴퓨터의 Claude Code(또는 Gemini CLI)를 바로 씁니다. API 키가 필요 없고, AI 요청은 그 CLI 계정으로 Anthropic·Google에 전송됩니다.'}
    const miss=i&&!i.ready,pth=i?.cli?.claudePath||'';
-   const cb=n=>{const s=CX.cs?.[n],lab=n=='claude'?'Claude Code':'Gemini CLI',on=s&&/^(start|ask|install|login|test)$/.test(s.step),ic={ok:'✔',fail:'⚠',ask:'⏳',install:'⏳',login:'🔑',test:'⏳',start:'⏳'}[s?.step]||'';
+   const cb=n=>{const s=CX.cs?.[n],lab=CX.LAB[n],on=s&&/^(start|ask|install|login|test)$/.test(s.step),ic={ok:'✔',fail:'⚠',ask:'⏳',install:'⏳',login:'🔑',test:'⏳',start:'⏳'}[s?.step]||'';
      return `<div class="f" style="gap:8px;align-items:center;margin:4px 0"><button class="btn ${n=='claude'?'vio':'ghost'} sm" ${on?'disabled':''} onclick="CX.cliConn('${n}')">🔌 ${lab} 연결</button><small>${s&&s.step!='idle'?ic+' '+esc(s.msg):(i?.cli?.[n]?'설치됨':'설치 안 됨 — 누르면 설치부터 합니다')}</small></div>`};
-   const cbs=`<div style="margin-top:6px"><b>CLI 연결</b> <small>누르면 없으면 설치 → 로그인 창(브라우저에서 로그인만) → 시험 질문으로 확인까지 저절로 합니다.</small>${cb('claude')}${cb('gemini')}</div>`;
+   const cbs=`<div style="margin-top:6px"><b>CLI 연결</b> <small>누르면 없으면 설치 → 로그인 창(브라우저에서 로그인만) → 시험 질문으로 확인까지 저절로 합니다.</small>${['claude','gemini','codex','agy'].map(cb).join('')}</div>`;
    e.innerHTML=p=='cx'?(miss?`⚠ <b>이 컴퓨터에서 Claude Code를 찾지 못했습니다.</b> 아래 [Claude Code 연결]을 누르세요.${cbs}<details style="margin-top:6px"><summary><small>이미 설치했는데 못 찾으면: 경로 직접 지정</small></summary><small>PowerShell이나 명령 프롬프트에서 <code>where.exe claude</code>를 실행하면 경로가 나옵니다. 그 경로를 아래에 붙여넣고 [저장]을 누르세요. (예: C:\\Users\\이름\\.local\\bin\\claude.exe 또는 …\\AppData\\Roaming\\npm\\claude.cmd)</small><div class="f"><input id="cxpath" placeholder="claude.exe 또는 claude.cmd 전체 경로" style="flex:1;min-width:260px"><button class="btn vio sm" onclick="CX.setcli()">저장</button><button class="btn ghost sm" onclick="CX.probe()">↻ 다시 찾기</button></div></details>`
     :`✔ <b>데스크톱 앱</b> — 이 컴퓨터의 ${i?.cli?.gemini&&!i?.cli?.claude?'Gemini CLI':'Claude Code'}에 바로 연결됨 <small>(프로그램 v${esc(E.ver)} · 앱 화면 v${esc(E.appVer||'?')}${pth?' · '+esc(pth):''})</small><details style="margin-top:4px"><summary><small>CLI 다시 연결·로그인</small></summary>${cbs}</details>`)+(CX.err?`<br><span class="warnl">${esc(CX.err)}</span>`:''):`💡 데스크톱 앱입니다. API 키 없이 이 컴퓨터의 Claude Code로 쓰려면 <button class="btn vio sm" onclick="$('#prov').value='cx';prov();CX.desk()">Claude CLI로 바꾸기</button>`;return}
   e.hidden=p!='cx';if(e.hidden)return;
@@ -4296,10 +4303,10 @@ var XA={busy:false,open:true,
   return`<aside id="xchat"><div class="xa-h"><b>💬 출제 AI</b><small id="xam">${esc(XA.mname())}</small><span class="xsp"></span><button class="btn ghost sm" onclick="XA.clear()" title="대화 지우기">새 대화</button><button class="btn ghost sm" onclick="XA.toggle()" title="접기">⟩</button></div>
    <div id="xalog"></div>
    <div class="xa-chips">${XA.CH.map((c,k)=>`<button onclick="XA.chip(${k})">${esc(c[0])}</button>`).join('')}</div>
-   <div class="xa-in"><textarea id="xain" rows="3" placeholder="예: 이 문항 오답 선지를 더 그럴듯하게 / 이 성취기준으로 객관식 3문항 / 한글에서 복사한 문제를 붙여넣고 '문항으로 만들어 줘'" onkeydown="XA.key(event)"></textarea><button class="btn vio" id="xasend" onclick="XA.send()">보내기</button></div>
+   <div id="xaatt" class="xa-att"></div><div class="xa-in"><textarea id="xain" rows="3" placeholder="예: 이 문항 오답 선지를 더 그럴듯하게 / 이 성취기준으로 객관식 3문항 / 한글에서 복사한 문제를 붙여넣고 '문항으로 만들어 줘'" onkeydown="XA.key(event)"></textarea><button class="btn vio" id="xasend" onclick="XA.send()">보내기</button></div>
    <small class="hint">Enter 보내기 · Shift+Enter 줄바꿈 · AI에는 시험 정보·문항 내용·대화만 보냅니다(학생 자료 없음).</small></aside>`},
  mname(){const p=$('#prov')?.value,m=$('#model2')?.value||$('#model')?.value;return m?`${PN[p]||''} · ${m}`:'AI 모델 없음 — ⚙ 설정'},
- CH:[['✨ 이 문항 다듬기','지금 문항의 발문·선지를 더 명확하고 정확하게 다듬어 줘. 바꿀 곳만 고쳐 줘.'],['🎯 오답 선지 강화','지금 문항의 오답 선지를 학생들이 흔히 가진 오개념에 맞춰 더 그럴듯하게 바꿔 줘.'],['➕ 비슷한 문항','지금 문항과 같은 성취기준·형태로 내용이 다른 새 문항을 하나 만들어 줘.'],['⬆ 난이도 올리기','지금 문항을 한 단계 더 어렵게(사고 단계를 늘려) 고쳐 줘.'],['📝 서술형으로','지금 문항의 내용으로 서술형 문항(소문항·모범답안·채점 기준 포함)을 새로 만들어 줘.'],['🔍 정답 검증','지금 문항의 정답이 맞는지, 복수 정답·정답 없음 가능성이 없는지 풀어서 확인해 줘.']],
+ CH:[['🖼 그림 그리기','지금 문항에 맞는 그림을 수능 시험지 그림처럼 그려 줘.'],['✨ 이 문항 다듬기','지금 문항의 발문·선지를 더 명확하고 정확하게 다듬어 줘. 바꿀 곳만 고쳐 줘.'],['🎯 오답 선지 강화','지금 문항의 오답 선지를 학생들이 흔히 가진 오개념에 맞춰 더 그럴듯하게 바꿔 줘.'],['➕ 비슷한 문항','지금 문항과 같은 성취기준·형태로 내용이 다른 새 문항을 하나 만들어 줘.'],['⬆ 난이도 올리기','지금 문항을 한 단계 더 어렵게(사고 단계를 늘려) 고쳐 줘.'],['📝 서술형으로','지금 문항의 내용으로 서술형 문항(소문항·모범답안·채점 기준 포함)을 새로 만들어 줘.'],['🔍 정답 검증','지금 문항의 정답이 맞는지, 복수 정답·정답 없음 가능성이 없는지 풀어서 확인해 줘.']],
  chip(k){const t=$('#xain');t.value=XA.CH[k][1];XA.send()},
  key(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();XA.send()}},
  toggle(){XA.open=!XA.open;try{localStorage.xaOpen=XA.open?'1':'0'}catch{}XM.render()},
@@ -4326,25 +4333,42 @@ ${H?`[지금까지 대화]\n${H}\n`:''}
 JSON 하나만 출력하세요:
 {"reply":"교사에게 하는 답(한국어, 간결하게, 마크다운 기호 없이)",
  "edits":[{"field":"칸 id(예: stem, ask, ch.2, box.0.t, subs.0.crit, ans)","before":"그 칸에서 바꿀 부분을 글자 그대로(칸 전체면 빈 문자열)","after":"바꾼 글","why":"짧은 이유"}],
- "items":[{"kind":"mc 또는 sa","type":"simple|box|dialog|data|exp","stem":"발문·자료 글","ask":"물음(예: …옳은 것은?)","box":["<보기> 진술(ㄱ 없이)"],"ok":[옳은 <보기> 진술 번호, 0부터],"dia":[{"who":"A","t":"학생 말","ok":true}],"ch":["선지1","선지2","선지3","선지4","선지5"],"ans":정답 번호 1~5,"diff":"상|중|하","subs":[{"t":"소문항 물음","ans":"모범답안","crit":"채점 기준(요소별 점수)","pts":0}],"why":"출제 의도·정답 근거"}]}
+ "items":[{"kind":"mc 또는 sa","type":"simple|box|dialog|data|exp","stem":"발문·자료 글","ask":"물음(예: …옳은 것은?)","box":["<보기> 진술(ㄱ 없이)"],"ok":[옳은 <보기> 진술 번호, 0부터],"dia":[{"who":"A","t":"학생 말","ok":true}],"ch":["선지1","선지2","선지3","선지4","선지5"],"ans":정답 번호 1~5,"diff":"상|중|하","subs":[{"t":"소문항 물음","ans":"모범답안","crit":"채점 기준(요소별 점수)","pts":0}],"svg":"문항에 그림이 필요하면 SVG(없으면 빼기)","why":"출제 의도·정답 근거"}],
+ "figs":[{"cap":"그림 설명(짧게)","svg":"<svg …>…</svg>"}]}
 규칙:
 - 지금 문항을 고치라는 요청이면 edits만, 새 문항을 만들라는 요청(붙여넣은 문제를 옮기는 것 포함)이면 items만 쓰세요. 질문·검토·상담이면 둘 다 빈 배열.
 - 지금 문항이 비어 있으면(아직 아무것도 안 쓴 칸) 그 칸을 채우는 것도 items로 쓰세요. 앱이 그 빈 칸에 넣습니다.
 - 객관식 box·dialog·exp형은 ch를 쓰지 말고 box(또는 dia)와 ok만 쓰세요(앱이 ㄱㄴㄷ 조합 선지와 정답을 만듭니다). simple·data형은 ch 5개와 ans.
 - 서술형(sa)은 subs에 소문항마다 물음·모범답안·채점 기준을 쓰세요.
+- 그림을 그려 달라는 요청이면 figs에, 새 문항에 그림이 꼭 필요하면 그 문항의 svg에 SVG 코드를 쓰세요. 수능 과학탐구 시험지 그림처럼: 흰 바탕에 검은 선(굵기 1.2~1.5), 색 없음(구분이 필요하면 회색 음영·빗금만), 글자는 serif(바탕체) 13~15px, 표지는 (가)(나)·A·B·P·Q처럼 짧게, 그래프는 화살표 축·눈금·축 이름과 단위(예: 시간(s)), 실험 장치는 단면도처럼 단순하게. 그림 안에 제목·설명 문장·정답 단서는 넣지 마세요. viewBox를 쓰고 너비 600 이하, <script>·외부 그림·foreignObject는 쓰지 마세요.
+- 교사가 그림(사진·캡처)을 함께 보내면 그 그림을 보고 답하세요.
 - 쓰지 않는 칸은 빼도 됩니다. 사실·계산이 확실하지 않으면 reply에 그렇다고 쓰세요.`},
  async send(){const t=$('#xain'),q=(t?.value||'').trim();if(!q||XA.busy||!XC)return;
   if(!$('#model').value){alert('AI 모델이 없습니다. 첫 화면 ⚙ 설정에서 AI를 연결하세요.');return}
-  const X=XC;XA.L().push({r:'u',t:q,at:Date.now()});t.value='';XA.busy=true;XA.draw();
-  try{const d=await llm([{type:'text',text:XA.prompt(q)}],'think',false,{temp:.4});
+  const X=XC,att=XA.att.splice(0);XA.drawAtt();XA.L().push({r:'u',t:q,at:Date.now(),nimg:att.length||undefined});t.value='';XA.busy=true;XA.draw();
+  try{const d=await llm([{type:'text',text:XA.prompt(q)+(att.length?`\n\n[교사가 함께 보낸 그림 ${att.length}장 — 아래 이미지]`:'')},...att.map(u=>({type:'image_url',image_url:{url:u}}))],'think',false,{temp:.4});
+   const figs=[].concat(d?.figs||[]).filter(f=>f&&/<svg[\s>]/i.test(String(f.svg||''))).slice(0,4).map(f=>({cap:String(f.cap||''),svg:XA.clean(f.svg)})).filter(f=>f.svg);
    const items=[].concat(d?.items||[]).filter(x=>x&&typeof x==='object').slice(0,10).map(x=>{try{return XA.mk(x)}catch{return null}}).filter(Boolean);
    let edits=[].concat(d?.edits||[]).filter(e=>e&&e.field&&e.after!=null).slice(0,30).map(e=>({field:String(e.field).replace(/[{}]/g,'').trim(),before:String(e.before??''),after:String(e.after??''),why:String(e.why||''),st:''}));
    /* 빈 칸을 edits로 채우려 한 경우: 고칠 글이 없으니 문항 하나로 바꿔 [빈 칸에 넣기]로 */
    const cur=XM.it(XSEL);if(!items.length&&edits.length&&cur&&XM.isBlank(cur)){try{items.push(XA.mk(XA.fromEdits(cur,edits)));edits=[]}catch{}}
    edits=edits.slice(0,12);
-   X.chat.push({r:'a',t:String(d?.reply||(items.length||edits.length?'':'(빈 답)')),items,edits,on:XSEL,at:Date.now()})}
+   X.chat.push({r:'a',t:String(d?.reply||(items.length||edits.length||figs.length?'':'(빈 답)')),items,edits,figs,on:XSEL,at:Date.now()})}
   catch(e){X.chat.push({r:'a',t:'⚠ '+e.message,err:true,at:Date.now()})}
   finally{XA.busy=false;if(X===XC){XM.save();XA.draw()}}},
+ att:[],
+ /* SVG 정리: <svg>…</svg>만, 스크립트·이벤트·외부 주소·foreignObject 뺌(그림으로만 그려서 실행되지 않지만 한 번 더) */
+ clean(v){let t=String(v||'');const a=t.search(/<svg[\s>]/i),z=t.toLowerCase().lastIndexOf('</svg>');if(a<0||z<a)return'';t=t.slice(a,z+6);
+  t=t.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi,'').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi,'').replace(/(href\s*=\s*)("|')\s*(?!#)[^"']*\2/gi,'$1$2#$2');
+  if(!/xmlns=/.test(t))t=t.replace(/<svg/i,'<svg xmlns="http://www.w3.org/2000/svg"');return t.length<400000?t:''},
+ svgUrl(v){return'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(v)},
+ svgPng(v){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{let w=im.naturalWidth||600,h=im.naturalHeight||400;const m=/viewBox\s*=\s*["'][\d.\-]+[\s,]+[\d.\-]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i.exec(v);if(m&&(!im.naturalWidth||!/\swidth=/i.test(v.slice(0,v.indexOf('>'))))){w=+m[1];h=+m[2]}
+   const k=Math.min(3,1600/Math.max(w,1)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(new Error('그림 변환 실패')),'image/png')};im.onerror=()=>no(new Error('AI가 그린 그림(SVG)을 읽지 못했습니다'));im.src=XA.svgUrl(v)})},
+ async svgTo(id,v){try{const b=await XA.svgPng(v);await XM.imgAdd(id,[new File([b],'AI그림.png',{type:'image/png'})])}catch(e){alert('그림을 넣지 못했습니다: '+e.message)}},
+ async figAdd(mi,k){const f=XA.L()[mi]?.figs?.[k],it=XM.it(XSEL);if(!f||!it)return alert('그림을 넣을 문항을 왼쪽에서 고르세요.');await XA.svgTo(it.id,f.svg);f._st='done';XM.save();XA.draw();msg(QC.label(it)+'에 그림을 넣었습니다 — 크기는 그림 칸에서 고치세요.')},
+ /* 채팅칸에 붙여넣은 그림: 긴 변 1600px로 줄여 AI에 함께 보냄 */
+ async attach(F){for(const f of F){try{const bm=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);XA.att.push(c.toDataURL('image/jpeg',.9))}catch{}}XA.att=XA.att.slice(-4);XA.drawAtt()},
+ drawAtt(){const e=$('#xaatt');if(e)e.innerHTML=XA.att.map((u,k)=>`<span><img src="${u}" alt=""><button onclick="XA.att.splice(${k},1);XA.drawAtt()" title="빼기">✕</button></span>`).join('')+(XA.att.length?'<small>이 그림을 메시지와 함께 보냅니다</small>':'')},
  fromEdits(cur,E){const d={kind:cur.kind,type:cur.type,diff:cur.diff,ch:[],box:[],ok:[],subs:[]};
   for(const e of E){const p=e.field.split('.'),v=e.after;
    if(p.length===1&&['stem','ask','exp','tbl'].includes(p[0]))d[p[0]]=v;else if(p[0]==='ans')d.ans=v;
@@ -4353,7 +4377,7 @@ JSON 하나만 출력하세요:
   d.ch=[...d.ch].map(x=>x||'');d.box=[...d.box].map(x=>x||'');d.subs=[...d.subs].map(x=>x||{});if(!d.box.length)delete d.box;return d},
  /* AI가 준 문항 → 앱 문항 */
  mk(d){const cv=s=>QC.conv('',String(s??'')),kind=d.kind==='sa'?'sa':'mc';let type=kind==='sa'?'sa':(['simple','box','dialog','data','exp'].includes(d.type)?d.type:'simple');
-  const it=XM.newItem(kind,type);it.stem=cv(d.stem);it.ask=cv(d.ask);it.diff=['상','중','하'].includes(d.diff)?d.diff:'중';if(+d.pts>0)it.pts=+d.pts;it.why=String(d.why||'');
+  const it=XM.newItem(kind,type);it.stem=cv(d.stem);it.ask=cv(d.ask);it.diff=['상','중','하'].includes(d.diff)?d.diff:'중';if(+d.pts>0)it.pts=+d.pts;it.why=String(d.why||'');if(/<svg[\s>]/i.test(String(d.svg||'')))it.svg=XA.clean(d.svg);
   if(kind==='mc'){const ok=new Set([].concat(d.ok??[]).map(Number));
    if(type==='dialog'&&Array.isArray(d.dia)&&d.dia.length)it.dia=d.dia.slice(0,5).map((x,k)=>({who:String(x?.who||'ABCDE'[k]),t:cv(x?.t),ok:!!x?.ok}));
    else if(type!=='simple'&&Array.isArray(d.box)&&d.box.length)it.box=d.box.slice(0,4).map((x,k)=>({t:cv(String(x).replace(/^\s*[ㄱ-ㅎ]\s*[.)]\s*/,'')),ok:ok.has(k)}));
@@ -4366,15 +4390,15 @@ JSON 하나만 출력하세요:
  /* v22: 설계로 만든 빈 칸이 있으면 거기에(지금 고른 빈 칸 먼저), 없으면 끝에 새로 */
  slot(kind){const cur=XM.it(XSEL);return cur&&cur.kind===kind&&XM.isBlank(cur)?cur:XC.items.find(i=>i.kind===kind&&XM.isBlank(i))||null},
  tgt(kind){const s=XA.slot(kind);return s?`${QC.label(s)} 빈 칸에 넣기`:'새 문항으로 넣기'},
- fillIn(dst,src){const keep={id:dst.id,imgs:dst.imgs,std:dst.std,area:dst.area,by:dst.by,pts:dst.pts,tbl:dst.tbl,grpN:dst.grpN};const nw=JSON.parse(JSON.stringify(src));delete nw.why;delete nw._st;
+ fillIn(dst,src){const keep={id:dst.id,imgs:dst.imgs,std:dst.std,area:dst.area,by:dst.by,pts:dst.pts,tbl:dst.tbl,grpN:dst.grpN};const nw=JSON.parse(JSON.stringify(src));delete nw.why;delete nw._st;delete nw.svg;
   for(const k2 of Object.keys(dst))delete dst[k2];Object.assign(dst,nw,keep);if(!(+dst.pts>0)&&+src.pts>0)dst.pts=+src.pts;if(dst.kind==='sa'&&src.subs?.some(s=>+s.pts>0))dst.subs=JSON.parse(JSON.stringify(src.subs));delete dst._st},
  add(mi,k){const m=XA.L()[mi],src=m?.items?.[k];if(!src)return;const s=XA.slot(src.kind);let it;
-  if(s){XA.fillIn(s,src);it=s}else{it=JSON.parse(JSON.stringify(src));it.id=uid();delete it.why;delete it._st;if(it.kind==='mc'){const n=XC.items.filter(i=>i.kind==='mc').length;XC.items.splice(n,0,it)}else XC.items.push(it)}
-  src._st='added';XSEL=it.id;if(it.kind==='mc')XM.redist();else{XM.save();XM.body()}XA.draw();msg(`${QC.label(it)}에 넣었습니다 — 가운데에서 확인하고 고치세요.`)},
+  if(s){XA.fillIn(s,src);it=s}else{it=JSON.parse(JSON.stringify(src));it.id=uid();delete it.why;delete it._st;delete it.svg;if(it.kind==='mc'){const n=XC.items.filter(i=>i.kind==='mc').length;XC.items.splice(n,0,it)}else XC.items.push(it)}
+  if(src.svg)XA.svgTo(it.id,src.svg);src._st='added';XSEL=it.id;if(it.kind==='mc')XM.redist();else{XM.save();XM.body()}XA.draw();msg(`${QC.label(it)}에 넣었습니다 — 가운데에서 확인하고 고치세요.`)},
  addAll(mi){const m=XA.L()[mi];(m?.items||[]).forEach((x,k)=>{if(!x._st)XA.add(mi,k)})},
  repl(mi,k){const m=XA.L()[mi],src=m?.items?.[k],cur=XM.it(XSEL);if(!src||!cur)return;if(src.kind!==cur.kind)return alert('지금 문항과 종류(객관식/서술형)가 달라 덮어쓸 수 없습니다. 새 문항으로 넣으세요.');
   if(!XM.isBlank(cur)&&!confirm(`지금 문항(${QC.label(cur)})의 내용을 이 제안으로 바꿀까요? 그림·성취기준·배점은 그대로 둡니다.`))return;
-  XA.fillIn(cur,src);src._st='repl';if(cur.kind==='mc')XM.redist();else{XM.save();XM.body()}XA.draw();msg('지금 문항을 바꿨습니다.')},
+  XA.fillIn(cur,src);if(src.svg)XA.svgTo(cur.id,src.svg);src._st='repl';if(cur.kind==='mc')XM.redist();else{XM.save();XM.body()}XA.draw();msg('지금 문항을 바꿨습니다.')},
  edit(mi,k){const m=XA.L()[mi],e=m?.edits?.[k],it=XM.it(m?.on||XSEL);if(!e||!it)return alert('그 문항을 찾지 못했습니다.');const v=QC.newVal(it,e);
   if(v==null)return alert('그 칸에서 바꿀 글을 찾지 못했습니다(그 사이 글이 바뀌었을 수 있습니다). 고친 글을 직접 옮겨 넣으세요.');
   e.prev=e.field==='ans'?it.ans:String(XM.get(it,e.field)??'');if(e.field==='ans')it.ans=v;else XM.put(it,e.field,v);e.st='done';XM.autoCombo(it);XSEL=it.id;XM.save();XM.body();XA.draw()},
@@ -4383,13 +4407,14 @@ JSON 하나만 출력하세요:
  pv(it){try{return XM.itemPv(it,false).replace(/(>)\s*0\.\s*/,'$1').replace(/서술형 0\]/,'서술형]').replace(/(^|>|\s)0-(\d+)\)/g,'$1$2)')}catch{return esc(XM.plain(it.stem||'')+' '+XM.plain(XM.askText(it)||''))}},
  draw(){const e=$('#xalog');if(!e)return;const L=XA.L(),b=(t,f,c='ghost')=>`<button class="btn ${c} sm" onclick="${f}">${t}</button>`;
   e.innerHTML=(L.length?'':`<div class="xa-empty"><b>문항 개발을 AI와 대화로 하세요.</b><br>지금 보고 있는 문항과 시험 정보를 AI가 함께 봅니다. 아래 단추를 누르거나 원하는 것을 쓰세요.<br><br>예) "에너지 전환 성취기준으로 객관식 3문항 만들어 줘"<br>예) 한글에서 복사한 문제를 붙여넣고 "문항으로 넣어 줘"</div>`)+
-   L.map((m,i)=>m.r==='u'?`<div class="xa-m u">${esc(m.t).replace(/\n/g,'<br>')}</div>`:`<div class="xa-m a${m.err?' err':''}">${esc(m.t).replace(/\n/g,'<br>')}
+   L.map((m,i)=>m.r==='u'?`<div class="xa-m u">${m.nimg?`<small>🖼 그림 ${m.nimg}장</small><br>`:''}${esc(m.t).replace(/\n/g,'<br>')}</div>`:`<div class="xa-m a${m.err?' err':''}">${esc(m.t).replace(/\n/g,'<br>')}
     ${(m.edits||[]).length?`<div class="xa-ed"><div class="f"><b>수정 제안 ${m.edits.length}곳</b>${XM.it(m.on)?` <small>(${esc(QC.label(XM.it(m.on)))})</small>`:''}<span class="xsp"></span>${m.edits.some(x=>!x.st)?b('모두 적용',`XA.editAll(${i})`,'vio'):''}</div>${m.edits.map((x,k)=>`<div class="xa-e${x.st?' done':''}"><small>${esc(XM.it(m.on)?QC.fname(XM.it(m.on),x.field):x.field)}${x.why?' — '+esc(x.why):''}</small>${x.before?`<del>${esc(x.before)}</del>`:''}<ins>${esc(x.after)}</ins>${x.st?b('↶ 되돌리기',`XA.undo(${i},${k})`):b('적용',`XA.edit(${i},${k})`)}</div>`).join('')}</div>`:''}
-    ${(m.items||[]).map((x,k)=>`<div class="xa-it${x._st?' done':''}"><div class="f"><b>제안 문항 ${k+1}</b><small>${x.kind==='sa'?'서술형':(XT.find(t=>t[0]===x.type)||[,''])[1]} · ${esc(x.diff||'')}</small><span class="xsp"></span>${x._st?`<small>${x._st==='added'?'✔ 넣음':'✔ 바꿈'}</small>`:b('➕ '+XA.tgt(x.kind),`XA.add(${i},${k})`,'vio')+(XM.it(XSEL)&&XM.it(XSEL).kind===x.kind&&XA.slot(x.kind)!==XM.it(XSEL)?b(`지금 문항(${esc(QC.label(XM.it(XSEL)))})에 덮어쓰기`,`XA.repl(${i},${k})`):'')}</div><div class="xa-pv">${XA.pv(x)}</div>${x.why?`<small class="hint">${esc(x.why)}</small>`:''}</div>`).join('')}
+    ${(m.items||[]).map((x,k)=>`<div class="xa-it${x._st?' done':''}"><div class="f"><b>제안 문항 ${k+1}</b><small>${x.kind==='sa'?'서술형':(XT.find(t=>t[0]===x.type)||[,''])[1]} · ${esc(x.diff||'')}</small><span class="xsp"></span>${x._st?`<small>${x._st==='added'?'✔ 넣음':'✔ 바꿈'}</small>`:b('➕ '+XA.tgt(x.kind),`XA.add(${i},${k})`,'vio')+(XM.it(XSEL)&&XM.it(XSEL).kind===x.kind&&XA.slot(x.kind)!==XM.it(XSEL)?b(`지금 문항(${esc(QC.label(XM.it(XSEL)))})에 덮어쓰기`,`XA.repl(${i},${k})`):'')}</div><div class="xa-pv">${XA.pv(x)}${x.svg?`<img class="xa-fig" src="${XA.svgUrl(x.svg)}" alt="">`:''}</div>${x.why?`<small class="hint">${esc(x.why)}</small>`:''}</div>`).join('')}
+    ${(m.figs||[]).map((f,k)=>`<div class="xa-it${f._st?' done':''}"><div class="f"><b>그림 ${k+1}</b><small>${esc(f.cap)}</small><span class="xsp"></span>${f._st?'<small>✔ 넣음</small>':b('🖼 '+(XM.it(XSEL)?QC.label(XM.it(XSEL))+'에 넣기':'문항에 넣기'),`XA.figAdd(${i},${k})`,'vio')}</div><img class="xa-fig" src="${XA.svgUrl(f.svg)}" alt=""></div>`).join('')}
     ${(m.items||[]).filter(x=>!x._st).length>1?`<div class="f">${b('➕ 제안 문항 모두 넣기',`XA.addAll(${i})`,'vio')}</div>`:''}</div>`).join('')+
    (XA.busy?'<div class="xa-m a">⏳ 생각하는 중…</div>':'');
   e.scrollTop=e.scrollHeight;const s=$('#xasend');if(s)s.disabled=XA.busy;const n=$('#xam');if(n)n.textContent=XA.mname()}
 };
-XA.init();document.addEventListener('keydown',e=>{if(!XC||$('#exam').hidden||XTAB!=='items'||!e.altKey||document.querySelector('dialog[open]'))return;if(e.key==='ArrowDown'){e.preventDefault();XM.go(1)}else if(e.key==='ArrowUp'){e.preventDefault();XM.go(-1)}});
+XA.init();document.addEventListener('paste',e=>{if(!XC||$('#exam').hidden||XTAB!=='items'||document.querySelector('dialog[open]'))return;const cd=e.clipboardData;if(!cd||String(cd.getData('text/plain')||'').trim())return;const F=[...(cd.files||[])].filter(f=>/^image\//.test(f.type));if(!F.length)return;e.preventDefault();if(e.target.closest&&e.target.closest('#xchat'))XA.attach(F);else{const it=XM.it(XSEL);if(!it)return alert('그림을 넣을 문항을 왼쪽에서 고르세요.');XM.imgAdd(it.id,F).then(()=>msg(QC.label(it)+'에 붙여넣은 그림을 넣었습니다.'))}});document.addEventListener('keydown',e=>{if(!XC||$('#exam').hidden||XTAB!=='items'||!e.altKey||document.querySelector('dialog[open]'))return;if(e.key==='ArrowDown'){e.preventDefault();XM.go(1)}else if(e.key==='ArrowUp'){e.preventDefault();XM.go(-1)}});
 </script>
 </body></html>
