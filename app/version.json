@@ -1,9 +1,9 @@
 {
- "app": "43.3",
- "exe": "27",
- "exeMin": "27",
+ "app": "43.4",
+ "exe": "28",
+ "exeMin": "28",
  "exeUrl": "https://github.com/aks-sci-lab/exam_manage/raw/main/release/EvalAI.zip",
- "notes": "v43.3 · 프로그램 v27: Gemini CLI 설치 확인 창이 화면에 안 뜨던 문제를 고쳤습니다. 이제 설치 동의는 앱의 확인창([확인] = 설치)으로만 받고, 누르면 바로 설치 창(검은 창)이 열립니다. 또 채점·평가계획서 읽기에서 'API 키가 잘못되었습니다(HTTP 401) · 중계 암호가 맞지 않습니다'가 뜨던 문제를 고쳤습니다(예전 설정의 ② 채점 연결 칸에 남은 지난 암호를 쓰던 것 — 이제 채점도 같은 AI 연결을 씀). 화면 위 [지금 업데이트]를 눌러 새 프로그램으로 바꿔 주세요.",
- "sha256": "4c1477787d464cd84a210e84f9ae44bffb1ce86d4b96825039a5feffe6ea0904",
- "exeZipSha256": "2ecd2619e8aa1bf90037ec0f220d30f2c2e81c8ad82132b9c81503b7ba8c20ed"
+ "notes": "v43.4 · 프로그램 v28: Google이 2026년 6월부터 개인 계정·Google AI Pro로는 Gemini CLI에 로그인할 수 없게 바꿔서(Antigravity로 옮김), Gemini 쪽 역할을 Google Antigravity가 맡도록 했습니다. 이제 Antigravity로 손글씨(그림)도 읽고, Antigravity의 모델 목록(Gemini Flash·Pro 등)을 고를 수 있습니다. ★ 추천 구성은 'Antigravity(Gemini Flash)가 읽고 Claude가 채점'입니다. Gemini CLI는 '＋ 다른 CLI'로 옮겼습니다(유료 API 키 전용). 화면 위 [지금 업데이트]를 눌러 새 프로그램으로 바꿔 주세요.",
+ "sha256": "c0043db4a279478a43d74d58d046b6e6b778acf78219d61bffadadb46293a02b",
+ "exeZipSha256": "ecef96b627d48dc3ddb72642d804877757babe5a21b3f3a7e43154c7499223cc"
 }
