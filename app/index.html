@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>통합 평가 도우미</title>
-<meta name="evalai-ver" content="42.0">
+<meta name="evalai-ver" content="42.1">
 <!-- v24 보안: 외부 라이브러리는 무결성 값(integrity)이 맞을 때만 실행, CSP로 허용한 곳에만 연결 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://api.anthropic.com https://generativelanguage.googleapis.com https://*.apigw.ntruss.com https://*.apigw.fin-ntruss.com https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css" integrity="sha384-STKhRt1NV3HXjdmg+AShIj4xPalD60MD7yH6ukZ6j92lz4b5f/7O/FB+LFVBipAU" crossorigin="anonymous">
@@ -1253,7 +1253,7 @@ async function pgCheck(){const C=[...new Set(S.pages.filter(p=>!p.skip&&inCls(p)
 function pgOpen(i){PGI=i??null;PGW=false;pgRender();if(!$('#pgd').open)$('#pgd').showModal();if(S.pages.some(p=>!p.skip&&inCls(p)&&pgN(p)>1)&&!busy)go(async()=>{await pgCheck();pgRender()})}
 function pgRender(){const I=S.pages.map((p,i)=>i).filter(i=>{const p=S.pages[i];return(PGI==null?inCls(p):i===PGI)&&(PGW=='bk'?p.skip&&p.blank:!PGW||p.skip||pgIssues(i).length)});
  const nb=pgBad(),c=S.cur;
- $('#pgh').innerHTML=`${c?`<b>${esc(c)}</b>`:'<b>전체 학급</b>'} · 학생 ${S.pages.filter(p=>!p.skip&&inCls(p)).length}명 · 학생 한 명 ${S.pps>1?`<b>${S.pps}쪽</b>(3단계에서 정함)`:'쪽수: 학급에서 가장 많은 쪽수 기준'} · <span style="color:${nb?'#b45309':'#15803d'}">${nb?`⚠ 확인할 학생 ${nb}명`:'✔ 문제 없음'}</span>${(()=>{const b=S.pages.filter(p=>p.skip&&p.blank&&inCls(p)).length;return b?` · 🧻 빈 쪽으로 제거 ${b}쪽 <label><input type="checkbox" ${PGW=='bk'?'checked':''} onchange="PGW=this.checked?'bk':false;pgRender()"> 빈 쪽만 보기</label>`:''})()}
+ $('#pgh').innerHTML=`${c?`<b>${esc(c)}</b>`:'<b>전체 학급</b>'} · 학생 ${S.pages.filter(p=>!p.skip&&inCls(p)).length}명 · 학생 한 명 ${S.pps>1?`<b>${S.pps}쪽</b>(3단계에서 정함)`:'쪽수: 학급에서 가장 많은 쪽수 기준'} · <span style="color:${nb?'#b45309':'#15803d'}">${nb?`⚠ 확인할 학생 ${nb}명`:'✔ 문제 없음'}</span>${NM.has()&&(NM.miss||[]).length?` · <span title="${esc(NM.missTxt())}" style="color:#b45309">👤 답안지 없는 명렬 학생 ${NM.miss.length}명(결시·자퇴?)</span>`:''}${NM.has()&&NM.lowN()?` · <span style="color:#b45309">👤 학생 미확인 ${NM.lowN()}명</span>`:''}${(()=>{const b=S.pages.filter(p=>p.skip&&p.blank&&inCls(p)).length;return b?` · 🧻 빈 쪽으로 제거 ${b}쪽 <label><input type="checkbox" ${PGW=='bk'?'checked':''} onchange="PGW=this.checked?'bk':false;pgRender()"> 빈 쪽만 보기</label>`:''})()}
   <span style="flex:1"></span>${PGI!=null?'<button class="btn ghost sm" onclick="pgOpen()">학급 전체 보기</button>':`<label><input type="checkbox" ${PGW===true?'checked':''} onchange="PGW=this.checked;pgRender()"> ⚠ 확인할 학생·제외 쪽만</label>`} ${PGI==null&&S.pps>=1&&rgNeed()?`<button class="btn sm" onclick="if(confirm('올린 답안지를 학생 한 명 '+S.pps+'쪽씩 다시 묶을까요? 손으로 고친 묶음도 다시 묶이고, 묶음이 바뀐 학생은 채점 결과를 비웁니다.'))go(async()=>{await regroup(S.pps)})" title="3단계에서 정한 쪽수(${S.pps}쪽)로 올린 순서대로 다시 묶습니다">↻ ${S.pps}쪽씩 다시 묶기</button> `:''}<button class="btn ghost sm" onclick="go(async()=>{SIG.clear();await pgCheck();pgRender()})" title="같은 쪽 번호끼리 모양을 비교해 순서가 바뀐 쪽을 찾습니다(AI 호출 없음)">🔍 쪽 순서 다시 점검</button>`;
  $('#pgb').innerHTML=I.map(i=>{const p=S.pages[i],G=pgsOf(p),W=pgIssues(i),o=ORD.get(p),bk=new Set((o?.bad||[]).map(x=>x[0]));
   if(p.skip&&p.blank)return`<div class="pgs sk bk"><div class="h"><img src="${p.img}" draggable="true" ondragstart="pgDs(event,${i},-1)" ondragend="pgDe()" style="height:120px;cursor:grab;border:1px solid var(--line2)" onclick="zoomPage(${i})" title="크게 보기 — 흐린 필기가 있는지 확인 · 빈 쪽이 아니면 학생 쪽 자리로 끌어다 놓기"><div style="display:grid;gap:2px"><b>🧻 빈 쪽으로 제거됨</b><small>${esc(clsOf(p))} · ${esc(p.file)} ${p.idx}쪽 · ${esc(BKWHY[p.blank.why]||'빈 쪽')} · 잉크 ${bkPct(p.blank.ink)}</small>${prevStu(i)>=0?`<small>앞 학생: ${esc(lab(prevStu(i)))}</small>`:''}</div><span style="flex:1"></span>${prevStu(i)>=0?`<button class="btn sm" onclick="pgAttach(${i})" title="빈 쪽이 아니면: 바로 앞 학생의 마지막 쪽으로 되돌립니다">↩ 복원 (앞 학생 끝에)</button>`:''}<button class="btn ghost sm" onclick="tg(${i});pgRender()" title="따로 한 학생으로 포함">포함(새 학생으로)</button></div></div>`;
@@ -1275,7 +1275,7 @@ function sheetResize(P){const sh=S.sheet;if(!sh||!(P>=1))return null;const n=Mat
  sh.masks=(sh.masks||[]).filter(m=>nw(m.pg)>0).map(m=>({...m,pg:nw(m.pg)}));
  if(sh.th)sh.th=keep.map(k=>sh.th[k]).filter(Boolean);sh.n=Math.min(sh.n||P,P);sh.pps=P;sh.at=Date.now();PF.autoTpl();return keep}
 const rgNeed=()=>(S.grp||'seq')=='seq'&&(S.pps??1)>=1&&S.pages.some(p=>!p.skip&&pgN(p)!==(S.pps||1));
-async function regroup(N){if(!(N>=1))return;if(pfOn()&&S.sheet?.auto&&N>=2)await PF.reTpl(N);const keep=pfOn()?sheetResize(N):null,same=!keep||keep.every((k,j)=>k===j);
+async function regroup(N){if(!(N>=1))return;const MCH=pfOn()&&S.sheet?.auto&&N>=2?await PF.reTpl(N):false;const keep=pfOn()?sheetResize(N):null,same=!keep||keep.every((k,j)=>k===j);
  const U=pfOn()?S.sheet.use:[...Array(N).keys()].map(k=>k+1);
  const st=new Map(),first=new Map(),out=[];let nOld=0;
  /* v42: 순서 = 올린 파일 순서·파일 안 쪽 번호(예전 묶음이 섞였어도 학생 순서가 스캔 순서대로) */
@@ -1298,6 +1298,8 @@ async function regroup(N){if(!(N>=1))return;if(pfOn()&&S.sheet?.auto&&N>=2)await
   for(let k=0;k<A.length;k+=N){const g=A.slice(k,k+N);add(g.map(x=>x.rec),g[0].cls,g[0].o)}}
  out.sort((a,b)=>a.o-b.o);S.pages=out.map(x=>x.p);ORD=new WeakMap();SIG.clear();if(PFN)PF.reMark();
  const P=S.pages.filter(p=>!p.skip);let n=0;for(const p of P){if(!p.res||Object.keys(p.res).length)continue;if(layout(p)){msg(`다시 묶은 학생 답안 캡처 중… ${++n}명`);await crop(p)}}
+ /* v42.1: 다시 묶은 뒤 학번·이름 다시 읽고 명렬과 대조(1쪽 가림 칸이 바뀌었으면 모두 다시 읽음 · 이 기기 안에서, AI 없음) */
+ await NM.ensure();if(NM.has())await NM.run(MCH);
  const ok=await save();if(ok)gcImgs();render();if($('#pgd').open)pgRender();
  const odd=P.filter(p=>pgN(p)!==N).length;
  msg(`학생 한 명 ${N}쪽으로 다시 묶었습니다: 학생 ${nOld}명 → ${P.length}명${chg?` · 묶음이 바뀐 학생 ${chg}명(채점 결과를 비움 — 다시 채점하세요)`:' · 채점 결과는 그대로'}${abs?` · 📭 빈 자리 ${abs}쪽`:''}${BK?` · 빈 뒷면 ${BK}쪽 뺌`:''}${XTR?` · ⚠ 자리를 못 찾은 쪽 ${XTR}쪽(제외 쪽으로 둠)`:''}${ALF?` · ⚠ 쪽 모양이 잘 구별되지 않아 올린 순서대로 ${N}쪽씩 묶음`:''}${odd?` · ⚠ 쪽수가 다른 학생 ${odd}명`:''}. 📑 쪽 묶음 확인에서 확인하세요.`);
@@ -3061,7 +3063,9 @@ var PF={
     const ln=best>(x1-x0)*.2;if(ln&&on<0)on=y;if(!ln&&on>=0){L.push([on,y-1]);on=-1}}
    for(let k=0;k+1<L.length;k++){const a=L[k][1]+2,b=L[k+1][0]-2,g=(b-a)/H;if(g<.012||g>.07)continue;let cl=0,prev=-9;
     for(let i=x0;i<x1;i++){let n=0;for(let y=a;y<b;y++)if(dk(i,y))n++;if(n>(b-a)*.75){if(i-prev>2)cl++;prev=i}}
-    if(cl>=3)return{pg:1,x:.03,y:Math.max(0,L[k][0]/H-.004),w:.94,h:(L[k+1][1]-L[k][0])/H+.008}}}catch{}
+    if(cl>=3)return{pg:1,x:.03,y:Math.max(0,L[k][0]/H-.004),w:.94,h:(L[k+1][1]-L[k][0])/H+.008}}
+   /* v42.1: 칸 나눔 선이 없는 이름 줄(네모 한 칸)도: 위쪽 45% 안에서 첫 '선과 선 사이 좁은 줄' */
+   for(let k=0;k+1<L.length;k++){const g=(L[k+1][0]-L[k][1])/H;if(g>=.012&&g<=.07)return{pg:1,x:.03,y:Math.max(0,L[k][0]/H-.004),w:.94,h:(L[k+1][1]-L[k][0])/H+.008}}}catch{}
   return{pg:1,x:.03,y:0,w:.94,h:.14}},
  /* 양식 편집 창: 쪽 고르기·가림 칸 그리기(끌기)·지우기 */
  edOpen(fresh){if(!fresh){if(!S.sheet)return;PF.ED=clone(S.sheet)}const d=$('#pfd');PF.edRender();if(!d.open)d.showModal()},
@@ -3253,7 +3257,9 @@ JSON만: {"text":"전사(줄바꿈은 \\n)","unc":[{"i":1,"b":[0.1,0.2,0.15,0.03
   const f0=R.find(g=>g.n>1)?.file,L=(f0?R.filter(g=>g.file===f0).sort((a,b)=>a.idx-b.idx):R).slice(0,60);if(L.length<N*2)return;
   const sig=[],ink=[];for(const[k,g]of L.entries()){if(k%10==0)msg(`쪽 모양 다시 보는 중… ${k+1}/${L.length}쪽`);sig.push(await pgSig(g));ink.push(await inkOf(g.img))}
   const D=PF.period(sig,1,[L.length],ink,N),av=D.rep.map(t=>ink[t]),mx=Math.max(...av),use=[];av.forEach((v,j)=>{if(v>=Math.max(.04,mx*.08))use.push(j+1)});if(!use.length)use.push(1);
-  const sh=S.sheet;sh.th=await Promise.all(D.rep.map(t=>PF.small(L[t].img)));sh.n=N;sh.pps=N;sh.use=use;sh.masks=(sh.masks||[]).filter(m=>m.pg<=N);sh.at=Date.now();PF.autoTpl()},
+  const sh=S.sheet;const om=JSON.stringify((sh.masks||[]).filter(m=>m.pg===1));sh.th=await Promise.all(D.rep.map(t=>PF.small(L[t].img)));sh.n=N;sh.pps=N;sh.use=use;
+  /* 1쪽이 바뀌었을 수 있으니 1쪽 가림 칸(학번·이름 줄)을 새 1쪽 그림에서 다시 찾음(다른 쪽 가림 칸은 그대로) */
+  const m1=await PF.lineMask(sh.th[0]);sh.masks=[m1,...(sh.masks||[]).filter(m=>m.pg>1&&m.pg<=N)];sh.at=Date.now();PF.autoTpl();return JSON.stringify([m1])!==om},
  /* 학습지 쪽수 묻기: 취소하면 올리기를 멈춤 */
  askPps(def,backs){for(;;){const a=prompt(`📄 학생 한 명의 학습지는 몇 쪽(면)인가요?\n\n스캔을 보고 ${def}쪽으로 짐작했습니다${backs?` (양면 스캔의 빈 뒷면 ${backs}쪽은 세지 않음)`:''}. 맞으면 [확인], 다르면 숫자를 고쳐 주세요.\n· 빈 뒷면은 세지 마세요.\n· 한 쪽이 모자란 학생(${def}쪽 중 ${Math.max(1,def-1)}쪽만 있음)은 ⏳ 결시·재응시로 표시합니다.`,String(def));
    if(a===null)throw new Error('학습지 쪽수를 정하지 않아 올리기를 멈췄습니다. 다시 올리고 쪽수를 확인해 주세요.');const v=parseInt(String(a).replace(/[^0-9]/g,''),10);if(v>=1&&v<=30)return v;alert('1~30 사이의 숫자로 써 주세요.')}},
@@ -3370,27 +3376,35 @@ var NM={W:null,
  score(h,r){if(!h)return 0;const ns=NM.nmSim(h,r),is=NM.idSim(h,r);return Math.max(ns*.85,.6*ns+.4*is)},
  banOf(c){const m=/(?:^|\D)([1-3])\s*-\s*(\d{1,2})|(\d{1,2})\s*반/.exec(String(c||''));return m?+(m[2]||m[3]):null},
  /* 학급마다: 스캔 순서와 명렬 순서를 맞추되(빠진 학생은 건너뜀) 글자가 닮은 쪽을 우선 — 순서 정렬(DP) */
- match(){const R=NM.R();if(!R.length)return 0;const C=[...new Set(S.pages.filter(p=>!p.skip).map(clsOf))];let n=0;
-  for(const c of C){const P=S.pages.filter(p=>!p.skip&&clsOf(p)===c&&!p.stu?.man),b=NM.banOf(c),bans=[...new Set(R.map(r=>r.ban))];
+ /* v42.1: 순서만으로는 절대 맞추지 않음(자퇴·결시 학생이 있으면 한 칸씩 밀림 — Dirac). 답안지에서 읽은 학번·이름이 명렬과 충분히 닮을 때(0.5 이상)만 붙이고,
+    못 읽은 학생은 비워 두어 ⚠ 학생 카드에서 고르게 함. 스캔 순서는 닮은 정도가 비슷할 때 고르는 데만 씀. 답안지와 맞춰지지 않은 명렬 학생은 NM.miss(결시·자퇴 확인용) */
+ match(){const R=NM.R();if(!R.length)return 0;const C=[...new Set(S.pages.filter(p=>!p.skip).map(clsOf))];let n=0;NM.unread=0;NM.miss=[];
+  const key=r=>(r.id||'')+'\u0001'+(r.name||''),OK=.5;
+  for(const c of C){const P=S.pages.filter(p=>!p.skip&&clsOf(p)===c&&!p.stu?.man),b=NM.banOf(c);
    let L=R.filter(r=>b!=null&&r.ban===b);if(!L.length)L=R;L=L.slice().sort((x,y)=>(x.ban??0)-(y.ban??0)||(x.no??0)-(y.no??0));
-   const used=new Set(S.pages.filter(p=>p.stu?.man).map(p=>p.stu.id+p.stu.name));L=L.filter(r=>!used.has(r.id+r.name));
-   const I=P.length,J=L.length,sc=P.map(p=>L.map(r=>NM.score(p.hd,r))),G=.12,D=[...Array(I+1)].map(()=>new Float64Array(J+1)),B=[...Array(I+1)].map(()=>new Int8Array(J+1));
-   for(let i=1;i<=I;i++)for(let j=1;j<=J;j++){const m=D[i-1][j-1]+sc[i-1][j-1]+G+.08*Math.max(0,1-Math.abs(j-i)/3),u=D[i-1][j],l=D[i][j-1];if(m>=u&&m>=l){D[i][j]=m;B[i][j]=1}else if(u>=l){D[i][j]=u;B[i][j]=2}else{D[i][j]=l;B[i][j]=3}}
+   const used=new Set(S.pages.filter(p=>p.stu?.man).map(p=>key(p.stu)));const LA=L;L=L.filter(r=>!used.has(key(r)));
+   const I=P.length,J=L.length,sc=P.map(p=>L.map(r=>NM.score(p.hd,r))),D=[...Array(I+1)].map(()=>new Float64Array(J+1)),B=[...Array(I+1)].map(()=>new Int8Array(J+1));
+   /* 순서 정렬(DP): 닮은 정도가 기준 이상인 짝만 점수를 얻음(순서만으로는 짝이 생기지 않음), 순서 가까움은 아주 작은 덤 */
+   for(let i=1;i<=I;i++)for(let j=1;j<=J;j++){const v=sc[i-1][j-1],m=v>=OK?D[i-1][j-1]+v+.02*Math.max(0,1-Math.abs(j-i)/3):-1,u=D[i-1][j],l=D[i][j-1];if(m>=u&&m>=l){D[i][j]=m;B[i][j]=1}else if(u>=l){D[i][j]=u;B[i][j]=2}else{D[i][j]=l;B[i][j]=3}}
    const A=new Array(I).fill(-1);let i=I,j=J;while(i>0&&j>0){if(B[i][j]===1){A[i-1]=j-1;i--;j--}else if(B[i][j]===2)i--;else j--}
-   /* 글자가 아주 닮은 다른 학생이 있으면 그쪽으로(스캔 순서가 섞인 경우) */
-   const tk=new Set(A.filter(x=>x>=0));P.forEach((p,k)=>{const a=A[k],best=sc[k].reduce((bi,v,jj)=>v>sc[k][bi]?jj:bi,0);if(sc[k][best]>=.8&&(a<0||sc[k][a]<.5)&&!tk.has(best)){if(a>=0)tk.delete(a);A[k]=best;tk.add(best)}});
-   P.forEach((p,k)=>{const a=A[k];if(a<0){p.stu=null;return}const r=L[a],s=sc[k][a],ok=p.hd&&(p.hd.id||p.hd.nm);p.stu={id:r.id,name:r.name,ban:r.ban,no:r.no,conf:+s.toFixed(2),how:ok?'read':'order'};n++})}
+   /* 스캔 순서가 섞인 경우: 순서와 상관없이 가장 닮은 학생이 아주 닮았으면(0.8 이상) 그쪽으로 */
+   const tk=new Set(A.filter(x=>x>=0));P.forEach((p,k)=>{if(!J)return;const a=A[k],best=sc[k].reduce((bi,v,jj)=>v>sc[k][bi]?jj:bi,0);if(sc[k][best]>=.8&&(a<0||sc[k][a]<sc[k][best]-.15)&&!tk.has(best)){if(a>=0)tk.delete(a);A[k]=best;tk.add(best)}});
+   P.forEach((p,k)=>{const a=A[k],s=a>=0?sc[k][a]:0;if(a<0||s<OK){p.stu=null;NM.unread++;return}const r=L[a];p.stu={id:r.id,name:r.name,ban:r.ban,no:r.no,conf:+s.toFixed(2),how:'read'};n++});
+   const got=new Set(S.pages.filter(p=>!p.skip&&clsOf(p)===c&&p.stu).map(p=>key(p.stu)));for(const r of LA)if(!got.has(key(r)))NM.miss.push(r)}
   return n},
+ /* 명렬에 있지만 맞춰진 답안지가 없는 학생(결시·자퇴·아직 못 읽은 학생) */
+ missTxt(){const M=NM.miss||[];return M.length?M.slice(0,40).map(r=>`${r.id||''} ${r.name}`.trim()).join(', ')+(M.length>40?' …':''):''},
  lowN:()=>S.pages.filter(p=>!p.skip&&(!p.stu||p.stu.conf<.6&&!p.stu.man)).length,
  /* 전체: 읽기 → 대조 (AI 호출 없음) */
- async run(force){await NM.ensure();if(!NM.has())return;const P=S.pages.filter(p=>!p.skip&&(force||!p.hd));if(P.length){try{await NM.tess()}catch(e){msg('⚠ '+e.message+' — 명렬 순서대로만 맞춥니다.');NM.match();await save();render();return}
+ async run(force){await NM.ensure();if(!NM.has())return;const P=S.pages.filter(p=>!p.skip&&(force||!p.hd));if(P.length){try{await NM.tess()}catch(e){msg('⚠ '+e.message+' — 학번·이름을 읽지 못해 학생을 비워 둡니다(순서로는 맞추지 않음). 학생 카드의 ⚠ 목록에서 고르세요.');NM.match();await save();render();return}
    for(const[k,p]of P.entries()){if(stop)break;msg(`학번·이름 읽는 중(이 기기 안에서, AI로 보내지 않음)… ${k+1}/${P.length}`);setProg(k+1,P.length);try{p.hd=await NM.readOne(p)||{id:'',nm:''}}catch(e){console.warn(e);p.hd={id:'',nm:''}}}setProg(0,0)}
-  if(!S.rgrade&&!NM.grade())NM.guessG();const n=NM.match(),low=NM.lowN();await save();render();msg(`${NM.grade()?NM.grade()+'학년 ':''}학생 명렬과 대조했습니다: ${n}명${low?` · ⚠ 확인할 학생 ${low}명(학생 카드에서 고르세요)`:''}`);if(low&&pfOn())PF.note(`학번·이름을 명렬과 대조했습니다. 확실하지 않은 학생 ${low}명은 학생 카드의 👤 목록에서 고르세요.`,'nm')},
- pick(i,v){const p=S.pages[i];if(v===''){p.stu=null}else{const r=NM.R()[+v];if(!r)return;p.stu={id:r.id,name:r.name,ban:r.ban,no:r.no,conf:1,how:'man',man:true}}save();render()},
+  if(!S.rgrade&&!NM.grade())NM.guessG();const n=NM.match(),low=NM.lowN();await save();render();msg(`${NM.grade()?NM.grade()+'학년 ':''}학생 명렬과 대조했습니다: ${n}명${low?` · ⚠ 확인할 학생 ${low}명(학생 카드에서 고르세요)`:''}`);if(pfOn()&&(low||NM.miss.length))PF.note(`학번·이름을 명렬과 대조했습니다(순서로는 맞추지 않음).${low?` 학번·이름을 읽지 못하거나 명렬과 닮지 않은 학생 ${low}명은 비워 두었으니 학생 카드의 ⚠ 목록에서 고르세요.`:''}${NM.miss.length?` 명렬에 있지만 답안지가 없는 학생 ${NM.miss.length}명(결시·자퇴 확인): ${NM.missTxt()}`:''}`,'nm')},
+ pick(i,v){const p=S.pages[i];if(v===''){p.stu=null}else{const r=NM.R()[+v];if(!r)return;p.stu={id:r.id,name:r.name,ban:r.ban,no:r.no,conf:1,how:'man',man:true}}
+  if(NM.R().length)NM.match();save();render();if(typeof pgRender=='function'&&$('#pgd')?.open)pgRender()},
  /* 화면 표시(AI에는 쓰지 않음) */
  tag(p){return p?.stu?`${p.stu.id?p.stu.id+' ':''}${p.stu.name}`:''},
  badge(i){const p=S.pages[i];if(!NM.has())return'';const s=p.stu,low=!s||s.conf<.6&&!s.man,R=NM.R();
-  return`<label class="nmb${low?' low':''}" title="학생 명렬과 대조한 결과(화면에서만 · AI로 보내지 않음)${p.hd?` — 읽은 글자: ${esc((p.hd.id||'')+' '+(p.hd.nm||''))}`:''}">${low?'⚠':'👤'} <select onchange="NM.pick(${i},this.value)"><option value="">${s?'':'학생 고르기'}</option>${R.map((r,k)=>`<option value="${k}"${s&&r.id===s.id&&r.name===s.name?' selected':''}>${esc((r.id||((r.ban??'')+'-'+(r.no??'')))+' '+r.name)}</option>`).join('')}</select></label>`},
+  return`<label class="nmb${low?' low':''}" title="학생 명렬과 대조한 결과(화면에서만 · AI로 보내지 않음)${p.hd?` — 읽은 글자: ${esc((p.hd.id||'')+' '+(p.hd.nm||''))}`:''}">${low?'⚠':'👤'} <select onchange="NM.pick(${i},this.value)"><option value="">${s?'':'학생 고르기'}</option>${(()=>{const M=new Set((NM.miss||[]).map(r=>r.id+'|'+r.name)),o=(r,k)=>`<option value="${k}"${s&&r.id===s.id&&r.name===s.name?' selected':''}>${esc((r.id||((r.ban??'')+'-'+(r.no??'')))+' '+r.name)}</option>`,I=R.map((r,k)=>[r,k]),A=I.filter(([r])=>M.has(r.id+'|'+r.name));return(A.length&&!s?`<optgroup label="답안지와 아직 안 맞춰진 학생">${A.map(([r,k])=>o(r,k)).join('')}</optgroup><optgroup label="전체 명렬">`:'')+I.map(([r,k])=>o(r,k)).join('')+(A.length&&!s?'</optgroup>':'')})()}</select></label>`},
  /* 명렬 창 */
  async open(){await NM.ensure();NM.tab=null;const d=$('#nmd');NM.draw();if(!d.open)d.showModal()},
  draw(){const A=NM.all(),G=[1,2,3],tab=NM.tab=NM.tab||NM.grade()||(NM.gs()[0])||1,T=A.filter(r=>r.g===tab),cur=NM.grade();
