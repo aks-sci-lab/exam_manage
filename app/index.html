@@ -384,6 +384,7 @@ details.xsub{display:block}details.xsub>*{margin-top:6px}
 .xdoc .xb[data-r=sans],.xdoc .xb[data-r=scrit]{background:#fffbe6;font-size:14px}
 .xdoc .xfix{margin-top:6px;padding:2px 10px 2px 56px;user-select:none;cursor:default}.xdoc .xfix span{margin-right:18px;display:inline-block;padding:0 3px;border-radius:4px}.xdoc .xfix .xa{background:#ffe94d;font-weight:700}
 .xdoc .xnum{cursor:pointer;font-size:16px}
+.xdoc .xfix[data-r=img]{padding:6px 10px 6px 56px}.xdimg{position:relative;display:inline-block;margin:0 8px 4px 0;vertical-align:top}.xdimg img{max-height:150px;max-width:300px;border:1px solid #ddd;border-radius:4px;display:block}.xdimg button{position:absolute;top:2px;right:2px;padding:0 5px;background:#fff}
 .xsac{white-space:nowrap;font-size:13.5px;margin-right:6px}
 .xf{min-height:34px;border:1px solid var(--line2);border-radius:8px;padding:6px 9px;background:#fff;line-height:1.7;outline:none;word-break:break-word}
 .xf.xml{min-height:60px}.xf:focus{border-color:var(--blue);box-shadow:0 0 0 2px #2f559722}
@@ -4637,6 +4638,7 @@ const XM={
  DMULTI:{stem:1,exp:1,box:1,dia:1,scrit:1},GUT:56,
  docBlocks(it){const B=[],mc=it.kind==='mc',no=XM.no(it),T=it.type;const P=(r,v,a={})=>B.push({r,h:XM.rEdit(v),a});const lines=s=>String(s??'').split('\n');
   lines(it.stem).forEach((l,k)=>P('stem',l,k?{}:{ph:mc?'발문·자료 설명 (예: 다음은 … 나타낸 것이다.)':'공통 자료 (없으면 비워 두세요)'}));
+  if((it.imgs||[]).length)B.push({r:'img',fix:1,h:XM.docImgs(it)});
   if(mc){const ask=()=>P('ask',it.ask||'',{ph:XM.askDef(it)||'물음을 쓰세요',pts:`[${XM.fmt(it.pts||0)}점]`});
    if(T==='exp')lines(it.exp).forEach((l,k)=>P('exp',l,k?{}:{ph:'[실험 과정] 내용을 줄마다 쓰세요'}));
    if(T==='dialog'){const D=(it.dia||[]).length?it.dia:[{who:'A',t:'',ok:false}];D.forEach((d,k)=>B.push({r:'dia',h:esc(d.who||'ABCDE'[k]||'?')+': '+XM.rEdit(d.t),a:{ok:d.ok?1:0}}));ask()}
@@ -4648,10 +4650,11 @@ const XM={
    else for(let k=0;k<5;k++)P('ch',(it.ch||[])[k]||'',{lab:'①②③④⑤'[k],ans:it.ans===k+1?1:0,ph:k?'':'선지 (줄마다 하나씩, 붙여넣으면 ①~⑤로 나눔)'})}
   else(it.subs||[]).forEach((s,k)=>{P('sub',s.t,{k,pts:`[${XM.fmt(s.pts||0)}점]`,ph:'물음'});P('sans',s.ans||'',{lab:'모범답안',ph:'모범답안'});lines(s.crit||'').forEach((l,j)=>P('scrit',l,j?{}:{ph:'채점 기준 (줄마다)'}))});
   return B},
+ docImgs(it){return(it.imgs||[]).map((m,k)=>`<span class="xdimg" title="그림 ${k+1} · 크기·설명은 아래 '그림'에서"><img src="${XIMG[m.id]?.url||''}" alt=""><button class="btn ghost sm" onmousedown="event.preventDefault()" onclick="XM.imgDel('${it.id}',${k})" title="이 그림 빼기">✕</button></span>`).join('')},
  autoChs(it){return XM.choiceList(it).map((c,k)=>`<span class="${it.ans===k+1?'xa':''}">${'①②③④⑤'[k]} ${esc(c)}</span>`).join('')||'<span class="hint">옳은 진술(또는 옳게 말한 학생)을 왼쪽 표시로 고르면 선지가 저절로 만들어집니다.</span>'},
  numChs(it){return[0,1,2,3,4].map(k=>`<span class="xnum${it.ans===k+1?' xa':''}" onmousedown="event.preventDefault();XM.docAns(${k+1})" title="정답으로">${'①②③④⑤'[k]}</span>`).join('')+'<small class="hint"> (지문 속 ①~⑤ · 눌러서 정답)</small>'},
  docHtml(it){return`<div class="xf xdoc" id="xdoc" contenteditable="true" spellcheck="false" data-i="${it.id}" onfocus="XM.ff(this)" oninput="XM.fin(this)" onpaste="XM.docPaste(event)" onclick="XM.chipClick(event)" onmousedown="XM.docDown(event)" onkeydown="XM.docKey(event)" onbeforeinput="XM.docBI(event)" oncompositionstart="XM._comp=1" oncompositionend="XM._comp=0;XM.docCE()">${XM.docBlocks(it).map(b=>b.fix?`<div class="xb xfix" data-r="${b.r}" contenteditable="false">${b.h}</div>`:`<div class="xb" data-r="${b.r}"${Object.entries(b.a).map(([k,v])=>` data-${k}="${esc(String(v))}"`).join('')}>${b.h||'<br>'}</div>`).join('')}</div>`},
- docPart(it,chs,imgs,tbl){const isMc=it.kind==='mc';return`<div class="xsub xdocw"><div class="f xdopt"><b>문항</b>${XM.docOpts(it)}</div>${XM.docHtml(it)}<small class="hint">문서처럼 이어서 쓰세요 · <b>Enter</b> 다음 줄(보기·학생 추가) · 빈 줄에서 Enter는 다음 부분으로 · 왼쪽 <b>ㄱ.·○·①</b>을 누르거나 <b>Alt+O</b>로 옳음·정답 표시 · 맨 위·아래 줄에서 <b>↑↓</b> 이전·다음 문항 · <b>Ctrl+Z</b> 되돌리기</small></div>${it.type==='blank'?chs:''}${isMc?'':XM.saCtl(it)}${imgs}${tbl}`},
+ docPart(it,chs,imgs,tbl){const isMc=it.kind==='mc';return`<div class="xsub xdocw"><div class="f xdopt"><b>문항</b>${XM.docOpts(it)}</div>${XM.docHtml(it)}<small class="hint">문서처럼 이어서 쓰세요 · <b>Enter</b> 다음 줄(보기·학생 추가) · 빈 줄에서 Enter는 다음 부분으로 · 왼쪽 <b>ㄱ.·○·①</b>을 누르거나 <b>Alt+O</b>로 옳음·정답 표시 · 맨 위·아래 줄에서 <b>↑↓</b> 이전·다음 문항 · <b>Ctrl+Z</b> 되돌리기 · 그림은 아무 데서나 <b>Ctrl+V</b></small></div>${it.type==='blank'?chs:''}${isMc?'':XM.saCtl(it)}${imgs}${tbl}`},
  docOpts(it){const id=it.id,T=it.type,o=[];
   if(T==='exp')o.push(`<label>탐구 상자 제목 <input value="${esc(it.expT||'실험 과정')}" style="width:110px" onchange="XM.setv('${id}','expT',this.value,true)"></label>`);
   if(T==='box'||T==='exp'||T==='data')o.push(`<label>보기 제목 <input value="${esc(it.boxT||'보기')}" style="width:64px" onchange="XM.setv('${id}','boxT',this.value,true)"></label><label>물음은 <select onchange="XM.setv('${id}','askPos',this.value,true)"><option value="before"${it.askPos!=='after'?' selected':''}>&lt;보기&gt; 위에</option><option value="after"${it.askPos==='after'?' selected':''}>&lt;보기&gt; 아래에</option></select></label>`);
@@ -4730,7 +4733,7 @@ const XM={
   else if(R==='box'||R==='dia'){const empty=XM.bEmpty(b)||R==='dia'&&XM.whoOnly(b);
    if(empty){if(same.length>1&&same[same.length-1]===b){const n=XM.nextEd(b);b.remove();if(n)XM.caretIn(n,1e9)}else go()}
    else if(same.length>=5)go();
-   else{const nb=XM.split(b,R,{ok:0});if(R==='dia'){const who=XM.nextWho(doc);nb.insertBefore(document.createTextNode(who+': '),nb.firstChild);if(nb.lastChild?.nodeName==='BR'&&nb.childNodes.length===2)nb.lastChild.remove();XM.caretIn(nb,(who+': ').length)}}}
+   else{const nb=XM.split(b,R,{ok:0});if(R==='dia'){const who=XM.nextWho(doc);nb.insertBefore(document.createTextNode(who+':\u00a0'),nb.firstChild);if(nb.lastChild?.nodeName==='BR'&&nb.childNodes.length===2)nb.lastChild.remove();XM.caretIn(nb,(who+': ').length)}}}
   else if(R==='ch'&&!XM.nextEd(b)){XM.docSync(doc);XM.go(1);return}
   else go();
   XM.docSync(doc)},
@@ -4780,7 +4783,10 @@ const XM={
  docToggle(b){const doc=b.parentNode,r=b.dataset.r;if(r==='box'||r==='dia'){XM._uforce=1;b.dataset.ok=b.dataset.ok==='1'?'0':'1';XM.docSync(doc)}else if(r==='ch')XM.docAns([...doc.querySelectorAll('[data-r=ch]')].indexOf(b)+1)},
  docAns(k){const it=XM.it(XSEL),doc=$('#xdoc');if(!it||!doc)return;XM._uforce=1;XM.uPush(it,XM.snap(it));it.ans=k;XM._ls=XM.snap(it);doc.querySelectorAll('[data-r=ch]').forEach((b,j)=>b.dataset.ans=j+1===k?1:0);const nm=doc.querySelector('[data-r=num]');if(nm)nm.innerHTML=XM.numChs(it);XM.save();XM.pv()},
  /* 붙여넣기: 여러 줄이면 줄마다 나눠 넣음(보기 ㄱ.·선지 ① 번호는 떼어 냄) */
- docPaste(e){const doc=e.currentTarget;let t=String((e.clipboardData||window.clipboardData).getData('text/plain')||'').replace(/\r/g,'');if(!t)return;e.preventDefault();const s=getSelection();if(!s.rangeCount)return;const g=s.getRangeAt(0);
+ docPaste(e){const doc=e.currentTarget,cd=e.clipboardData||window.clipboardData;let t=String(cd.getData('text/plain')||'').replace(/\r/g,'');
+  /* 그림만 복사했으면(글이 없으면) 이 문항의 그림으로 넣는다. 커서가 어디 있든 됨 */
+  const F=[...(cd.files||[])].filter(f=>/^image\//.test(f.type));if(F.length&&!t.trim()){e.preventDefault();e.stopPropagation();const it=XM.it(doc.dataset.i);if(it)XM.imgAdd(it.id,F).then(()=>msg(`그림 ${F.length}장을 이 문항에 넣었습니다. 크기는 아래 '그림'에서 고칩니다.`));return}
+  if(!t)return;e.preventDefault();const s=getSelection();if(!s.rangeCount)return;const g=s.getRangeAt(0);
   if(!g.collapsed&&XM.blkAt(g.startContainer,g.startOffset,doc)!==XM.blkAt(g.endContainer,g.endOffset,doc,1))XM.docCut(doc,g);
   XM._uforce=1;XM._hold=1;try{XM.docPaste2(doc,t)}finally{XM._hold=0}XM.docSync(doc)},
  docPaste2(doc,t){let b=XM.blkAt(getSelection().anchorNode,getSelection().anchorOffset,doc);if(!b)return;const R=b.dataset.r;
