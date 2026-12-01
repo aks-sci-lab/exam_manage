@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>통합 평가 도우미</title>
-<meta name="evalai-ver" content="44.1">
+<meta name="evalai-ver" content="44.4">
 <!-- v24 보안: 외부 라이브러리는 무결성 값(integrity)이 맞을 때만 실행, CSP로 허용한 곳에만 연결 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://api.anthropic.com https://generativelanguage.googleapis.com https://*.apigw.ntruss.com https://*.apigw.fin-ntruss.com https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css" integrity="sha384-STKhRt1NV3HXjdmg+AShIj4xPalD60MD7yH6ukZ6j92lz4b5f/7O/FB+LFVBipAU" crossorigin="anonymous">
@@ -388,7 +388,7 @@ details.xsub{display:block}details.xsub>*{margin-top:6px}
 .xdoc .xb[data-r=sans],.xdoc .xb[data-r=scrit]{background:#fffbe6;font-size:14px}
 .xdoc .xfix{margin-top:6px;padding:2px 10px 2px 56px;user-select:none;cursor:default}.xdoc .xfix span{margin-right:18px;display:inline-block;padding:0 3px;border-radius:4px}.xdoc .xfix .xa{background:#ffe94d;font-weight:700}
 .xdoc .xnum{cursor:pointer;font-size:16px}
-.xdoc .xfix[data-r=img]{padding:6px 10px 6px 56px}.xdimg{position:relative;display:inline-block;margin:0 8px 4px 0;vertical-align:top}.xdimg img{max-height:150px;max-width:300px;border:1px solid #ddd;border-radius:4px;display:block}.xdimg button{position:absolute;top:2px;right:2px;padding:0 5px;background:#fff}
+.xdoc .xfix[data-r=img]{padding:6px 10px 6px 56px}.xdimg{position:relative;display:inline-block;margin:0 8px 4px 0;vertical-align:top}.xdimg img{max-height:150px;max-width:300px;border:1px solid #ddd;border-radius:4px;display:block}.xdimg>button{position:absolute;top:2px;right:2px;padding:0 5px;background:#fff}.xdfg{display:flex;gap:4px;align-items:center;margin-top:2px}.xdfg .xfg-b{margin:0;font-weight:500}
 .xsac{white-space:nowrap;font-size:13.5px;margin-right:6px}
 .xf{min-height:34px;border:1px solid var(--line2);border-radius:8px;padding:6px 9px;background:#fff;line-height:1.7;outline:none;word-break:break-word}
 .xf.xml{min-height:60px}.xf:focus{border-color:var(--blue);box-shadow:0 0 0 2px #2f559722}
@@ -496,6 +496,7 @@ details.xsub{display:block}details.xsub>*{margin-top:6px}
 .xa-tab{position:fixed;right:0;top:45%;z-index:6;writing-mode:vertical-rl;background:#6d28d9;color:#fff;border:0;border-radius:10px 0 0 10px;padding:12px 6px;cursor:pointer;font-weight:600}
 .xnav{display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);padding-top:8px}
 @media (max-width:1150px){.xmain.chat{display:block}#xchat{position:fixed;right:8px;top:60px;bottom:8px;height:auto;width:min(400px,94vw);z-index:7;margin:0;box-shadow:0 10px 40px #0003}}
+.xfg-b{display:inline-block;font-size:11.5px;border-radius:6px;padding:1px 6px;margin:3px 0}.xfg-b.ok{background:#ecfdf5;color:#047857}.xfg-b.warn{background:#fef3c7;color:#92400e}.xfg-f{font-size:12px;color:#334155}.xfg-f summary{cursor:pointer;color:#047857}.xfg-f.open{background:#f0fdf4;border-radius:6px;padding:4px 6px;max-height:180px;overflow:auto}.xfg-g{display:grid;grid-template-columns:1.1fr 1fr;gap:12px}.xfg-pv{border:1px solid var(--line);border-radius:8px;min-height:200px;display:grid;place-items:center;padding:6px;background:#fff}.xfg-pv img{max-width:100%;max-height:440px}
 .xa-fig{display:block;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:6px;margin-top:4px}
 .xa-att{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.xa-att:empty{display:none}.xa-att span{position:relative}.xa-att img{height:54px;border:1px solid var(--line);border-radius:6px}.xa-att button{position:absolute;top:-6px;right:-6px;border:0;border-radius:50%;width:18px;height:18px;font-size:11px;background:#334155;color:#fff;cursor:pointer}
 /* v39 채점 AI 채팅 */
@@ -550,6 +551,11 @@ body.spc #autoPanel{margin-top:6px}
 <input type="file" id="xrbkf" hidden accept=".json" onchange="XR.restore(this.files[0]);this.value=''">
 <input type="file" id="xrvf" hidden accept=".json" onchange="XM.xrwLoad(this.files[0]);this.value=''">
 <input type="file" id="xbkf" hidden accept=".json" onchange="XM.restore(this.files[0]);this.value=''">
+<dialog id="xfgd" style="width:min(900px,96vw)"><h3 style="margin:0 0 6px">✏ 그림 고치기 <small class="hint">AI는 그림의 '명세'만 고치고, 그리기와 계산은 앱이 합니다.</small></h3>
+ <div class="xfg-g"><div id="xfgpv" class="xfg-pv"></div><div><div class="f"><input id="xfgq" style="flex:1" placeholder="예: 감은 수를 5번으로, 자석을 왼쪽에서 다가가게 / R₂를 4 Ω으로" onkeydown="if(event.key==='Enter'&&!event.isComposing)XFG.ask()"><button class="btn vio sm" onclick="XFG.ask()">AI에게 고쳐 달라기</button></div><p id="xfgst" class="hint" style="margin:4px 0"></p>
+ <b style="font-size:13px">그림에서 계산한 사실</b><div id="xfgfa" class="xfg-f open"></div>
+ <details style="margin-top:6px"><summary class="hint">명세 직접 고치기(숫자만 바꿔도 됩니다)</summary><textarea id="xfgjs" rows="9" style="width:100%;font:12px monospace"></textarea><button class="btn ghost sm" onclick="XFG.fromJson()">다시 그리기</button></details></div></div>
+ <div class="f" style="justify-content:flex-end;margin-top:8px"><button class="btn ghost" onclick="$('#xfgd').close()">취소</button><button class="btn vio" id="xfgok" onclick="XFG.save()">이 그림으로 바꾸기</button></div></dialog>
 <dialog id="xstd" style="width:min(760px,96vw)"><h3 style="margin:0 0 8px">성취기준 고르기</h3><div id="xstdb"></div><div class="f" style="justify-content:flex-end;margin-top:8px"><button class="btn ghost" onclick="$('#xstd').close()">취소</button><button class="btn" id="xstdok">고르기</button></div></dialog>
 <dialog id="xpwd" style="width:min(440px,94vw)"><p id="xpwt" style="margin:0 0 8px"></p><input type="password" id="xpwi" style="width:100%" autocomplete="off" onkeydown="if(event.key==='Enter')$('#xpwok').click()"><p class="hint" id="xpwe"></p><p class="hint">암호는 이 브라우저 안에서 양식을 푸는 데만 쓰고 저장하지 않습니다.</p><div class="f" style="justify-content:flex-end;margin-top:8px"><button class="btn ghost" id="xpwc">취소</button><button class="btn" id="xpwok">열기</button></div></dialog>
 <dialog id="xmd" style="width:min(880px,96vw)"><h3 style="margin:0 0 6px">∑ 수식 넣기 <small class="hint">아래 틀을 누르고 빈칸(□)을 채우세요. 키보드로 x^2, a/b 처럼 써도 됩니다.</small></h3>
@@ -4806,7 +4812,7 @@ const XM={
   const by=XM.authors().length<2?'':`<select onchange="XM.setv('${it.id}','by',this.value)" title="공동 출제: 이 문항을 낸 교사"><option value="">${esc(XM.byDef()?XM.byDef()+'(기본)':'(출제 교사)')}</option>${XC.members.map(m=>`<option value="${m.id}"${it.by===m.id?' selected':''}>${esc(m.name||'(이름 없음)')}</option>`).join('')}</select>`;
   const std=`<span class="xstd">${(it.std||[]).map(id=>STDL.list.find(s=>s.id===id)).filter(Boolean).map(s=>`<span title="${esc(s.text)}">${esc(s.code||s.text.slice(0,16))}<button onclick="XM.stdDel('${it.id}','${s.id}')">✕</button></span>`).join('')}<button class="btn ghost sm" onclick="XM.stdPick('${it.id}')">+ 성취기준</button></span>`;
   const imgs=`<div class="xsub"><b>그림</b> <label class="btn ghost sm">+ 그림 올리기<input type="file" hidden accept="image/*" multiple onchange="XM.imgAdd('${it.id}',this.files);this.value=''"></label><small class="hint">Ctrl+V로 클립보드 그림 붙여넣기 · 그림 2장 이상은 나란히(아래에 (가)(나))</small>
-   <div class="ximgs">${(it.imgs||[]).map((m,k)=>`<div class="ximg"><img src="${XIMG[m.id]?.url||''}" alt=""><div class="f"><label>크기 <input type="number" min="10" max="100" value="${m.pct||((it.imgs.length>1)?100:70)}" style="width:70px" onchange="XM.imgSet('${it.id}',${k},'pct',+this.value)">%</label>${it.imgs.length>1?`<input value="${esc(m.cap||'')}" placeholder="(${'가나다라'[k]})" style="width:60px" onchange="XM.imgSet('${it.id}',${k},'cap',this.value)">`:''}<button class="btn ghost sm" onclick="XM.imgDel('${it.id}',${k})">✕</button></div></div>`).join('')}</div></div>`;
+   <div class="ximgs">${(it.imgs||[]).map((m,k)=>`<div class="ximg"><img src="${XIMG[m.id]?.url||''}" alt=""><div class="f"><label>크기 <input type="number" min="10" max="100" value="${m.pct||((it.imgs.length>1)?100:70)}" style="width:70px" onchange="XM.imgSet('${it.id}',${k},'pct',+this.value)">%</label>${it.imgs.length>1?`<input value="${esc(m.cap||'')}" placeholder="(${'가나다라'[k]})" style="width:60px" onchange="XM.imgSet('${it.id}',${k},'cap',this.value)">`:''}<button class="btn ghost sm" onclick="XM.imgDel('${it.id}',${k})">✕</button></div>${XFG.badge(m.fig)}<button class="btn ghost sm" onclick="XFG.edit('${it.id}',${k})" title="숫자·조건을 바꾸거나 AI에게 고쳐 달라고 합니다">✏ 그림 고치기</button></div>`).join('')}</div></div>`;
   const tbl=XM.tgHtml(it);
   let mid='';
   if(it.type==='box'||it.type==='exp'||it.type==='data'){const exp=it.type==='exp'?`<div class="xsub"><b>탐구 상자</b> 제목 <input value="${esc(it.expT||'실험 과정')}" style="width:120px" onchange="XM.setv('${it.id}','expT',this.value,true)">${XM.rf(it,'exp','[실험 과정] 내용을 줄마다 쓰세요','xml')}</div>`:'';
@@ -4874,8 +4880,8 @@ const XM={
   $('#xstdok').onclick=()=>{it.std=[...$('#xstdl').querySelectorAll('input:checked')].map(x=>x.value);$('#xstd').close();XM.save();XM.body()};$('#xstd').showModal()},
  stdF(q){q=q.toLowerCase();for(const l of $('#xstdl').children)l.hidden=q&&!l.dataset.q.includes(q)},
  /* 그림 */
- async imgAdd(id,fl){const it=XM.it(id);for(const f of fl){try{let b=f,type=f.type;if(!/^image\/(png|jpeg)$/.test(type)){const bm=await createImageBitmap(f);const c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);b=await new Promise(r=>c.toBlob(r,'image/png'));type='image/png'}
-   const bm=await createImageBitmap(b);const m={id:uid(),name:f.name,type,w:bm.width,h:bm.height,pct:0,cap:''};await xtx('img','readwrite',s=>{s.put(b,m.id)});XIMG[m.id]={blob:b,url:URL.createObjectURL(b),data:new Uint8Array(await b.arrayBuffer())};it.imgs.push(m)}catch(e){alert(`그림 "${f.name}"을 넣지 못했습니다(그림 파일이 아니거나 손상됨): ${e.message}`)}}
+ async imgAdd(id,fl,meta){const it=XM.it(id);for(const f of fl){try{let b=f,type=f.type;if(!/^image\/(png|jpeg)$/.test(type)){const bm=await createImageBitmap(f);const c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);b=await new Promise(r=>c.toBlob(r,'image/png'));type='image/png'}
+   const bm=await createImageBitmap(b);const m={id:uid(),name:f.name,type,w:bm.width,h:bm.height,pct:0,cap:''};if(meta&&(meta.spec||meta.free))m.fig=meta;await xtx('img','readwrite',s=>{s.put(b,m.id)});XIMG[m.id]={blob:b,url:URL.createObjectURL(b),data:new Uint8Array(await b.arrayBuffer())};it.imgs.push(m)}catch(e){alert(`그림 "${f.name}"을 넣지 못했습니다(그림 파일이 아니거나 손상됨): ${e.message}`)}}
   it.imgs.forEach(m=>{if(!m.pct)m.pct=it.imgs.length>1?100:70});XM.save();XM.body()},
  imgSet(id,k,f,v){XM.it(id).imgs[k][f]=v;XM.save();XM.pv()},
  async imgDel(id,k){const it=XM.it(id),m=it.imgs.splice(k,1)[0];if(m&&!XC.items.some(i=>(i.imgs||[]).some(x=>x.id===m.id)))await xtx('img','readwrite',s=>{s.delete(m.id)}).catch(()=>{});XM.save();XM.body()},
@@ -4907,7 +4913,7 @@ const XM={
    else for(let k=0;k<5;k++)P('ch',(it.ch||[])[k]||'',{lab:'①②③④⑤'[k],ans:it.ans===k+1?1:0,ph:k?'':'선지 (줄마다 하나씩, 붙여넣으면 ①~⑤로 나눔)'})}
   else(it.subs||[]).forEach((s,k)=>{P('sub',s.t,{k,pts:`[${XM.fmt(s.pts||0)}점]`,ph:'물음'});P('sans',s.ans||'',{lab:'모범답안',ph:'모범답안'});lines(s.crit||'').forEach((l,j)=>P('scrit',l,j?{}:{ph:'채점 기준 (줄마다)'}))});
   return B},
- docImgs(it){return(it.imgs||[]).map((m,k)=>`<span class="xdimg" title="그림 ${k+1} · 크기·설명은 아래 '그림'에서"><img src="${XIMG[m.id]?.url||''}" alt=""><button class="btn ghost sm" onmousedown="event.preventDefault()" onclick="XM.imgDel('${it.id}',${k})" title="이 그림 빼기">✕</button></span>`).join('')},
+ docImgs(it){return(it.imgs||[]).map((m,k)=>`<span class="xdimg" title="그림 ${k+1} · 크기·설명은 아래 '그림'에서"><img src="${XIMG[m.id]?.url||''}" alt=""><button class="btn ghost sm" onmousedown="event.preventDefault()" onclick="XM.imgDel('${it.id}',${k})" title="이 그림 빼기">✕</button><span class="xdfg">${m.fig?(m.fig.free?'<b class="xfg-b warn" title="AI가 직접 그린 그림 — 앱이 확인 못 함">⚠ 확인 안 됨</b>':'<b class="xfg-b ok" title="'+esc((m.fig.facts||[]).join('\n'))+'">📐 앱이 그림</b>'):''}<button class="btn ghost sm" onmousedown="event.preventDefault()" onclick="XFG.edit('${it.id}',${k})" title="숫자·조건을 바꾸거나 AI에게 고쳐 달라고 합니다">✏ 고치기</button></span></span>`).join('')},
  autoChs(it){return XM.choiceList(it).map((c,k)=>`<span class="${it.ans===k+1?'xa':''}">${'①②③④⑤'[k]} ${esc(c)}</span>`).join('')||'<span class="hint">옳은 진술(또는 옳게 말한 학생)을 왼쪽 표시로 고르면 선지가 저절로 만들어집니다.</span>'},
  numChs(it){return[0,1,2,3,4].map(k=>`<span class="xnum${it.ans===k+1?' xa':''}" onmousedown="event.preventDefault();XM.docAns(${k+1})" title="정답으로">${'①②③④⑤'[k]}</span>`).join('')+'<small class="hint"> (지문 속 ①~⑤ · 눌러서 정답)</small>'},
  docHtml(it){return`<div class="xf xdoc" id="xdoc" contenteditable="true" spellcheck="false" data-i="${it.id}" onfocus="XM.ff(this)" oninput="XM.fin(this)" onpaste="XM.docPaste(event)" onclick="XM.chipClick(event)" onmousedown="XM.docDown(event)" onkeydown="XM.docKey(event)" onbeforeinput="XM.docBI(event)" oncompositionstart="XM._comp=1" oncompositionend="XM._comp=0;XM.docCE()">${XM.docBlocks(it).map(b=>b.fix?`<div class="xb xfix" data-r="${b.r}" contenteditable="false">${b.h}</div>`:`<div class="xb" data-r="${b.r}"${Object.entries(b.a).map(([k,v])=>` data-${k}="${esc(String(v))}"`).join('')}${b.a.ind?` style="--il:${b.a.ind.split(',')[0]}em;--if:${b.a.ind.split(',')[1]}em"`:''}>${b.h||'<br>'}</div>`).join('')}</div>`},
@@ -6155,6 +6161,360 @@ GA.init();
 /* 전사 칸에 들어가면 그 답안이 채팅 초점, 큰 창을 닫으면 거기서 본 답안이 초점 */
 document.addEventListener('focusin',e=>{const t=e.target;if(!t||!t.closest||!t.closest('#list'))return;const m=/^(\d+)_(\d+)$/.exec(t.dataset?.k||'');if(!m)return;const p=S.pages[+m[1]],q=S.qs[+m[2]];if(!p||!q)return;GA.foc={img:p.imgId,q:q.id};GA.head()});
 $('#zme')?.addEventListener('close',()=>{const p=S.pages[ZE.i];if(p&&S.qs.some(q=>q.id===ZE.q)){GA.foc={img:p.imgId,q:ZE.q};GA.head()}});
+/* FIG: AI가 쓴 '그림 명세(JSON)'를 정해진 코드로 수능 시험지 모양 SVG로 그림 + 그림에서 계산한 사실(facts)을 돌려줌(검증용).
+   종류: plot(함수·자료 그래프), circuit(직병렬 회로), coil(전자기 유도 코일·자석), forces(힘 화살표). eval 없음(CSP). */
+const FIG=(()=>{
+const FF="'Batang','바탕','Nanum Myeongjo','Noto Serif CJK KR','Noto Serif KR',serif",SW=1.3;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const r1=v=>Math.round(v*10)/10;
+/* 표지 글: R_1, x^2, _{ab} 를 아래·위첨자로 */
+const lbl=s=>{s=String(s??'');let o='',i=0;while(i<s.length){const c=s[i];if((c==='_'||c==='^')&&i+1<s.length){let t;if(s[i+1]==='{'){const z=s.indexOf('}',i+2);t=s.slice(i+2,z<0?s.length:z);i=z<0?s.length:z+1}else{t=s[i+1];i+=2}
+  o+=`<tspan dy="${c==='_'?4:-6}" font-size="0.72em">${esc(t)}</tspan><tspan dy="${c==='_'?-4:6}">​</tspan>`}else{o+=esc(c);i++}}return o};
+const T=(x,y,s,o={})=>`<text x="${r1(x)}" y="${r1(y)}" font-family="${FF}" font-size="${o.fs||14}" text-anchor="${o.a||'middle'}" dominant-baseline="central" fill="#000" stroke="none"${o.it?' font-style="italic"':''}>${lbl(s)}</text>`;
+const L=(a,b,c,d,o='')=>`<line x1="${r1(a)}" y1="${r1(b)}" x2="${r1(c)}" y2="${r1(d)}"${o}/>`;
+const DASH=' stroke-dasharray="4 3" stroke-width="0.9"';
+const arrowHead=(x,y,ang,s=8)=>{const a=ang*Math.PI/180,p=(k)=>[x-s*Math.cos(a+k),y-s*Math.sin(a+k)];const[p1,p2]=[p(.38),p(-.38)];return`<path d="M${r1(p1[0])} ${r1(p1[1])}L${r1(x)} ${r1(y)}L${r1(p2[0])} ${r1(p2[1])}Z" fill="#000" stroke="none"/>`};
+const tw=s=>[...String(s).replace(/[_^{}]/g,'')].reduce((a,c)=>a+(/[\u3131-\uD79D]/.test(c)?14:7.6),0);
+const nice=v=>{if(!isFinite(v))return'?';const r=Math.round(v);if(Math.abs(v-r)<1e-7)return String(r).replace('-','−');if(Math.abs(v*1000-Math.round(v*1000))<1e-6)return String(Math.round(v*1000)/1000).replace('-','−');for(const d of[2,3,4,5,6,8,10,12]){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-7)return(n<0?'−':'')+Math.abs(n)+'/'+d}return(Math.round(v*1000)/1000).toString().replace('-','−')};
+const wrap=(w,h,body)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${r1(w)} ${r1(h)}" width="${r1(w)}" height="${r1(h)}"><defs><pattern id="fgH" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fff"/><line x1="0" y1="0" x2="0" y2="6" stroke="#000" stroke-width="1"/></pattern><pattern id="fgD" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#fff"/><circle cx="2" cy="2" r="0.9" fill="#000"/><circle cx="6" cy="6" r="0.9" fill="#000"/></pattern><pattern id="fgM" width="14" height="8" patternUnits="userSpaceOnUse"><rect width="14" height="8" fill="#fff"/><line x1="2" y1="4" x2="9" y2="4" stroke="#000" stroke-width="0.8"/></pattern><pattern id="fgB" width="20" height="12" patternUnits="userSpaceOnUse"><rect width="20" height="12" fill="#fff"/><path d="M0 0.5H20M0 6.5H20M5 0.5V6.5M15 6.5V12" stroke="#000" stroke-width="0.7" fill="none"/></pattern><pattern id="fgC" width="16" height="14" patternUnits="userSpaceOnUse"><rect width="16" height="14" fill="#fff"/><circle cx="5" cy="5" r="3" fill="none" stroke="#000" stroke-width="0.8"/><circle cx="12" cy="11" r="2.2" fill="none" stroke="#000" stroke-width="0.8"/></pattern><pattern id="fgX" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#fff"/><path d="M3 1V5M1 3H5M8 6V10M6 8H10" stroke="#000" stroke-width="0.8"/></pattern></defs><rect width="100%" height="100%" fill="#fff"/><g fill="none" stroke="#000" stroke-width="${SW}" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`;
+
+/* ---------- 수식 읽기(eval 없이): + - * / ^, 곱셈 생략(2x, 3(x+1)), sin cos tan sqrt abs ln log exp, pi e, |x| ---------- */
+function expr(src){const s=String(src).replace(/\s+/g,'').replace(/[·×]/g,'*').replace(/[−–]/g,'-').replace(/π/g,'pi').replace(/÷/g,'/');let i=0;
+ const err=m=>{throw new Error('식 읽기 실패: '+m+' ('+src+')')};
+ const FN={sin:Math.sin,cos:Math.cos,tan:Math.tan,sqrt:Math.sqrt,abs:Math.abs,ln:Math.log,log:Math.log10,exp:Math.exp};
+ const startsAtom=()=>i<s.length&&/[0-9.a-zA-Z(]/.test(s[i]);
+ function E(){let a=Tm();while(s[i]==='+'||s[i]==='-'){const o=s[i++],b=Tm(),A=a;a=o==='+'?x=>A(x)+b(x):x=>A(x)-b(x)}return a}
+ function Tm(){let a=U();for(;;){if(s[i]==='*'||s[i]==='/'){const o=s[i++],b=U(),A=a;a=o==='*'?x=>A(x)*b(x):x=>A(x)/b(x)}else if(startsAtom()){const b=P(),A=a;a=x=>A(x)*b(x)}else return a}}
+ function U(){if(s[i]==='-'){i++;const a=U();return x=>-a(x)}if(s[i]==='+'){i++;return U()}return P()}
+ function P(){const a=At();if(s[i]==='^'){i++;const b=U();return x=>Math.pow(a(x),b(x))}return a}
+ function At(){const c=s[i];if(c==='('){i++;const a=E();if(s[i++]!==')')err(') 없음');return a}
+  if(c==='|'){i++;const a=E();if(s[i++]!=='|')err('| 없음');return x=>Math.abs(a(x))}
+  let m=/^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));if(m){i+=m[0].length;const v=+m[0];return()=>v}
+  m=/^(sqrt|sin|cos|tan|abs|ln|log|exp)/.exec(s.slice(i));if(m){i+=m[0].length;const f=FN[m[0]];if(s[i]==='^'){/* sin^2(x) */i++;const p=At(),a=At();return x=>Math.pow(f(a(x)),p(x))}const a=At();return x=>f(a(x))}
+  if(s.startsWith('pi',i)){i+=2;return()=>Math.PI}
+  if(c==='x'){i++;return x=>x}if(c==='e'){i++;return()=>Math.E}err('알 수 없는 글자 '+c)}
+ const f=E();if(i<s.length)err('남은 글 '+s.slice(i));return f}
+const roots=(g,a,b,n=2000)=>{const out=[];let px=a,py=g(a);for(let k=1;k<=n;k++){const x=a+(b-a)*k/n,y=g(x);if(!isFinite(y)||!isFinite(py)){px=x;py=y;continue}
+  if(py===0){if(!out.some(r=>Math.abs(r-px)<1e-6))out.push(px)}else if(py*y<0){let lo=px,hi=x;for(let t=0;t<60;t++){const m=(lo+hi)/2;(g(lo)*g(m)<=0)?hi=m:lo=m}const r=(lo+hi)/2;if(Math.abs(g(r))<1e-6*(1+Math.abs(g(px))+Math.abs(g(x))))out.push(r)}px=x;py=y}
+  if(isFinite(py)&&Math.abs(py)<1e-12&&!out.some(r=>Math.abs(r-b)<1e-6))out.push(b);return out.map(r=>Math.abs(r-Math.round(r*1e6)/1e6)<1e-7?Math.round(r*1e6)/1e6:r)};
+const extrema=(f,a,b)=>{const h=(b-a)/4000,d=x=>(f(x+h)-f(x-h))/(2*h);return roots(d,a+h,b-h).map(x=>{const y=f(x),s=f(x-50*h)<y?'최대':'최소';return{x,y:Math.abs(y-Math.round(y*1e6)/1e6)<1e-6?Math.round(y*1e6)/1e6:y,kind:s}})};
+
+/* ---------- plot ---------- */
+function plot(S,facts){const W=S.w||380,H=S.h||280,X=S.x||{},Y=S.y||{},math=S.style!=='sci';
+ const x0=X.min??-5,x1=X.max??5,y0=Y.min??-5,y1=Y.max??5,mL=34,mR=math?46:Math.max(46,28+tw(X.label||'')),mT=30,mB=30;
+ const px=x=>mL+(x-x0)/(x1-x0)*(W-mL-mR),py=y=>H-mB-(y-y0)/(y1-y0)*(H-mT-mB);
+ const ax=Math.min(Math.max(0,y0),y1),ay=Math.min(Math.max(0,x0),x1);/* x축 높이(y=0), y축 위치(x=0) */
+ const id='c'+Math.random().toString(36).slice(2,8);let b=`<defs><clipPath id="${id}"><rect x="${px(x0)}" y="${py(y1)}" width="${px(x1)-px(x0)}" height="${py(y0)-py(y1)}"/></clipPath></defs>`;
+ const XA=py(ax),YA=px(ay);
+ b+=L(px(x0)-(x0<0?0:8),XA,px(x1)+12,XA)+arrowHead(px(x1)+14,XA,0)+L(YA,py(y0)+(y0<0?0:8),YA,py(y1)-12)+arrowHead(YA,py(y1)-14,-90);
+ b+=T(px(x1)+20,XA,X.label||(math?'x':''),{a:'start',it:math&&!X.label})+T(YA+(math?10:0),py(y1)-24,Y.label||(math?'y':''),{a:math?'start':'middle',it:math&&!Y.label});
+ if(S.origin!==false&&x0<=0&&y0<=0)b+=T(YA-9,XA+11,S.origin||(math?'O':'0'),{it:math&&!S.origin});
+ const tickX=new Map(),tickY=new Map();const up=new Set(),addT=(m,v,l)=>{if(Math.abs(v)<1e-9)return;if(!m.has(+v.toFixed(9)))m.set(+v.toFixed(9),l??nice(v))};
+ (X.ticks||[]).forEach(t=>Array.isArray(t)?addT(tickX,t[0],t[1]):addT(tickX,t));(Y.ticks||[]).forEach(t=>Array.isArray(t)?addT(tickY,t[0],t[1]):addT(tickY,t));
+ const pts=[],guides=[];
+ /* 함수 */
+ const fns=(S.fns||[]).map(F=>({...F,g:expr(F.f)})),xp=[];
+ /* 접선: marks의 tangent를 함수로 더함(앱이 미분해서 계산) */
+ for(const M of S.marks||[])if(M.type==='tangent'){const A=fns[M.of||0];if(!A)continue;const h=1e-5,a=M.at,m=(A.g(a+h)-A.g(a-h))/(2*h),c=A.g(a),mm=Math.round(m*1e6)/1e6,cc=Math.round((c-mm*a)*1e6)/1e6;
+  fns.push({f:`${nice(mm)}x${cc<0?'−':'+'}${nice(Math.abs(cc))}`,g:x=>mm*x+cc,label:M.label,from:M.from,to:M.to,labelAt:M.labelAt,dash:M.dash,_t:1});facts.push(`접선(${A.f}, x=${nice(a)}): y=${nice(mm)}x${cc<0?'−':'+'}${nice(Math.abs(cc))}, 접점 (${nice(a)}, ${nice(c)})`);if(M.point!==false)xp.push({x:a,y:c,label:M.pointLabel,guide:M.guides!==false,_q:1})}
+ /* 칠하기: 두 함수(또는 함수와 x축) 사이, from~to */
+ for(const Z of S.shade||[]){const A=fns[Z.of?.[0]??0],B=Z.of?.[1]!=null?fns[Z.of[1]]:{g:()=>0};if(!A)continue;const n=120,u=[],w=[];for(let k=0;k<=n;k++){const x=Z.from+(Z.to-Z.from)*k/n;u.push([px(x),py(A.g(x))]);w.push([px(x),py(B.g(x))])}
+  b+=`<path d="M${u.map(p=>r1(p[0])+' '+r1(p[1])).join('L')}L${w.reverse().map(p=>r1(p[0])+' '+r1(p[1])).join('L')}Z" fill="#d4d4d4" stroke="none" clip-path="url(#${id})"/>`;
+  let ar=0;for(let k=0;k<400;k++){const x=Z.from+(Z.to-Z.from)*(k+.5)/400;ar+=Math.abs(A.g(x)-B.g(x))*(Z.to-Z.from)/400}facts.push(`칠한 넓이(${nice(Z.from)}≤x≤${nice(Z.to)}) ≈ ${Math.round(ar*1e4)/1e4}`)}
+ for(const F of fns){const a=F.from??x0,z=F.to??x1;let d='',pen=false;for(let k=0;k<=600;k++){const x=a+(z-a)*k/600,y=F.g(x);if(!isFinite(y)||y<y0-(y1-y0)||y>y1+(y1-y0)){pen=false;continue}d+=(pen?'L':'M')+r1(px(x))+' '+r1(py(y));pen=true}
+  b+=`<path d="${d}" clip-path="url(#${id})"${F.dash?DASH.replace('0.9','1.2'):''}/>`;
+  if(F.label){const lx=F.labelAt??(a+(z-a)*.88),ly=F.g(lx),lf=lx<(x0+x1)/2&&px(lx)-8-tw(F.label)>2;b+=T(px(lx)+(lf?-6:6),Math.min(Math.max(py(ly)-12,py(y1)+8),py(y0)-8),F.label,{a:lf?'end':'start',it:/^[a-z]/.test(F.label)})}
+  if(!F._t)facts.push(`${F.label||'y='+F.f} 그래프(${nice(a)}≤x≤${nice(z)})`)}
+ /* 꺾은선(자료) */
+ for(const Ln of S.lines||[]){const P=Ln.pts||[];b+=`<path d="${P.map((p,k)=>(k?'L':'M')+r1(px(p[0]))+' '+r1(py(p[1]))).join('')}"${Ln.dash?DASH.replace('0.9','1.2'):''}/>`;
+  if(Ln.label){const p=P[P.length-1];b+=T(px(p[0])+6,py(p[1])-10,Ln.label,{a:'start'})}
+  if(Ln.guides!==false)P.forEach(p=>guides.push({x:p[0],y:p[1]}));
+  if(Ln.dots)P.forEach(p=>pts.push({x:p[0],y:p[1]}));
+  facts.push(`${Ln.label?Ln.label+': ':''}꺾은선 ${P.map(p=>`(${nice(p[0])}, ${nice(p[1])})`).join('→')}`);
+  for(let k=1;k<P.length;k++){const dx=P[k][0]-P[k-1][0];if(dx)facts.push(`  ${nice(P[k-1][0])}~${nice(P[k][0])} 구간 기울기 ${nice((P[k][1]-P[k-1][1])/dx)}, 넓이 ${nice((P[k][1]+P[k-1][1])/2*dx)}`)}}
+ /* 자동 표시: 교점·x절편·꼭짓점 */
+ for(const M of S.marks||[]){const labs=[].concat(M.labels||[]);
+  let found=[];if(M.type==='intersect'){const[A,B]=(M.of||[0,1]).map(k=>fns[k]);if(!A||!B)continue;const a=Math.max(A.from??x0,B.from??x0),z=Math.min(A.to??x1,B.to??x1);found=roots(x=>A.g(x)-B.g(x),a,z).map(x=>({x,y:A.g(x)}));facts.push(`교점(${A.f} 와 ${B.f}): ${found.map(p=>`(${nice(p.x)}, ${nice(p.y)})`).join(', ')||'없음'}`)}
+  else if(M.type==='xint'){const A=fns[M.of||0];if(!A)continue;found=roots(A.g,A.from??x0,A.to??x1).map(x=>({x,y:0}));facts.push(`x절편(${A.f}): ${found.map(p=>nice(p.x)).join(', ')||'없음'}`)}
+  else if(M.type==='yint'){const A=fns[M.of||0];if(!A)continue;found=[{x:0,y:A.g(0)}];facts.push(`y절편(${A.f}): ${nice(A.g(0))}`)}
+  else if(M.type==='vertex'||M.type==='extrema'){const A=fns[M.of||0];if(!A)continue;found=extrema(A.g,A.from??x0,A.to??x1);facts.push(`극점(${A.f}): ${found.map(p=>`${p.kind} (${nice(p.x)}, ${nice(p.y)})`).join(', ')||'없음'}`)}
+  found.forEach((p,k)=>{pts.push({...p,label:labs[k],pos:M.pos});if(M.guides!==false)guides.push({...p,xl:(M.xl||[])[k],yl:(M.yl||[])[k]})})}
+ for(const p of[...(S.points||[]),...xp]){let y=p.y;if(y==null&&p.on!=null&&fns[p.on])y=fns[p.on].g(p.x);pts.push({...p,y});if(p.guide)guides.push({x:p.x,y,xl:p.xl,yl:p.yl});if(!p._q)facts.push(`점 ${p.label||''}(${nice(p.x)}, ${nice(y)})`)}
+ /* 점선 안내선 + 축 눈금 */
+ for(const g of guides){if(Math.abs(g.y)>1e-9&&Math.abs(g.x-ay)>1e-9)b+=L(px(g.x),py(g.y),px(g.x),XA,DASH);if(Math.abs(g.x)>1e-9&&Math.abs(g.y-ax)>1e-9)b+=L(px(g.x),py(g.y),YA,py(g.y),DASH);
+  if(S.autoTicks!==false){addT(tickX,g.x,g.xl);addT(tickY,g.y,g.yl);if(g.y<0&&!tickX.__d)up.add(+g.x.toFixed(9))}}
+ for(const[v,l]of tickX){if(v<x0||v>x1)continue;b+=L(px(v),XA-3,px(v),XA+3)+T(px(v),XA+(up.has(v)?-12:13),l,{fs:13,it:/^[a-z]$/i.test(l)})}
+ for(const[v,l]of tickY){if(v<y0||v>y1)continue;b+=L(YA-3,py(v),YA+3,py(v))+T(YA-7,py(v),l,{fs:13,a:'end',it:/^[a-z]$/i.test(l)})}
+ for(const p of pts){if(p.dot!==false)b+=`<circle cx="${r1(px(p.x))}" cy="${r1(py(p.y))}" r="2.6" fill="#000" stroke="none"/>`;if(p.label){const[dx,dy]={ne:[8,-10],nw:[-8,-10],se:[8,11],sw:[-8,11],n:[0,-12],s:[0,13],e:[9,0],w:[-9,0]}[p.pos||'nw']||[-8,-10];b+=T(px(p.x)+dx,py(p.y)+dy,p.label,{a:dx>0?'start':dx<0?'end':'middle',it:false})}}
+ return wrap(W,H,b)}
+
+/* ---------- circuit ---------- */
+const BOX=S=>S.sym==='zigzag';
+function el(n,ctx){const t=n.t;const lab=[n.label,n.val].filter(Boolean).join(' ');
+ if(t==='par'){const brs=(n.br||[]).map(x=>ser([].concat(x),ctx)),gap=14;const W=Math.max(...brs.map(b=>b.w))+40;let y=0;const ys=brs.map((b,k)=>{if(k)y+=brs[k-1].dn+gap+b.up;return y});const H=ys[ys.length-1];
+  return{w:W,up:brs[0].up,dn:H+brs[brs.length-1].dn,draw(x,y0){let o=L(x,y0,x,y0+H)+L(x+W,y0,x+W,y0+H);brs.forEach((b,k)=>{const bx=x+(W-b.w)/2,yy=y0+ys[k];o+=L(x,yy,bx,yy)+L(bx+b.w,yy,x+W,yy)+b.draw(bx,yy)});
+   o+=`<circle cx="${x}" cy="${y0}" r="2.2" fill="#000"/><circle cx="${x+W}" cy="${y0}" r="2.2" fill="#000"/>`+(brs.length>2?ys.slice(1,-1).map(v=>`<circle cx="${x}" cy="${y0+v}" r="2.2" fill="#000"/><circle cx="${x+W}" cy="${y0+v}" r="2.2" fill="#000"/>`).join(''):'');return o}}}
+ let w=56,up=12,dn=lab?26:12,d;
+ if(t==='R')d=(x,y)=>BOX(ctx)?`<path d="M${x+6} ${y}l4 -7l7 14l7 -14l7 14l7 -14l7 14l3 -7"/>`+L(x,y,x+6,y)+L(x+50,y,x+56,y):L(x,y,x+10,y)+`<rect x="${x+10}" y="${y-7}" width="36" height="14" fill="#fff"/>`+L(x+46,y,x+56,y);
+ else if(t==='bulb')d=(x,y)=>L(x,y,x+16,y)+`<circle cx="${x+28}" cy="${y}" r="12" fill="#fff"/>`+L(x+19.5,y-8.5,x+36.5,y+8.5)+L(x+19.5,y+8.5,x+36.5,y-8.5)+L(x+40,y,x+56,y);
+ else if(t==='A'||t==='V'||t==='G')d=(x,y)=>L(x,y,x+16,y)+`<circle cx="${x+28}" cy="${y}" r="12" fill="#fff"/>`+T(x+28,y+.5,t,{fs:14})+L(x+40,y,x+56,y);
+ else if(t==='sw'){up=18;d=(x,y)=>L(x,y,x+14,y)+`<circle cx="${x+16}" cy="${y}" r="2.2" fill="#fff"/><circle cx="${x+40}" cy="${y}" r="2.2" fill="#fff"/>`+(n.open!==false?L(x+18,y-1,x+38,y-14):L(x+18,y-1,x+38,y-2))+L(x+42,y,x+56,y)}
+ else if(t==='cap')d=(x,y)=>L(x,y,x+25,y)+L(x+25,y-12,x+25,y+12)+L(x+31,y-12,x+31,y+12)+L(x+31,y,x+56,y);
+ else if(t==='bat'){up=16;dn=lab?30:16;d=(x,y)=>L(x,y,x+24,y)+L(x+24,y-14,x+24,y+14)+`<line x1="${x+32}" y1="${y-7}" x2="${x+32}" y2="${y+7}" stroke-width="3"/>`+L(x+32,y,x+56,y)+(n.pm!==false?T(x+18,y-15,'+',{fs:12})+T(x+39,y-15,'−',{fs:12}):'')}
+ else{w=30;dn=lab?26:6;d=(x,y)=>L(x,y,x+30,y)}
+ const hasV=!!n.vm;if(hasV)up=Math.max(up,52);
+ return{w,up,dn,draw(x,y){let o=d(x,y);if(lab)o+=T(x+w/2,y+(t==='bat'?24:21),lab,{fs:13});
+  if(hasV){const vy=y-40;o+=L(x+2,y,x+2,vy)+L(x+w-2,y,x+w-2,vy)+L(x+2,vy,x+w/2-12,vy)+L(x+w/2+12,vy,x+w-2,vy)+`<circle cx="${x+w/2}" cy="${vy}" r="12" fill="#fff"/>`+T(x+w/2,vy+.5,'V')+`<circle cx="${x+2}" cy="${y}" r="2.2" fill="#000"/><circle cx="${x+w-2}" cy="${y}" r="2.2" fill="#000"/>`}
+  return o}}}
+function ser(arr,ctx){const es=arr.map(n=>el(n,ctx)),g=14;const w=es.reduce((s,e)=>s+e.w,0)+g*(es.length+1);return{w,up:Math.max(...es.map(e=>e.up)),dn:Math.max(...es.map(e=>e.dn)),draw(x,y){let o='',cx=x;es.forEach(e=>{o+=L(cx,y,cx+g,y);cx+=g;o+=e.draw(cx,y);cx+=e.w});return o+L(cx,y,cx+g,y)}}}
+/* 회로 계산: 저항(옴) 알면 합성 저항·전류·전압 */
+const Rof=n=>Array.isArray(n)?n.reduce((s,m)=>s+Rof(m),0):n.t==='par'?1/n.br.reduce((s,b)=>s+1/Rof([].concat(b)),0):(n.t==='R'||n.t==='bulb')?(+n.ohm||NaN):(n.t==='sw'&&n.open!==false)?Infinity:0;
+function solve(n,I,out){if(Array.isArray(n)){n.forEach(m=>solve(m,I,out));return}const R=Rof(n);if(n.t==='par'){const V=I*R;n.br.forEach(b=>solve([].concat(b),V/Rof([].concat(b)),out));return}
+ const nm=n.label||n.t;if(n.t==='R'||n.t==='bulb')out.push(`${nm}: 전압 ${nice(I*R)} V, 전류 ${nice(I)} A`);if(n.t==='A')out.push(`전류계 ${nm==='A'?'':nm}읽음 ${nice(I)} A`);if(n.vm)out.push(`${nm} 양단 전압계 읽음 ${nice(I*R)} V`)}
+function circuit(S,facts){const ch=ser(S.loop||[],S),bat=el({...(S.src||{t:'bat'}),t:S.src?.t||'bat'},S);const M=24,W=Math.max(ch.w,bat.w+80)+2*M,y0=M+ch.up+4,yb=y0+ch.dn+24+bat.up,H=yb+bat.dn+M-6;
+ const xL=M,xR=W-M,cx=xL+((xR-xL)-ch.w)/2;let b=L(xL,y0,cx,y0)+ch.draw(cx,y0)+L(cx+ch.w,y0,xR,y0)+L(xL,y0,xL,yb)+L(xR,y0,xR,yb);const bx=(xL+xR-bat.w)/2;
+ b+=(S.src?.flip?`<g transform="translate(${2*bx+bat.w} 0) scale(-1 1)">${bat.draw(bx,yb).replace(/<text[\s\S]*?<\/text>/g,'')}</g>`+T(bx+bat.w/2,yb+24,[S.src.label,S.src.val].filter(Boolean).join(' '),{fs:13}):bat.draw(bx,yb))+L(xL,yb,bx,yb)+L(bx+bat.w,yb,xR,yb);
+ const V=+S.src?.volt,R=Rof(S.loop||[]);if(isFinite(R)&&R>0){facts.push(`합성 저항 ${nice(R)} Ω`);if(V){const I=V/R;facts.push(`전원 ${nice(V)} V → 전체 전류 ${nice(I)} A`);solve(S.loop,I,facts)}}else if(R===Infinity)facts.push('스위치가 열려 전류가 흐르지 않음');
+ return wrap(W,H,b)}
+
+/* ---------- coil: 솔레노이드 + 막대자석 + 검류계, 렌츠 법칙으로 유도 전류 방향 계산 ---------- */
+function coil(S,facts){const N=S.turns||7,W=S.w||560,H=S.h||250,cx0=S.magnet?.side==='left'?250:150,len=Math.min(220,N*28),R=34,k=.32,yc=96,p=len/N,s=S.wind==='down'?-1:1;
+ const P=t=>{const x=cx0+p*t/(2*Math.PI),yy=-s*R*Math.cos(t),z=R*Math.sin(t);return[x+k*z,yc-yy,z]};/* 화면 y는 아래로 */
+ let back='',front='',mx=0;const n=N*48;let prev=P(0);
+ for(let i=1;i<=n;i++){const t=2*Math.PI*N*i/n,q=P(t);const seg=`M${r1(prev[0])} ${r1(prev[1])}L${r1(q[0])} ${r1(q[1])}`;(q[2]+prev[2]>0?(front+=seg):(back+=seg));
+  /* 자기 모멘트 x성분: (y,z)·(vy,vz) — 수학 좌표 y는 위로 */const y1=-(prev[1]-yc),y2=-(q[1]-yc);mx+=y1*(q[2]-prev[2])-prev[2]*(y2-y1);prev=q}
+ /* mx>0: 왼→오 전류일 때 코일 안 자기장이 +x(오른쪽) */
+ const st=P(0),en=P(2*Math.PI*N),gy=H-48,gx=(st[0]+en[0])/2;
+ let b=`<path d="${back}" stroke="#888" stroke-width="1"/><path d="${front}" stroke-width="1.6"/>`;
+ b+=`<path d="M${r1(st[0])} ${r1(st[1])}L${r1(st[0]-14)} ${r1(st[1])}L${r1(st[0]-14)} ${gy}L${r1(gx-14)} ${gy}"/><path d="M${r1(en[0])} ${r1(en[1])}L${r1(en[0]+14)} ${r1(en[1])}L${r1(en[0]+14)} ${gy}L${r1(gx+14)} ${gy}"/>`;
+ b+=`<circle cx="${r1(gx)}" cy="${gy}" r="14" fill="#fff"/>`+T(gx,gy+.5,S.meter||'G');
+ if(S.ends)b+=T(st[0]-22,(st[1]+gy)/2,S.ends[0],{a:'end'})+T(en[0]+22,(en[1]+gy)/2,S.ends[1],{a:'start'});
+ const M=S.magnet;let lenzTxt='';if(M){const side=M.side==='left'?-1:1,mw=110,mh=28,gapX=side>0?en[0]+60+(M.gap||0):st[0]-60-mw-(M.gap||0),my=yc-mh/2;
+  const near=M.near||'N',far=near==='N'?'S':'N',[lt,rt]=side>0?[near,far]:[far,near];
+  b+=`<rect x="${r1(gapX)}" y="${r1(my)}" width="${mw/2}" height="${mh}" fill="${lt==='N'?'#cfcfcf':'#fff'}"/><rect x="${r1(gapX+mw/2)}" y="${r1(my)}" width="${mw/2}" height="${mh}" fill="${rt==='N'?'#cfcfcf':'#fff'}"/>`+T(gapX+mw/4,yc+.5,lt,{fs:15})+T(gapX+3*mw/4,yc+.5,rt,{fs:15});
+  if(M.move&&M.move!=='stay'){const toward=M.move==='toward',dir=(toward?-1:1)*side,ax=gapX+mw/2,ay=my-16;b+=L(ax-26*dir,ay,ax+26*dir,ay)+arrowHead(ax+30*dir,ay,dir>0?0:180,8);if(M.v)b+=T(ax,ay-13,M.v,{fs:13,it:true})}
+  /* 렌츠: 다가오면 가까운 쪽 끝이 같은 극, 멀어지면 반대 극 */
+  if(M.move==='toward'||M.move==='away'){const nearEndPole=M.move==='toward'?near:(near==='N'?'S':'N');/* 코일 안 자기장 방향(+1 오른쪽): 오른쪽 끝이 N이면 +1 */
+   const endIsRight=side>0,Bdir=(endIsRight?1:-1)*(nearEndPole==='N'?1:-1);const flowLR=(mx>0?1:-1)===Bdir;/* 코일 속 왼→오 흐름? */
+   const e=S.ends||['a','b'];lenzTxt=`코일의 ${endIsRight?'오른쪽':'왼쪽'} 끝이 ${nearEndPole}극이 됨 → 코일 속 전류 ${flowLR?'왼쪽 끝→오른쪽 끝':'오른쪽 끝→왼쪽 끝'} → 검류계에는 ${flowLR?e[1]+'→'+(S.meter||'G')+'→'+e[0]:e[0]+'→'+(S.meter||'G')+'→'+e[1]} 방향`;
+   facts.push(`자석 ${near}극이 코일 ${endIsRight?'오른쪽':'왼쪽'}에서 ${M.move==='toward'?'다가감':'멀어짐'}`,`렌츠 법칙: ${lenzTxt}`);
+   if(S.showCurrent){/* 검류계 아래 도선에 전류 화살표 */const dirG=flowLR?-1:1;b+=arrowHead(gx+(dirG>0?-28:28),gy,dirG>0?0:180,7)+T(gx,gy+26,'I',{it:true,fs:13})}}
+  else facts.push('자석이 정지 → 유도 전류 없음')}
+ facts.push(`코일 ${N}회, 앞면 도선이 ${s>0?'왼쪽 아래→오른쪽 위':'왼쪽 위→오른쪽 아래'}로 감김`);
+ return wrap(W,H,b)}
+
+/* ---------- forces: 물체와 힘 화살표(크기 비례) ---------- */
+function forces(S,facts){const W=S.w||320,H=S.h||240,cx=W/2,cy=H/2+(S.ground?-10:0),F=S.forces||[],mx=Math.max(1,...F.map(f=>+f.mag||1)),sc=(S.len||80)/mx;let b='',sx=0,sy=0;
+ if(S.ground)b+=L(30,cy+20,W-30,cy+20)+Array.from({length:Math.floor((W-60)/12)},(_,k)=>L(34+k*12,cy+20,28+k*12,cy+27,' stroke-width="0.8"')).join('');
+ b+=S.body==='dot'?`<circle cx="${cx}" cy="${cy}" r="4" fill="#000"/>`:`<rect x="${cx-24}" y="${cy-20}" width="48" height="40" fill="#fff"/>`;if(S.label)b+=T(cx,cy,S.label);
+ for(const f of F){const a=(+f.dir||0)*Math.PI/180,m=(+f.mag||1),ex=Math.cos(a),ey=-Math.sin(a);const st=S.body==='dot'?0:Math.min(24/Math.abs(ex||1e-9),20/Math.abs(ey||1e-9));const x1=cx+ex*st,y1=cy+ey*st,x2=x1+ex*m*sc,y2=y1+ey*m*sc;
+  b+=L(x1,y1,x2-ex*6,y2-ey*6,' stroke-width="1.6"')+arrowHead(x2,y2,Math.atan2(ey,ex)*180/Math.PI,9);if(f.label)b+=T(x2+ex*14+(Math.abs(ex)<.3?12:0),y2+ey*14,f.label,{it:true});sx+=m*Math.cos(a);sy+=m*Math.sin(a)}
+ const net=Math.hypot(sx,sy);facts.push(`알짜힘 크기 ${nice(Math.round(net*1000)/1000)}${net>1e-9?`, 방향 ${Math.round(Math.atan2(sy,sx)*180/Math.PI)}°(오른쪽=0°, 위=90°)`:' (평형)'}`);return wrap(W,H,b)}
+
+/* ===== 화학 ===== */
+const SH={white:'#fff',light:'#e6e6e6',gray:'#b8b8b8',dark:'#6b6b6b',black:'#000',hatch:'url(#fgH)',dots:'url(#fgD)',cross:'url(#fgX)'};
+const sh=v=>SH[v]||(/^#[0-9a-f]{3,6}$/i.test(v||'')?v:'#fff');
+const SUBS=['K','L','M','N'];
+function atom(S,facts){const A=S.atoms||[S],R0=20,dr=20;const sz=A.map(a=>{const e=a.shells||autoShell(+a.e||0);return{a,e,R:R0+dr*Math.max(1,e.length)}});
+ const W=sz.reduce((s,z)=>s+2*z.R+30,30),H=2*Math.max(...sz.map(z=>z.R))+(A.some(a=>a.label)?44:24);let b='',x=30;
+ for(const{a,e,R}of sz){const cx=x+R,cy=12+Math.max(...sz.map(z=>z.R));b+=`<circle cx="${cx}" cy="${cy}" r="${R0-6}" fill="#e6e6e6"/>`+T(cx,cy,a.core??(a.p!=null?`+${a.p}`:a.sym||''),{fs:a.core&&String(a.core).length>2?11:13});
+  e.forEach((n,k)=>{const r=R0+dr*(k+1)-6;b+=`<circle cx="${cx}" cy="${cy}" r="${r}" stroke-width="0.9"/>`;
+   /* 전자: 4개까지는 상하좌우, 그 뒤는 짝을 이루며(루이스처럼) */
+   const pos=[];for(let i=0;i<n;i++){const slot=i%4,pair=Math.floor(i/4);const base=[-90,0,90,180][slot]+(n>4?(pair?12:-12):0)*(i<8?1:0);const ang=n>8?(-90+360*i/n):base;pos.push(ang)}
+   pos.forEach(t=>{const q=t*Math.PI/180;b+=`<circle cx="${r1(cx+r*Math.cos(q))}" cy="${r1(cy+r*Math.sin(q))}" r="3.6" fill="#000" stroke="none"/>`})});
+  if(a.label)b+=T(cx,cy+R+16,a.label);
+  const ne=e.reduce((s,n)=>s+n,0),p=a.p!=null?+a.p:null;facts.push(`${a.label||a.sym||'원자'}: ${p!=null?`양성자 ${p}, `:''}전자 ${ne}(${e.map((n,k)=>SUBS[k]+n).join(' ')}), 전자 껍질 ${e.length}개, 원자가 전자 ${e[e.length-1]===8||(e.length===1&&e[0]===2)?0:e[e.length-1]}${p!=null&&p!==ne?`, 이온 전하 ${p-ne>0?'+':'−'}${Math.abs(p-ne)}`:p!=null?', 중성 원자':''}`);
+  x+=2*R+30}
+ return wrap(W,H,b)}
+const autoShell=n=>{const o=[];for(const c of[2,8,8,2]){if(n<=0)break;o.push(Math.min(c,n));n-=c}return o};
+/* 입자 모형: legend {A:'white',B:'gray'}, 분자는 'A2B'처럼 */
+function parseMol(m){const o=[];String(m).replace(/([A-Z][a-z]?)(\d*)/g,(_,e,n)=>{for(let i=0;i<(+n||1);i++)o.push(e)});return o}
+function molSvg(m,x,y,lg,r=8){const at=parseMol(m);let o='';const k=at.length;
+ const P=k===1?[[0,0]]:k===2?[[-r*.8,0],[r*.8,0]]:k===3&&at[0]!==at[1]&&at[1]===at[2]?null:at.map((_,i)=>[r*.85*Math.cos(2*Math.PI*i/k),r*.85*Math.sin(2*Math.PI*i/k)]);
+ let pts=P;if(!pts){/* AB2: 가운데 A, 양옆 B (물 모양) */pts=[[0,-2],[-r*1.05,r*.6],[r*1.05,r*.6]]}
+ /* 가운데 원자를 뒤에 그리지 않도록: 큰 원자 먼저 */
+ pts.forEach((p,i)=>{o+=`<circle cx="${r1(x+p[0])}" cy="${r1(y+p[1])}" r="${r}" fill="${sh(lg[at[i]]||'white')}" stroke-width="1"/>`});return o}
+function particles(S,facts){const B=S.boxes||[],lg=S.legend||{},bw=S.bw||150,bh=S.bh||120;const W=B.length*(bw+24)+24,H=bh+70;let b='';
+ B.forEach((bx,k)=>{const x=24+k*(bw+24),y=16;b+=bx.piston?`<path d="M${x} ${y-6}V${y+bh}H${x+bw}V${y-6}"/>`+`<rect x="${x+2}" y="${y+bh*(1-(bx.vol??1))}" width="${bw-4}" height="8" fill="#b8b8b8"/>`:`<rect x="${x}" y="${y}" width="${bw}" height="${bh}"/>`;
+  const top=bx.piston?y+bh*(1-(bx.vol??1))+12:y,hh=y+bh-top;const list=[];(bx.items||[]).forEach(it=>{for(let i=0;i<(+it.n||1);i++)list.push(it.m)});
+  /* 칸에 고르게 배치(정해진 흔들림) */const n=list.length,cols=Math.ceil(Math.sqrt(n*bw/hh)),rows=Math.ceil(n/cols);
+  list.forEach((m,i)=>{const c=i%cols,r=Math.floor(i/cols),jx=((i*37)%11-5)*.9,jy=((i*53)%9-4)*.9;b+=molSvg(m,x+(c+.5)*bw/cols+jx,top+(r+.5)*hh/rows+jy,lg,S.r||7)});
+  if(bx.label)b+=T(x+bw/2,y+bh+18,bx.label);if(bx.sub)b+=T(x+bw/2,y+bh+36,bx.sub,{fs:13});
+  const cnt={},at={};list.forEach(m=>{cnt[m]=(cnt[m]||0)+1;parseMol(m).forEach(e=>at[e]=(at[e]||0)+1)});
+  facts.push(`${bx.label||'용기'+(k+1)}: 분자 ${Object.entries(cnt).map(([m,c])=>`${m} ${c}개`).join(', ')||'없음'} (원자 ${Object.entries(at).map(([e,c])=>`${e} ${c}`).join(', ')}, 전체 분자 ${n}개)`)});
+ /* 범례 */const ks=Object.keys(lg);let H2=H;if(ks.length&&S.showLegend!==false){H2=H+22;let lx=24;b+=ks.map(e=>{const nm=(S.names?.[e])||e,o=`<circle cx="${lx+7}" cy="${H+4}" r="7" fill="${sh(lg[e])}" stroke-width="1"/>`+T(lx+19,H+4,nm,{a:'start',fs:13});lx+=34+tw(nm);return o}).join('')}
+ return wrap(Math.max(W,24),H2,b)}
+/* 실험 기구 */
+function vessel(v,x,base){const t=v.t||'beaker',f=Math.max(0,Math.min(1,+v.fill||0)),L=(a,b2)=>`${r1(a)} ${r1(b2)}`;let o='',w=70,h=110,liq='',tick='';
+ const ticks=(x0,y0,y1,n)=>{let s='';for(let i=1;i<n;i++){const yy=y1+(y0-y1)*i/n;s+=L(0,0)&&`<line x1="${x0}" y1="${r1(yy)}" x2="${x0+(i%2?6:10)}" y2="${r1(yy)}" stroke-width="0.8"/>`}return s};
+ if(t==='beaker'){w=80;h=100;const y0=base,y1=base-h;o=`<path d="M${L(x,y1-4)}Q${L(x+4,y1)} ${L(x+4,y1+4)}V${y0}H${x+w-4}V${y1}"/>`;const ly=y0-(h-8)*f;liq=f?`<rect x="${x+4}" y="${r1(ly)}" width="${w-8}" height="${r1(y0-ly)}" fill="${sh(v.shade||'light')}" stroke="none"/>`+`<line x1="${x+4}" y1="${r1(ly)}" x2="${x+w-4}" y2="${r1(ly)}" stroke-width="0.9"/>`:'';if(v.ticks!==false)tick=ticks(x+w-4-12,y0,y1+12,5).replace(/x1="([\d.]+)"/g,(m,a)=>`x1="${a}"`)}
+ else if(t==='cylinder'){w=40;h=130;const y0=base,y1=base-h;o=`<path d="M${x-8} ${y0}H${x+w+8}"/><path d="M${x+4} ${y0}V${y1}M${x+w-4} ${y0}V${y1}"/>`;const ly=y0-4-(h-14)*f;liq=f?`<rect x="${x+4}" y="${r1(ly)}" width="${w-8}" height="${r1(y0-ly)}" fill="${sh(v.shade||'light')}" stroke="none"/><path d="M${x+4} ${r1(ly-2)}Q${x+w/2} ${r1(ly+4)} ${x+w-4} ${r1(ly-2)}" stroke-width="0.9"/>`:'';if(v.ticks!==false){for(let i=1;i<10;i++){const yy=y0-4-(h-14)*i/10;tick+=`<line x1="${x+4}" y1="${r1(yy)}" x2="${x+(i%5?12:18)}" y2="${r1(yy)}" stroke-width="0.8"/>`}}}
+ else if(t==='flask'){w=90;h=110;const y0=base,nk=26,y1=base-h,ny=y1+34;o=`<path d="M${x+w/2-nk/2} ${y1}V${ny}L${x+2} ${y0-6}Q${x} ${y0} ${x+8} ${y0}H${x+w-8}Q${x+w} ${y0} ${x+w-2} ${y0-6}L${x+w/2+nk/2} ${ny}V${y1}"/>`;
+  if(f){const ly=y0-(y0-ny)*f*.9,hw=(w/2-2)*(1-(y0-ly)/(y0-ny))+nk/2*((y0-ly)/(y0-ny));liq=`<path d="M${r1(x+w/2-hw)} ${r1(ly)}L${x+3} ${y0-5}Q${x+2} ${y0-1} ${x+8} ${y0-1}H${x+w-8}Q${x+w-2} ${y0-1} ${x+w-3} ${y0-5}L${r1(x+w/2+hw)} ${r1(ly)}Z" fill="${sh(v.shade||'light')}" stroke="none"/><line x1="${r1(x+w/2-hw)}" y1="${r1(ly)}" x2="${r1(x+w/2+hw)}" y2="${r1(ly)}" stroke-width="0.9"/>`}}
+ else if(t==='testtube'){w=30;h=120;const y0=base,y1=base-h;o=`<path d="M${x} ${y1}V${y0-15}A15 15 0 0 0 ${x+30} ${y0-15}V${y1}"/>`;if(f){const ly=y0-(h-6)*f;liq=`<path d="M${x+1} ${r1(ly)}V${y0-15}A14 14 0 0 0 ${x+29} ${y0-15}V${r1(ly)}Z" fill="${sh(v.shade||'light')}" stroke="none"/><line x1="${x+1}" y1="${r1(ly)}" x2="${x+29}" y2="${r1(ly)}" stroke-width="0.9"/>`}}
+ else if(t==='burette'){/* 뷰렛 + 아래 삼각 플라스크 */const bx=x+30,bt=base-250,bb=base-130;o=`<path d="M${bx} ${bt}V${bb}L${bx+5} ${bb+10}V${bb+18}M${bx+14} ${bt}V${bb}L${bx+9} ${bb+10}V${bb+18}"/><rect x="${bx-6}" y="${bb+2}" width="26" height="5" fill="#000"/>`;
+  const ly=bt+8+(bb-bt-8)*(1-f);liq=f?`<rect x="${bx+1}" y="${r1(ly)}" width="12" height="${r1(bb-ly)}" fill="${sh(v.shade||'light')}" stroke="none"/>`:'';for(let i=1;i<10;i++)tick+=`<line x1="${bx}" y1="${r1(bt+8+(bb-bt-8)*i/10)}" x2="${bx+(i%5?5:9)}" y2="${r1(bt+8+(bb-bt-8)*i/10)}" stroke-width="0.7"/>`;
+  const fl=vessel({t:'flask',fill:v.flaskFill??.3,shade:v.flaskShade},x-8,base);return{svg:liq+o+tick+fl.svg,w:Math.max(74,fl.w),h:250}}
+ return{svg:liq+o+tick,w,h}}
+function apparatus(S,facts){const V=S.items||[];let x=24,b='',hmax=0;const base=(S.items||[]).some(v=>v.t==='burette')?270:150;
+ for(const v of V){const r=vessel(v,x,base);b+=r.svg;if(v.label)b+=T(x+r.w/2,base+(v.heat?40:18),v.label);if(v.content)b+=T(x+r.w/2,base-(r.h*Math.min(+v.fill||0,1))/2-6,v.content,{fs:12});if(v.heat)b+=`<path d="M${x+r.w/2-14} ${base+8}h28l-4 22h-20z" fill="#e6e6e6"/>`+`<path d="M${x+r.w/2} ${base+6}q-7 -6 0 -14q7 8 0 14z" stroke-width="1"/>`;
+  hmax=Math.max(hmax,r.h);facts.push(`${v.label||v.t}: ${{beaker:'비커',cylinder:'눈금실린더',flask:'삼각 플라스크',testtube:'시험관',burette:'뷰렛과 삼각 플라스크'}[v.t||'beaker']}${v.fill!=null?`, 액체 높이 ${Math.round((+v.fill)*100)}%`:''}${v.cap&&v.fill!=null?` (약 ${nice(Math.round(+v.cap*v.fill*10)/10)} mL)`:''}${v.content?', '+v.content:''}`);x+=r.w+34}
+ return wrap(x,base+(V.some(v=>v.heat)?52:30),b)}
+/* 주기율표 일부 */
+const ZOF=(p,g)=>{const s={1:[0],2:[2],3:[10],4:[18]}[p]?.[0];if(p===1)return g===1?1:g===18?2:null;if(g<=2)return s+g;if(g>=13)return p<=3?s+g-10:s+g;return p>=4?s+g:null};
+function ptable(S,facts){const P=S.periods||3,G=S.groups||[1,2,13,14,15,16,17,18],cw=44,chh=36,x0=54,y0=34;const W=x0+G.length*cw+16,H=y0+P*chh+14;let b='';
+ G.forEach((g,i)=>b+=T(x0+i*cw+cw/2,y0-14,String(g),{fs:12}));b+=T(x0-30,y0-14,'족',{fs:12});
+ for(let p=1;p<=P;p++){b+=T(x0-22,y0+(p-.5)*chh,String(p),{fs:12});G.forEach((g,i)=>{if(p===1&&g!==1&&g!==18&&S.full!==true)return;const c=(S.cells||[]).find(c=>c.p===p&&c.g===g);b+=`<rect x="${x0+i*cw}" y="${y0+(p-1)*chh}" width="${cw}" height="${chh}" fill="${c?.shade?sh(c.shade):'#fff'}" stroke-width="0.9"/>`;if(c?.label)b+=T(x0+i*cw+cw/2,y0+(p-.5)*chh,c.label,{fs:14})})}
+ b+=T(x0-30,y0+P*chh/2,'',{});
+ for(const c of S.cells||[]){const z=ZOF(c.p,c.g),ve=c.g<=2?c.g:c.g===18?(c.p===1?2:8):c.g-10;facts.push(`${c.label||'?'}: ${c.p}주기 ${c.g}족${z?`, 원자 번호 ${z}`:''}, 원자가 전자 ${c.g===18?0:ve}${c.g===18?'(18족: 0으로 봄)':''}, 전자 껍질 ${c.p}개`)}
+ return wrap(W,H,b)}
+
+/* ===== 생명과학 ===== */
+/* 가계도: people [{id,sex:'m'|'f',aff:true|{a:true,b:false},pa:['1','2'],label}] — 세대는 부모로 계산 */
+function pedigree(S,facts){const P=(S.people||[]).map(p=>({...p,id:String(p.id)})),by=Object.fromEntries(P.map(p=>[p.id,p]));
+ const gen=p=>p._g??(p._g=p.pa&&by[p.pa[0]]?1+Math.max(gen(by[p.pa[0]]),gen(by[p.pa[1]]||by[p.pa[0]])):null);P.forEach(gen);
+ /* 짝(부모가 없는 배우자)은 짝의 세대 */const mates={};P.forEach(c=>{if(c.pa&&c.pa.length===2){const[a,z]=c.pa.map(String);(mates[a]=mates[a]||new Set).add(z);(mates[z]=mates[z]||new Set).add(a)}});(S.mates||[]).forEach(([a,z])=>{a=String(a);z=String(z);(mates[a]=mates[a]||new Set).add(z);(mates[z]=mates[z]||new Set).add(a)});
+ for(let k=0;k<5;k++)P.forEach(p=>{if(p._g==null)for(const m of mates[p.id]||[])if(by[m]?._g!=null)p._g=by[m]._g});P.forEach(p=>{if(p._g==null)p._g=0});
+ const G=Math.max(...P.map(p=>p._g)),sp=58,s=30,rowH=92,x0=30;const X={};
+ for(let g=0;g<=G;g++){const row=P.filter(p=>p._g===g);/* 순서: 입력 순서, 단 짝 없는 배우자는 짝 옆 */const ord=[];row.forEach(p=>{if(ord.includes(p))return;const hasPa=p.pa&&by[p.pa[0]];if(!hasPa&&[...(mates[p.id]||[])].some(m=>by[m]?._g===g&&by[m].pa))return;ord.push(p);for(const m of mates[p.id]||[]){const q=by[m];if(q&&q._g===g&&!ord.includes(q)&&!(q.pa&&by[q.pa[0]]))ord.push(q)}});
+  row.forEach(p=>{if(!ord.includes(p))ord.push(p)});
+  let cur=x0;let i=0;while(i<ord.length){/* 형제 묶음: 같은 부모 + 따라붙은 배우자 */const p=ord[i],key=p.pa?p.pa.map(String).sort().join('-'):null;let j=i+1;while(j<ord.length&&(key?((ord[j].pa?ord[j].pa.map(String).sort().join('-'):null)===key||!ord[j].pa):!ord[j].pa&&false))j++;
+   let blk=ord.slice(i,j);if(key){const sib=blk.filter(q=>q.pa),inl=blk.filter(q=>!q.pa),plain=sib.filter(q=>!inl.some(z=>mates[q.id]?.has(z.id))),wed=sib.filter(q=>!plain.includes(q));blk=[...plain];wed.forEach(q=>{blk.push(q);inl.filter(z=>mates[q.id]?.has(z.id)&&!blk.includes(z)).forEach(z=>blk.push(z))});inl.forEach(z=>{if(!blk.includes(z))blk.push(z)})}let want=cur;if(key){const[a,z]=p.pa.map(String);if(X[a]!=null&&X[z]!=null){const mid=(X[a]+X[z])/2,sib=blk.filter(q=>q.pa);const f=blk.indexOf(sib[0]),l=blk.indexOf(sib[sib.length-1]);want=mid-((f+l)/2)*sp}}
+   const st=Math.max(cur,want);blk.forEach((q,k)=>X[q.id]=st+k*sp);cur=st+blk.length*sp;i=j}}
+ const minX=Math.min(...Object.values(X)),W0=Math.max(...Object.values(X))-minX;Object.keys(X).forEach(k=>X[k]+=x0+s/2-minX);
+ const Y=p=>24+p._g*rowH+s/2,W=W0+x0*2+s+20+(S.legend!==false?150:0),H=24+(G+1)*rowH-10;let b='';
+ const traits=S.traits||['a'];const fillOf=p=>{const a=typeof p.aff==='object'?p.aff:{[traits[0]]:!!p.aff};const on=traits.filter(t=>a[t]);if(!on.length)return'#fff';if(on.length===2)return'#000';return traits.indexOf(on[0])===0?'#9a9a9a':'url(#fgH)'};
+ /* 부부 선·자녀 선 */const done=new Set();P.forEach(c=>{if(!c.pa||!by[c.pa[0]])return;const[a,z]=c.pa.map(String),k=[a,z].sort().join('-');if(done.has(k))return;done.add(k);const A=by[a],Z=by[z]||A;const y=Y(A),xa=Math.min(X[a],X[z]),xz=Math.max(X[a],X[z]);
+  b+=L(xa+s/2,y,xz-s/2,y);const kids=P.filter(q=>q.pa&&q.pa.map(String).sort().join('-')===k),mx=(xa+xz)/2,yb=y+rowH/2;b+=L(mx,y,mx,yb);const kx=kids.map(q=>X[q.id]);b+=L(Math.min(mx,...kx),yb,Math.max(mx,...kx),yb);kids.forEach(q=>b+=L(X[q.id],yb,X[q.id],Y(q)-s/2))});
+ (S.mates||[]).forEach(([a,z])=>{a=String(a);z=String(z);const k=[a,z].sort().join('-');if(done.has(k)||!by[a]||!by[z])return;b+=L(Math.min(X[a],X[z])+s/2,Y(by[a]),Math.max(X[a],X[z])-s/2,Y(by[a]))});
+ P.forEach(p=>{const x=X[p.id],y=Y(p),f=fillOf(p);b+=p.sex==='f'?`<circle cx="${r1(x)}" cy="${y}" r="${s/2}" fill="${f}"/>`:`<rect x="${r1(x-s/2)}" y="${y-s/2}" width="${s}" height="${s}" fill="${f}"/>`;b+=T(x,y+s/2+12,p.label??p.id,{fs:12})});
+ if(S.legend!==false){const lx=W-140;const items=[['m',false,'정상 남자'],['f',false,'정상 여자']];const tn=S.traitNames||{};traits.forEach((t,i)=>{items.push(['m',{[t]:true},(tn[t]||(traits.length>1?t:'유전병'))+' 남자'],['f',{[t]:true},(tn[t]||(traits.length>1?t:'유전병'))+' 여자'])});if(traits.length===2)items.push(['m',{[traits[0]]:true,[traits[1]]:true},'둘 다 발현 남자']);
+  items.forEach(([sx,af,t],i)=>{const y=26+i*22,f=fillOf({aff:af===false?{}:af});b+=(sx==='f'?`<circle cx="${lx}" cy="${y}" r="7" fill="${f}"/>`:`<rect x="${lx-7}" y="${y-7}" width="14" height="14" fill="${f}"/>`)+T(lx+14,y,t,{a:'start',fs:12})})}
+ /* 유전 방식 검사: 각 형질마다 가능한 방식 */
+ traits.forEach(t=>{const aff=p=>!!(typeof p.aff==='object'?p.aff[t]:(t===traits[0]&&p.aff));const ok=[];for(const[nm,xl,dom]of[['상염색체 우성',0,1],['상염색체 열성',0,0],['X 염색체 우성',1,1],['X 염색체 열성',1,0]])if(pedOk(P,by,aff,xl,dom))ok.push(nm);
+  facts.push(`${traits.length>1?(S.traitNames?.[t]||t)+': ':''}가계도와 모순 없는 유전 방식 → ${ok.join(', ')||'없음(가계도 오류 가능)'}`)});
+ facts.push(`구성원 ${P.length}명: ${P.map(p=>`${p.label??p.id}(${p.sex==='f'?'여':'남'}${Object.values(typeof p.aff==='object'?p.aff:{x:p.aff}).some(Boolean)?',발현':''})`).join(' ')}`);
+ return wrap(W,H,b)}
+function pedOk(P,by,aff,xl,dom){/* 유전자형 = 돌연변이 대립유전자 수. 남자 X연관이면 0/1 */
+ const ord=[...P].sort((a,z)=>a._g-z._g),g={};const ph=(p,v)=>xl&&p.sex!=='f'?(v===1)===aff(p):(dom?v>=1:v===2)===aff(p);
+ const opts=p=>(xl&&p.sex!=='f'?[0,1]:[0,1,2]).filter(v=>ph(p,v));const al=v=>v===0?[0]:v===2?[1]:[0,1];
+ const fits=c=>{if(!c.pa||!by[c.pa[0]])return true;const[a,z]=c.pa.map(String);if(g[a]==null||g[z]==null||g[c.id]==null)return true;const pa=by[a].sex==='f'?z:a,ma=by[a].sex==='f'?a:z;
+  if(!xl)return al(g[a]).some(x=>al(g[z]).some(y=>x+y===g[c.id]));if(c.sex!=='f')return al(g[ma]).includes(g[c.id]);return al(g[ma]).some(x=>x+g[pa]===g[c.id])};
+ const go=i=>{if(i===ord.length)return true;const p=ord[i];for(const v of opts(p)){g[p.id]=v;if(P.every(fits)&&go(i+1))return true}delete g[p.id];return false};return go(0)}
+/* 염색체: cells [{label, chroms:[{h:1(길이 배수),genes:['A'],shade,rep:true(복제됨)}]}] */
+function chromosome(S,facts){const C=S.cells||[],R=S.r||Math.max(70,Math.max(...(S.cells||[]).map(c=>(c.chroms||[]).length))*19+20);const W=C.length*(2*R+30)+30,H=2*R+50;let b='';
+ C.forEach((c,k)=>{const cx=30+R+k*(2*R+30),cy=R+14,ch=c.chroms||[];b+=`<circle cx="${cx}" cy="${cy}" r="${R}"/>`;const n=ch.length,gap=Math.min(38,(2*R-40)/Math.max(1,n));
+  ch.forEach((m,i)=>{const x=cx-(n-1)*gap/2+i*gap,hh=34*(m.h||1),y=cy-hh/2,f=sh(m.shade||'white');const rod=(xx)=>`<rect x="${r1(xx-4)}" y="${r1(y)}" width="8" height="${r1(hh)}" rx="4" fill="${f}" stroke-width="1"/>`;
+   b+=m.rep?rod(x-4)+rod(x+4)+`<circle cx="${r1(x)}" cy="${r1(y+hh*.4)}" r="2.6" fill="#000" stroke="none"/>`:rod(x);
+   (m.genes||[]).forEach((gn,j)=>{const gy=y+hh*(j+1)/((m.genes.length)+1);b+=T(x+(m.rep?14:10),gy,gn,{a:'start',fs:11,it:true})})});
+  if(c.label)b+=T(cx,cy+R+16,c.label);
+  /* 사실: 염색체 수, 상동 여부(같은 pair) */const pairs={};ch.forEach(m=>{if(m.pair!=null)(pairs[m.pair]=pairs[m.pair]||[]).push(m)});const homo=Object.values(pairs).some(v=>v.length>=2);
+  facts.push(`${c.label||'세포'+(k+1)}: 염색체 ${n}개, 염색 분체 ${ch.reduce((s,m)=>s+(m.rep?2:1),0)}개, ${homo?'상동 염색체 쌍 있음(2n)':(Object.keys(pairs).length?'상동 염색체 쌍 없음(n)':'상동 여부는 pair로 표시 필요')}${ch.some(m=>(m.genes||[]).length)?', 유전자 '+ch.map(m=>(m.genes||[]).join('')).filter(Boolean).join('/'):''}`)});
+ return wrap(W,H,b)}
+
+/* ===== 지구과학 ===== */
+const PAT={sand:'url(#fgD)',mud:'url(#fgM)',lime:'url(#fgB)',conglom:'url(#fgC)',igneous:'url(#fgX)',plain:'#fff',gray:'#d9d9d9'};
+const PATN={sand:'사암',mud:'셰일(이암)',lime:'석회암',conglom:'역암',igneous:'화성암',plain:'지층',gray:'지층'};
+function strata(S,facts){const W=S.w||420,H=S.h||240,Ls=S.layers||[],n=Ls.length,th=Ls.map(l=>+l.t||1),tot=th.reduce((a,z)=>a+z,0),top=16,bot=H-10;const yB=[];{let y=bot;Ls.forEach((l,i)=>{yB.push(y);y-=(bot-top)*th[i]/tot});yB.push(top)}/* yB[i]=i층 아래 경계, yB[i+1]=위 경계 */
+ const F=S.fault,I=S.intrusion,fk=F?Math.min(n-1,+F.after):-1,dip=(F?.dip||65)*Math.PI/180,fx=y=>(F?.x??.5)*W+(F?.lean==='left'?-1:1)*(y-top)/Math.tan(dip),thr=F?(F.throw??22)*(F.type==='reverse'?-1:1):0;
+ const layer=(i,y0,y1)=>`<rect x="0" y="${r1(y1)}" width="${W}" height="${r1(y0-y1)}" fill="${PAT[Ls[i].pat]||PAT.plain}" stroke="none"/><line x1="0" y1="${r1(y1)}" x2="${W}" y2="${r1(y1)}" stroke-width="1"/>`;
+ const dike=()=>{if(!I)return'';const ix=(I.x??.3)*W,iw=I.w||28,yt=I.after!=null?yB[Math.min(n,+I.after+1)]:top;return`<path d="M${ix-iw/2} ${bot+20}L${ix-iw/2+6} ${r1((yt+bot)/2)}L${ix-iw/2+2} ${r1(yt)}L${ix+iw/2+4} ${r1(yt)}L${ix+iw/2-2} ${r1((yt+bot)/2)}L${ix+iw/2+4} ${bot+20}Z" fill="url(#fgX)" stroke-width="1.1"/>`};
+ const dikeOld=I&&F&&(I.beforeFault||(+I.after<=fk&&I.faulted));
+ let old='';for(let i=0;i<=fk;i++)old+=layer(i,i===0?bot+30:yB[i],yB[i+1]);if(dikeOld)old+=dike();
+ let b=`<defs><clipPath id="fgL"><path d="M-5 -5H${r1(fx(-5))}L${r1(fx(H+40))} ${H+40}H-5Z"/></clipPath><clipPath id="fgR"><path d="M${r1(fx(-5))} -5H${W+5}V${H+40}H${r1(fx(H+40))}Z"/></clipPath><clipPath id="fgV"><rect x="0" y="${top}" width="${W}" height="${bot-top}"/></clipPath></defs><g clip-path="url(#fgV)">`;
+ if(F){/* 위쪽 젊은 층부터 바닥까지 채우고, 그 위에 단층 전 층을 왼쪽은 그대로·오른쪽은 어긋나게 */for(let i=n-1;i>fk;i--)b+=layer(i,i===fk+1?bot+30:yB[i],yB[i+1]);
+  b+=`<g clip-path="url(#fgL)">${old.replace(/(<rect[^>]*?)y="([\d.]+)"/g,(m,a,y)=>a+`y="${y}"`)}</g><g clip-path="url(#fgR)"><g transform="translate(0 ${thr})">${old}</g></g>`;
+  /* 침식면: 단층 위 층 아래 경계 */b+=fk<n-1?`<path d="M0 ${r1(yB[fk+1])}${Array.from({length:Math.ceil(W/20)},(_,i)=>`q5 ${i%2?3:-3} 10 0q5 ${i%2?-3:3} 10 0`).join('')}" fill="none" stroke-width="1.3"/>`:'';
+  b+=`<line x1="${r1(fx(fk<n-1?yB[fk+1]:top))}" y1="${r1(fk<n-1?yB[fk+1]:top)}" x2="${r1(fx(bot+10))}" y2="${bot+10}" stroke-width="2"/>`;if(F.label)b+=T(fx(bot-30)+12,bot-30,F.label,{a:'start'})}
+ else{for(let i=n-1;i>=0;i--)b+=layer(i,i===0?bot+30:yB[i],yB[i+1]);(S.unconf||[]).forEach(k=>b+=`<path d="M0 ${r1(yB[k+1])}${Array.from({length:Math.ceil(W/20)},(_,i)=>`q5 ${i%2?3:-3} 10 0q5 ${i%2?-3:3} 10 0`).join('')}" stroke-width="1.3"/>`)}
+ if(I&&!dikeOld)b+=dike();b+='</g>'+`<rect x="0" y="${top}" width="${W}" height="${bot-top}" stroke-width="1.3"/>`;
+ Ls.forEach((l,i)=>{const yc=(yB[i]+yB[i+1])/2+(F&&i<=fk?0:0);const bg=`<rect x="5" y="${r1(yc-9)}" width="${8+tw(l.label||'')}" height="18" fill="#fff" stroke="none"/>`;if(l.label)b+=bg+T(9,yc,l.label,{a:'start'})});
+ if(I?.label){const ix=(I.x??.3)*W;b+=`<rect x="${r1(ix-9)}" y="${r1(bot-30)}" width="18" height="18" fill="#fff" stroke="none"/>`+T(ix,bot-21,I.label)}
+ /* 생성 순서 */const ev=Ls.map((l,i)=>({k:i,t:0,nm:l.label||`${i+1}번째 층`}));if(F)ev.push({k:fk,t:I&&dikeOld&&+I.after===fk?2:1,nm:'단층'+(F.label?' '+F.label:'')});if(I)ev.push({k:+(I.after??n-1),t:dikeOld?1:(F&&+I.after===fk?2:1),nm:'관입'+(I.label?' '+I.label:'')});
+ ev.sort((a,z)=>a.k-z.k||a.t-z.t);facts.push('생성 순서(오래된 것부터): '+ev.map(e=>e.nm).join(' → '));
+ Ls.forEach(l=>{if(l.label)facts.push(`${l.label}: ${PATN[l.pat]||'지층'}`)});if(F)facts.push(`단층: ${F.type==='reverse'?'역단층(상반이 올라감)':'정단층(상반이 내려감)'} — 오른쪽 블록이 ${thr>0?'내려감':'올라감'}${fk<n-1?', 단층 위 층과 사이에 부정합':''}`);if(S.unconf?.length)facts.push('부정합: '+S.unconf.map(k=>`${Ls[k]?.label||k}과 ${Ls[k+1]?.label||k+1} 사이`).join(', '));
+ return wrap(W,H,b)}
+/* 공전 궤도: mode 'moon'(지구 중심 달 위치·위상) 또는 'planet'(태양 초점 타원) */
+const PHASE=e=>{e=((e%360)+360)%360;return e<22.5||e>=337.5?'삭':e<67.5?'초승달':e<112.5?'상현달':e<157.5?'상현망 사이(볼록)':e<202.5?'망(보름달)':e<247.5?'하현망 사이(볼록)':e<292.5?'하현달':'그믐달'};
+function orbit(S,facts){const W=S.w||420,H=S.h||300,cx=W/2+(S.mode==='moon'?30:0),cy=H/2,Ps=S.positions||[];let b='';
+ if(S.mode==='moon'){const R=Math.min(W,H)/2-44,sun=S.sun||'left',sa={left:180,right:0,up:90,down:270}[sun]??180;
+  /* 햇빛 화살표 */for(let i=-2;i<=2;i++){const y=cy+i*36,x1=sun==='left'?14:W-14,x2=sun==='left'?44:W-44;b+=L(x1,y,x2,y,' stroke-width="1"')+arrowHead(x2+(sun==='left'?4:-4),y,sun==='left'?0:180,6)}b+=T(sun==='left'?24:W-24,cy-90,'햇빛',{fs:13});
+  b+=`<circle cx="${cx}" cy="${cy}" r="${R}" stroke-dasharray="4 4" stroke-width="0.9"/><circle cx="${cx}" cy="${cy}" r="16" fill="#fff"/>`+`<path d="M${cx} ${cy-16}A16 16 0 0 ${sun==='left'?1:0} ${cx} ${cy+16}Z" fill="#7a7a7a" stroke="none"/>`+T(cx,cy+30,'지구',{fs:12});
+  b+=arrowHead(cx+R*Math.cos(-Math.PI/4)+3,cy+R*Math.sin(-Math.PI/4)+3,-135+(S.dir==='cw'?180:0),8);
+  Ps.forEach(p=>{const a=(+p.a)*Math.PI/180,x=cx+R*Math.cos(a),y=cy-R*Math.sin(a),dark=sun==='left';b+=`<circle cx="${r1(x)}" cy="${r1(y)}" r="10" fill="#fff"/><path d="M${r1(x)} ${r1(y-10)}A10 10 0 0 ${dark?1:0} ${r1(x)} ${r1(y+10)}Z" fill="#7a7a7a" stroke="none"/><circle cx="${r1(x)}" cy="${r1(y)}" r="10"/>`;
+   if(p.label)b+=T(x+(Math.cos(a))*24,y-(Math.sin(a))*24,p.label);const el=(+p.a-sa)*(S.dir==='cw'?-1:1);facts.push(`${p.label||'달'}: 태양 쪽에서 ${S.dir==='cw'?'시계':'시계 반대'} 방향으로 ${((Math.round(el)%360)+360)%360}° → ${PHASE(el)}`)});
+  facts.push('북극 위에서 본 그림, 달은 '+(S.dir==='cw'?'시계 방향(주의: 실제는 시계 반대 방향)':'시계 반대 방향으로 공전'))}
+ else{const a=Math.min(W/2-50,(H/2-30)/Math.sqrt(1-(S.e??.5)**2)),e=S.e??.5,bb=a*Math.sqrt(1-e*e),c=a*e;b+=`<ellipse cx="${cx}" cy="${cy}" rx="${r1(a)}" ry="${r1(bb)}" stroke-width="1"/>`+`<circle cx="${r1(cx-c)}" cy="${cy}" r="10" fill="#d9d9d9"/>`+T(cx-c,cy+22,S.center||'태양',{fs:12});
+  b+=arrowHead(cx,cy-bb,S.dir==='cw'?0:180,8);
+  Ps.forEach(p=>{const t=(+p.a)*Math.PI/180,x=cx+a*Math.cos(t),y=cy-bb*Math.sin(t);b+=`<circle cx="${r1(x)}" cy="${r1(y)}" r="5" fill="#000" stroke="none"/>`;if(p.label)b+=T(x+16*Math.cos(t),y-16*Math.sin(t),p.label);
+   const r=Math.hypot(x-(cx-c),y-cy)/a;facts.push(`${p.label||'행성'}: 태양까지 거리 ${nice(Math.round(r*100)/100)}a${Math.abs(r-(1-e))<.01?' (근일점, 가장 빠름)':Math.abs(r-(1+e))<.01?' (원일점, 가장 느림)':''}, 속력 ∝ √(2/r−1/a) → 근일점 대비 ${Math.round(Math.sqrt((2/r-1)/(2/(1-e)-1))*100)}%`)});
+  facts.push(`이심률 ${e}, 태양은 왼쪽 초점`)}
+ return wrap(W,H,b)}
+
+/* ===== 사회·통계 ===== */
+function bar(S,facts){const C=S.cats||[],Se=S.series||[],W=S.w||420,H=S.h||250,mL=44,mB=40,mT=26,mR=16;const mx=S.y?.max??Math.max(...(S.stacked?C.map((_,i)=>Se.reduce((s,z)=>s+(+z.vals[i]||0),0)):Se.flatMap(z=>z.vals)))*1.15;
+ const py=v=>H-mB-(v/mx)*(H-mB-mT),gw=(W-mL-mR)/C.length,bw=S.stacked?gw*.5:gw*.7/Se.length;let b=L(mL,H-mB,W-mR,H-mB)+L(mL,H-mB,mL,mT-8)+arrowHead(mL,mT-10,-90,7);
+ const tk=S.y?.ticks||(()=>{const st=Math.pow(10,Math.floor(Math.log10(mx/4)));const m=[1,2,5,10].find(k=>mx/(k*st)<=6)*st;const o=[];for(let v=m;v<=mx;v+=m)o.push(+v.toFixed(6));return o})();
+ tk.forEach(v=>b+=L(mL-3,py(v),mL+3,py(v))+T(mL-6,py(v),nice(v),{a:'end',fs:12})+(S.grid?L(mL,py(v),W-mR,py(v),' stroke-width="0.5" stroke-dasharray="2 3"'):''));b+=T(mL-4,mT-20,S.y?.label||'',{a:'start',fs:12});
+ C.forEach((c,i)=>{let acc=0;Se.forEach((z,j)=>{const v=+z.vals[i]||0,x=S.stacked?mL+gw*i+(gw-bw)/2:mL+gw*i+gw*.15+j*bw;const y1=py(acc+v),y0=py(acc);b+=`<rect x="${r1(x)}" y="${r1(y1)}" width="${r1(bw)}" height="${r1(y0-y1)}" fill="${sh(z.shade||['white','gray','black','hatch'][j%4])}" stroke-width="1"/>`;if(S.values)b+=T(x+bw/2,y1-8,nice(v),{fs:11});if(S.stacked)acc+=v});b+=T(mL+gw*(i+.5),H-mB+14,c,{fs:12})});
+ if(Se.length>1)Se.forEach((z,j)=>{const x=W-mR-Se.length*70+j*70;b+=`<rect x="${x}" y="${H-16}" width="12" height="10" fill="${sh(z.shade||['white','gray','black','hatch'][j%4])}" stroke-width="1"/>`+T(x+16,H-11,z.name||'',{a:'start',fs:12})});
+ Se.forEach(z=>facts.push(`${z.name||'값'}: ${C.map((c,i)=>`${c} ${nice(+z.vals[i])}`).join(', ')} (합 ${nice(z.vals.reduce((s,v)=>s+(+v||0),0))})`));if(S.stacked)facts.push('누적: '+C.map((c,i)=>`${c} ${nice(Se.reduce((s,z)=>s+(+z.vals[i]||0),0))}`).join(', '));return wrap(W,H,b)}
+function pie(S,facts){const Pp=S.parts||[],W=S.w||360,H=S.h||240,cx=H/2+10,cy=H/2,R=H/2-20,tot=Pp.reduce((s,p)=>s+(+p.val||0),0);let b='',a0=-90;
+ Pp.forEach((p,i)=>{const da=360*(+p.val||0)/tot,a1=a0+da,q=t=>[cx+R*Math.cos(t*Math.PI/180),cy+R*Math.sin(t*Math.PI/180)];const[x0,y0]=q(a0),[x1,y1]=q(a1),f=sh(p.shade||['white','light','gray','hatch','dark','dots'][i%6]);
+  b+=`<path d="M${cx} ${cy}L${r1(x0)} ${r1(y0)}A${R} ${R} 0 ${da>180?1:0} 1 ${r1(x1)} ${r1(y1)}Z" fill="${f}" stroke-width="1"/>`;const m=(a0+a1)/2,[lx,ly]=[cx+R*.62*Math.cos(m*Math.PI/180),cy+R*.62*Math.sin(m*Math.PI/180)];
+  if(da>22&&!/dark|black/.test(p.shade||''))b+=`<rect x="${r1(lx-tw(p.label||'')/2-2)}" y="${r1(ly-17)}" width="${r1(tw(p.label||'')+4)}" height="34" fill="#fff" stroke="none" opacity="0.85"/>`+T(lx,ly-7,p.label||'',{fs:12})+T(lx,ly+8,S.hideVal?'':nice(+p.val)+(S.unit||''),{fs:12});a0=a1});
+ /* 범례 */Pp.forEach((p,i)=>{const y=24+i*22,x=cx+R+30;b+=`<rect x="${x}" y="${y-6}" width="14" height="12" fill="${sh(p.shade||['white','light','gray','hatch','dark','dots'][i%6])}" stroke-width="1"/>`+T(x+20,y,p.label||'',{a:'start',fs:12})});
+ facts.push('비율: '+Pp.map(p=>`${p.label} ${nice(Math.round(1000*(+p.val)/tot)/10)}%`).join(', ')+` (합 ${nice(tot)})`);return wrap(W,H,b)}
+/* 인구 피라미드 */
+function pyramid(S,facts){const A=S.ages||[],M=S.male||[],F=S.female||[],W=S.w||420,rh=Math.min(20,200/A.length),H=A.length*rh+60,cx=W/2,mid=46,mx=S.max||Math.ceil(Math.max(...M,...F)),sc=(W/2-mid/2-16)/mx;let b='';
+ A.forEach((a,i)=>{const y=20+(A.length-1-i)*rh;b+=`<rect x="${r1(cx-mid/2-M[i]*sc)}" y="${r1(y)}" width="${r1(M[i]*sc)}" height="${r1(rh-1)}" fill="#b8b8b8" stroke-width="0.8"/><rect x="${r1(cx+mid/2)}" y="${r1(y)}" width="${r1(F[i]*sc)}" height="${r1(rh-1)}" fill="#fff" stroke-width="0.8"/>`+T(cx,y+rh/2,a,{fs:Math.min(12,rh-3)})});
+ const yb=20+A.length*rh;b+=L(cx-mid/2-mx*sc,yb,cx-mid/2,yb)+L(cx+mid/2,yb,cx+mid/2+mx*sc,yb);[0,mx/2,mx].forEach(v=>{b+=T(cx-mid/2-v*sc,yb+12,nice(v),{fs:11})+T(cx+mid/2+v*sc,yb+12,nice(v),{fs:11})});b+=T(cx-mid/2-mx*sc/2,yb+30,'남자'+(S.unit?`(${S.unit})`:''),{fs:12})+T(cx+mid/2+mx*sc/2,yb+30,'여자'+(S.unit?`(${S.unit})`:''),{fs:12});
+ const sum=(f)=>A.reduce((s,a,i)=>s+(f(a)?(+M[i]||0)+(+F[i]||0):0),0),lo=a=>parseInt(a)||0,hi=a=>{const m=/(\d+)\D+(\d+)/.exec(a);return m?+m[2]:999},bad=A.some(a=>(lo(a)<15&&hi(a)>=15)||(lo(a)<65&&hi(a)>=65));const y=sum(a=>lo(a)<15),o=sum(a=>lo(a)>=65),w=sum(a=>lo(a)>=15&&lo(a)<65);
+ facts.push(`합계 남 ${nice(M.reduce((s,v)=>s+v,0))}, 여 ${nice(F.reduce((s,v)=>s+v,0))}`);if(bad)facts.push('연령 구간이 15세·65세 경계와 맞지 않아 부양비는 계산하지 않음');else if(w)facts.push(`유소년(0~14) ${nice(Math.round(y*10)/10)}, 청장년(15~64) ${nice(Math.round(w*10)/10)}, 노년(65+) ${nice(Math.round(o*10)/10)} → 유소년 부양비 ${Math.round(y/w*1000)/10}, 노년 부양비 ${Math.round(o/w*1000)/10}, 노령화 지수 ${y?Math.round(o/y*1000)/10:'?'}`);return wrap(W,H,b)}
+/* 기후 그래프: 기온 꺾은선 + 강수량 막대, 쾨펜 기후 계산 */
+function koppen(T,P,south){const sm=south?[9,10,11,0,1,2]:[3,4,5,6,7,8],Ta=T.reduce((a,z)=>a+z,0)/12,Pa=P.reduce((a,z)=>a+z,0),Tmin=Math.min(...T),Tmax=Math.max(...T),Ps=sm.reduce((s,i)=>s+P[i],0),fr=Ps/Pa;
+ const r=fr>=.7?20*Ta+280:fr<.3?20*Ta:20*Ta+140;if(Tmax<10)return Tmax<0?'EF(빙설 기후)':'ET(툰드라 기후)';if(Pa<r)return Pa<r/2?'BW(사막 기후)':'BS(스텝 기후)';
+ const wi=[0,1,2,3,4,5,6,7,8,9,10,11].filter(i=>!sm.includes(i)),sMin=Math.min(...sm.map(i=>P[i])),sMax=Math.max(...sm.map(i=>P[i])),wMin=Math.min(...wi.map(i=>P[i])),wMax=Math.max(...wi.map(i=>P[i]));
+ if(Tmin>=18){const pm=Math.min(...P);return pm>=60?'Af(열대 우림 기후)':pm>=100-Pa/25?'Am(열대 몬순 기후)':'Aw(사바나 기후)'}
+ const dry=sMin<40&&sMin<wMax/3?'s':wMin<sMax/10?'w':'f',hot=Tmax>=22?'a':'b';const nm={C:{f:'온대 습윤',s:'지중해성',w:'온대 겨울 건조'},D:{f:'냉대 습윤',s:'냉대 여름 건조',w:'냉대 겨울 건조'}};const K=Tmin>=-3?'C':'D';
+ return`${K}${dry}${hot}(${K==='C'&&dry==='f'?(hot==='a'?'온난 습윤':'서안 해양성'):nm[K][dry]} 기후)`}
+function climate(S,facts){const Tm=S.temp||[],Pr=S.prec||[],W=S.w||420,H=S.h||260,mL=44,mR=48,mT=30,mB=34,tMin=S.tmin??Math.min(-10,Math.floor(Math.min(...Tm)/10)*10),tMax=S.tmax??Math.max(30,Math.ceil(Math.max(...Tm)/10)*10),pMax=S.pmax??Math.max(300,Math.ceil(Math.max(...Pr)/100)*100);
+ const gw=(W-mL-mR)/12,px=i=>mL+gw*(i+.5),pyT=t=>H-mB-(t-tMin)/(tMax-tMin)*(H-mB-mT),pyP=p=>H-mB-p/pMax*(H-mB-mT);let b=`<rect x="${mL}" y="${mT}" width="${W-mL-mR}" height="${H-mB-mT}" stroke-width="1"/>`;
+ Pr.forEach((p,i)=>b+=`<rect x="${r1(px(i)-gw*.32)}" y="${r1(pyP(p))}" width="${r1(gw*.64)}" height="${r1(H-mB-pyP(p))}" fill="#c4c4c4" stroke-width="0.8"/>`);
+ b+=`<path d="${Tm.map((t,i)=>(i?'L':'M')+r1(px(i))+' '+r1(pyT(t))).join('')}" stroke-width="1.6"/>`+Tm.map((t,i)=>`<circle cx="${r1(px(i))}" cy="${r1(pyT(t))}" r="2.4" fill="#000" stroke="none"/>`).join('');
+ for(let t=tMin;t<=tMax;t+=10)b+=L(mL-3,pyT(t),mL,pyT(t))+T(mL-6,pyT(t),nice(t),{a:'end',fs:11});for(let p=0;p<=pMax;p+=pMax/(tMax-tMin)*10)b+=L(W-mR,pyP(p),W-mR+3,pyP(p))+T(W-mR+6,pyP(p),nice(Math.round(p)),{a:'start',fs:11});
+ [1,3,5,7,9,11].forEach(m=>b+=T(px(m-1),H-mB+12,String(m),{fs:11}));b+=T(mL-8,mT-14,'(℃)',{fs:12,a:'end'})+T(W-mR+8,mT-14,'(mm)',{fs:12,a:'start'})+T((W)/2,H-6,'(월)',{fs:12});if(S.label)b+=T(mL+8,mT+14,S.label,{a:'start'});
+ const Ta=Tm.reduce((a,z)=>a+z,0)/12,Pa=Pr.reduce((a,z)=>a+z,0);facts.push(`연평균 기온 ${Math.round(Ta*10)/10}℃, 연 강수량 ${Math.round(Pa)}mm, 최한월 ${Math.min(...Tm)}℃(${Tm.indexOf(Math.min(...Tm))+1}월), 최난월 ${Math.max(...Tm)}℃(${Tm.indexOf(Math.max(...Tm))+1}월), 기온 연교차 ${Math.round((Math.max(...Tm)-Math.min(...Tm))*10)/10}℃`);
+ if(Tm.length===12&&Pr.length===12)facts.push('쾨펜 기후 구분(계산): '+koppen(Tm,Pr,S.south));return wrap(W,H,b)}
+
+function render(spec){const facts=[];const S=typeof spec==='string'?JSON.parse(spec):spec;const f={plot,circuit,coil,forces,atom,particles,apparatus,ptable,pedigree,chromosome,strata,orbit,bar,pie,pyramid,climate}[S.kind];if(!f)throw new Error('모르는 그림 종류: '+S.kind);return{svg:f(S,facts),facts}}
+return{render,expr,roots,KINDS:['plot','circuit','coil','forces','atom','particles','apparatus','ptable','pedigree','chromosome','strata','orbit','bar','pie','pyramid','climate']}})();
+
+/* v44.4: AI 그림은 '명세(JSON)'로 받아 FIG가 그림 — 좌표를 AI가 눈짐작하지 않음. 그림에서 계산한 사실(facts)은 이미지 m.fig에 두고 출제 AI·검증에 넘김 */
+FIG.GUIDE="[그림 명세 — 좌표를 직접 쓰지 말고 아래 종류 중 하나의 JSON으로. 앱이 수능 시험지 모양으로 정확히 그리고, 그림에서 값을 계산해 정답 검증에 씁니다. 수는 문항 조건과 똑같이.]\nplot 함수·자료 그래프: {\"kind\":\"plot\",\"style\":\"math|sci\"(수학=x·y·O, 과학·사회=축 이름과 단위),\"x\":{\"min\":,\"max\":,\"label\":\"시간(s)\",\"ticks\":[2,4]},\"y\":{…},\n  \"fns\":[{\"f\":\"x^3-3x\"(식: + - * / ^, 2x, sin cos tan sqrt abs ln log exp pi),\"from\":,\"to\":,\"label\":\"y=f(x)\",\"dash\":false}],\n  \"lines\":[{\"pts\":[[0,0],[2,4]],\"label\":\"A\",\"guides\":true(꼭짓점 점선·눈금)}],\n  \"marks\":[{\"type\":\"intersect\",\"of\":[0,1],\"labels\":[\"A\",\"B\"],\"xl\":[\"Q_0\"],\"yl\":[\"P_0\"]},{\"type\":\"xint|yint|extrema\",\"of\":0},{\"type\":\"tangent\",\"of\":0,\"at\":2,\"label\":\"l\"}],\n  \"shade\":[{\"of\":[0,1](하나면 x축과),\"from\":0,\"to\":1.7}],\"points\":[{\"x\":3,\"on\":0,\"label\":\"P\",\"guide\":true,\"pos\":\"ne|nw|se|sw|n|s|e|w\"}]}\n  · 수요·공급도 plot(style sci, 축 '수량'·'가격', fns D·S, intersect 표지 E와 xl·yl)\ncircuit 회로: {\"kind\":\"circuit\",\"src\":{\"t\":\"bat\",\"val\":\"6 V\",\"volt\":6},\"loop\":[소자…(직렬, 왼쪽→오른쪽)]}\n  소자 {\"t\":\"R|bulb|A|V|G|sw|cap\",\"label\":\"R_1\",\"val\":\"2 Ω\",\"ohm\":2,\"vm\":true(양단에 전압계),\"open\":true(스위치)} · 병렬 {\"t\":\"par\",\"br\":[[소자…],[소자…]]}\ncoil 전자기 유도: {\"kind\":\"coil\",\"turns\":7,\"wind\":\"up|down\"(앞면 도선이 왼쪽 아래→오른쪽 위=up),\"ends\":[\"a\",\"b\"],\"meter\":\"G\",\"magnet\":{\"side\":\"right|left\",\"near\":\"N|S\"(코일 쪽 극),\"move\":\"toward|away|stay\",\"v\":\"v\"},\"showCurrent\":false}\nforces 힘: {\"kind\":\"forces\",\"body\":\"box|dot\",\"label\":\"A\",\"ground\":true,\"forces\":[{\"dir\":0(오른쪽=0,위=90),\"mag\":6,\"label\":\"F\"}]}\natom 보어 원자 모형: {\"kind\":\"atom\",\"atoms\":[{\"p\":양성자 수,\"e\":전자 수(또는 \"shells\":[2,8]),\"label\":\"(가)\",\"core\":\"핵 표시(생략 시 +p)\"}]}\nparticles 입자 모형: {\"kind\":\"particles\",\"legend\":{\"H\":\"white\",\"O\":\"gray\"},\"names\":{\"H\":\"수소 원자\"},\"boxes\":[{\"label\":\"(가)\",\"items\":[{\"m\":\"H2\",\"n\":4},{\"m\":\"OH2\",\"n\":2}],\"piston\":false,\"vol\":1}]}\napparatus 실험 기구: {\"kind\":\"apparatus\",\"items\":[{\"t\":\"beaker|cylinder|flask|testtube|burette\",\"fill\":0.5,\"cap\":100,\"label\":\"(가)\",\"content\":\"물\",\"heat\":false}]}\nptable 주기율표 일부: {\"kind\":\"ptable\",\"periods\":3,\"cells\":[{\"p\":2,\"g\":1,\"label\":\"A\",\"shade\":\"gray\"}]}\npedigree 가계도: {\"kind\":\"pedigree\",\"traits\":[\"a\"](두 형질이면 [\"㉠\",\"㉡\"]),\"traitNames\":{\"a\":\"유전병\"},\"people\":[{\"id\":\"1\",\"sex\":\"m|f\",\"aff\":true(두 형질이면 {\"㉠\":true}),\"pa\":[\"부\",\"모\"],\"label\":\"1\"}],\"mates\":[[\"3\",\"4\"]](자녀 없는 부부)}\nchromosome 염색체·세포: {\"kind\":\"chromosome\",\"cells\":[{\"label\":\"(가)\",\"chroms\":[{\"pair\":1(상동끼리 같은 수),\"rep\":true(복제됨),\"genes\":[\"A\"],\"h\":1.4(길이),\"shade\":\"white|gray\"}]}]}\nstrata 지층 단면: {\"kind\":\"strata\",\"layers\":[아래층부터 {\"label\":\"A\",\"pat\":\"sand|mud|lime|conglom|igneous|plain\",\"t\":1}],\"fault\":{\"after\":층 번호(0부터, 그 층까지 끊음),\"x\":0.6,\"dip\":65,\"throw\":24,\"type\":\"normal|reverse\",\"label\":\"f\"},\"intrusion\":{\"after\":층 번호,\"x\":0.3,\"label\":\"E\",\"faulted\":true(단층보다 먼저)},\"unconf\":[층 번호]}\norbit 공전: 달의 위상 {\"kind\":\"orbit\",\"mode\":\"moon\",\"sun\":\"left|right\",\"positions\":[{\"a\":각도(오른쪽 0, 위 90),\"label\":\"A\"}]} · 행성 {\"kind\":\"orbit\",\"mode\":\"planet\",\"e\":0.5,\"positions\":[{\"a\":0,\"label\":\"A\"}]}\nbar 막대그래프: {\"kind\":\"bar\",\"cats\":[\"A국\"],\"series\":[{\"name\":\"2000년\",\"vals\":[30]}],\"y\":{\"label\":\"(%)\"},\"stacked\":false,\"values\":false}\npie 원그래프: {\"kind\":\"pie\",\"unit\":\"%\",\"parts\":[{\"label\":\"석탄\",\"val\":35}]}\npyramid 인구 피라미드: {\"kind\":\"pyramid\",\"unit\":\"%\",\"ages\":[\"0~14\",\"15~64\",\"65+\"] 또는 5·10세 구간,\"male\":[…],\"female\":[…]}\nclimate 기후 그래프: {\"kind\":\"climate\",\"label\":\"(가)\",\"temp\":[1~12월 기온],\"prec\":[1~12월 강수량],\"south\":false}\n어느 종류에도 맞지 않을 때만 \"svg\"에 SVG를 직접 쓰세요(앱이 '확인 안 됨'으로 표시합니다).";
+var XFG={
+ /* AI 답의 fig(명세)·svg → {cap,svg,figm} — figm: {spec,facts} 앱이 그림 / {free:1} AI가 직접 그린 SVG(확인 안 됨) / 실패면 err */
+ make(spec,svg,cap){if(spec&&typeof spec==='string'){try{spec=JSON.parse(spec)}catch{spec=null}}
+  if(spec&&typeof spec==='object'&&spec.kind){try{const r=FIG.render(spec);return{cap,svg:r.svg,figm:{spec,facts:r.facts}}}catch(e){if(!/<svg[\s>]/i.test(String(svg||'')))return{cap,err:e.message}}}
+  if(/<svg[\s>]/i.test(String(svg||''))){const v=XA.clean(svg);if(v)return{cap,svg:v,figm:{free:1}}}return null},
+ badge(f){return!f?'':f.free?'<span class="xfg-b warn" title="AI가 좌표를 직접 그린 그림이라 앱이 맞는지 확인하지 못했습니다. 문항과 꼭 대조하세요.">⚠ AI가 직접 그림 · 확인 안 됨</span>':f.spec?`<span class="xfg-b ok" title="${esc((f.facts||[]).join('\n'))}">📐 앱이 계산해 그림</span>`:''},
+ factsHtml(f){return f?.facts?.length?`<details class="xfg-f"><summary>그림에서 계산한 사실 ${f.facts.length}개</summary>${f.facts.map(x=>`<div>• ${esc(x)}</div>`).join('')}</details>`:''},
+ /* 출제 AI·검증에 넘기는 글 */
+ txt(it){return(it?.imgs||[]).map((m,k)=>m.fig?.spec?`[그림 ${k+1} — 앱이 명세로 그림 · 계산한 사실]\n${(m.fig.facts||[]).join('\n')}\n[그림 ${k+1} 명세] ${JSON.stringify(m.fig.spec)}`:m.fig?.free?`[그림 ${k+1}] AI가 SVG로 직접 그린 그림(앱이 확인 못 함)`:`[그림 ${k+1}] 교사가 올린 그림`).join('\n')},
+ /* 그림 고치기 창 */
+ cur:null,
+ edit(id,k){const it=XM.it(id),m=it?.imgs?.[k];if(!m)return;XFG.cur={id,k,spec:m.fig?.spec?JSON.parse(JSON.stringify(m.fig.spec)):null,free:!m.fig?.spec};XFG.draw();$('#xfgd').showModal()},
+ draw(){const c=XFG.cur;let r=null,err='';if(c.spec){try{r=FIG.render(c.spec)}catch(e){err=e.message}}
+  $('#xfgpv').innerHTML=r?`<img src="${XA.svgUrl(r.svg)}" alt="">`:`<div class="hint">${err?'⚠ '+esc(err):c.free?'지금 그림은 교사가 올렸거나 AI가 직접 그린 그림입니다. 아래에 원하는 그림을 쓰면 AI가 명세로 다시 그립니다.':''}</div>`;
+  $('#xfgfa').innerHTML=r?r.facts.map(x=>`<div>• ${esc(x)}</div>`).join(''):'';$('#xfgjs').value=c.spec?JSON.stringify(c.spec,null,1):'';$('#xfgok').disabled=!r},
+ fromJson(){try{XFG.cur.spec=JSON.parse($('#xfgjs').value);XFG.draw()}catch(e){alert('명세(JSON)를 읽지 못했습니다: '+e.message)}},
+ async ask(){const q=$('#xfgq').value.trim(),c=XFG.cur,it=XM.it(c.id);if(!q||XFG.busy)return;if(!$('#model').value)return alert('AI 모델이 없습니다. 첫 화면 ⚙ 설정에서 AI를 연결하세요.');XFG.busy=true;$('#xfgst').textContent='AI가 그림 명세를 고치는 중…';
+  try{const d=await llm([{type:'text',text:`시험 문항 그림의 명세(JSON)를 고칩니다. 좌표를 쓰지 말고 아래 종류의 명세만 쓰세요.\n${FIG.GUIDE}\n\n[문항]\n${XA.ser(it)}\n\n[지금 명세]\n${c.spec?JSON.stringify(c.spec):'(없음 — 새로 만드세요)'}\n\n교사 요청: ${q}\n\nJSON 하나만 출력: {"fig":{고친 명세 전체},"note":"바꾼 점(한 줄)"}`}],'think',false,{temp:.2});
+   if(!d?.fig?.kind)throw new Error('AI가 명세를 돌려주지 않았습니다');FIG.render(d.fig);c.spec=d.fig;c.free=false;XFG.draw();$('#xfgst').textContent='✔ '+(d.note||'고쳤습니다')+' — 확인하고 [이 그림으로 바꾸기]를 누르세요.'}
+  catch(e){$('#xfgst').textContent='⚠ '+e.message}finally{XFG.busy=false}},
+ async save(){const c=XFG.cur,it=XM.it(c.id),m=it?.imgs?.[c.k];if(!m||!c.spec)return;try{const r=FIG.render(c.spec),b=await XA.svgPng(r.svg),bm=await createImageBitmap(b);
+   await xtx('img','readwrite',s=>{s.put(b,m.id)});if(XIMG[m.id]?.url)URL.revokeObjectURL(XIMG[m.id].url);XIMG[m.id]={blob:b,url:URL.createObjectURL(b),data:new Uint8Array(await b.arrayBuffer())};
+   Object.assign(m,{type:'image/png',w:bm.width,h:bm.height,fig:{spec:c.spec,facts:r.facts}});$('#xfgd').close();XM.save();XM.body();msg('그림을 바꿨습니다.')}catch(e){alert('그림을 바꾸지 못했습니다: '+e.message)}}};
 var XA={busy:false,open:true,
  init(){try{XA.open=localStorage.xaOpen!=='0'}catch{}},
  L(){return XC.chat||(XC.chat=[])},
@@ -6172,7 +6532,7 @@ var XA={busy:false,open:true,
  clear(){if(XA.L().length&&!confirm('이 시험의 AI 대화를 지울까요?'))return;XC.chat=[];XM.save();XA.draw()},
  ser(it){if(!it)return'(선택한 문항 없음)';const F=QC.fields(it).map(([p,n])=>p?`{${p}} ${n}: ${QC.val(it,p)}`:'').filter(Boolean).join('\n');
   const std=(it.std||[]).map(id=>STDL.list.find(s=>s.id===id)).filter(Boolean).map(s=>`${s.code||''} ${s.text||''}`.trim());
-  return`${QC.label(it)} · 형태 ${(XT.find(t=>t[0]===it.type)||[,it.type])[1]} · 배점 ${XM.fmt(it.kind==='mc'?it.pts:XM.saPts(it))}점 · 난이도 ${it.diff||'중'}${it.area?' · 내용 영역 '+it.area:''}\n[성취기준] ${std.join(' / ')||'(연결 안 됨)'}\n${F}`},
+  return`${QC.label(it)} · 형태 ${(XT.find(t=>t[0]===it.type)||[,it.type])[1]} · 배점 ${XM.fmt(it.kind==='mc'?it.pts:XM.saPts(it))}점 · 난이도 ${it.diff||'중'}${it.area?' · 내용 영역 '+it.area:''}\n[성취기준] ${std.join(' / ')||'(연결 안 됨)'}\n${F}${(it.imgs||[]).length?'\n'+XFG.txt(it):''}`},
  prompt(q){const I=XC.info||{},D=XC.dz||{},it=XM.it(XSEL),MC=XC.items.filter(i=>i.kind==='mc'),SA=XC.items.filter(i=>i.kind==='sa');
   const list=XC.items.map(i=>`${QC.label(i)}: ${XM.plain(i.stem||XM.askText(i)||'').replace(/\s+/g,' ').slice(0,40)||'(비어 있음)'}`).join('\n');
   const H=XA.L().slice(-12).map(m=>(m.r==='u'?'교사: ':'AI: ')+String(m.t).slice(0,1500)+(m.r==='a'&&m.items?.length?` [문항 ${m.items.length}개 제안]`:'')+(m.r==='a'&&m.edits?.length?` [수정 ${m.edits.length}곳 제안]`:'')).join('\n');
@@ -6192,14 +6552,15 @@ ${H?`[지금까지 대화]\n${H}\n`:''}
 JSON 하나만 출력하세요:
 {"reply":"교사에게 하는 답(한국어, 간결하게, 마크다운 기호 없이)",
  "edits":[{"field":"칸 id(예: stem, ask, ch.2, box.0.t, subs.0.crit, ans)","before":"그 칸에서 바꿀 부분을 글자 그대로(칸 전체면 빈 문자열)","after":"바꾼 글","why":"짧은 이유"}],
- "items":[{"kind":"mc 또는 sa","type":"simple|box|dialog|data|exp","stem":"발문·자료 글","ask":"물음(예: …옳은 것은?)","tbl":[["자료 표가 필요하면 제목 행","칸2"],["값","값"]],"box":["<보기> 진술(ㄱ 없이)"],"ok":[옳은 <보기> 진술 번호, 0부터],"dia":[{"who":"A","t":"학생 말","ok":true}],"ch":["선지1","선지2","선지3","선지4","선지5"],"ans":정답 번호 1~5,"diff":"상|중|하","subs":[{"t":"소문항 물음","ans":"모범답안","crit":"채점 기준(요소별 점수)","pts":0}],"svg":"문항에 그림이 필요하면 SVG(없으면 빼기)","why":"출제 의도·정답 근거"}],
- "figs":[{"cap":"그림 설명(짧게)","svg":"<svg …>…</svg>"}]}
+ "items":[{"kind":"mc 또는 sa","type":"simple|box|dialog|data|exp","stem":"발문·자료 글","ask":"물음(예: …옳은 것은?)","tbl":[["자료 표가 필요하면 제목 행","칸2"],["값","값"]],"box":["<보기> 진술(ㄱ 없이)"],"ok":[옳은 <보기> 진술 번호, 0부터],"dia":[{"who":"A","t":"학생 말","ok":true}],"ch":["선지1","선지2","선지3","선지4","선지5"],"ans":정답 번호 1~5,"diff":"상|중|하","subs":[{"t":"소문항 물음","ans":"모범답안","crit":"채점 기준(요소별 점수)","pts":0}],"fig":{문항에 그림이 필요하면 그림 명세(없으면 빼기)},"why":"출제 의도·정답 근거"}],
+ "figs":[{"cap":"그림 설명(짧게)","fig":{그림 명세}}]}
 규칙:
 - 지금 문항을 고치라는 요청이면 edits만, 새 문항을 만들라는 요청(붙여넣은 문제를 옮기는 것 포함)이면 items만 쓰세요. 질문·검토·상담이면 둘 다 빈 배열.
 - 지금 문항이 비어 있으면(아직 아무것도 안 쓴 칸) 그 칸을 채우는 것도 items로 쓰세요. 앱이 그 빈 칸에 넣습니다.
 - 객관식 box·dialog·exp형은 ch를 쓰지 말고 box(또는 dia)와 ok만 쓰세요(앱이 ㄱㄴㄷ 조합 선지와 정답을 만듭니다). simple·data형은 ch 5개와 ans.
 - 서술형(sa)은 subs에 소문항마다 물음·모범답안·채점 기준을 쓰세요.
-- 그림을 그려 달라는 요청이면 figs에, 새 문항에 그림이 꼭 필요하면 그 문항의 svg에 SVG 코드를 쓰세요. 수능 과학탐구 시험지 그림처럼: 흰 바탕에 검은 선(굵기 1.2~1.5), 색 없음(구분이 필요하면 회색 음영·빗금만), 글자는 serif(바탕체) 13~15px, 표지는 (가)(나)·A·B·P·Q처럼 짧게, 그래프는 화살표 축·눈금·축 이름과 단위(예: 시간(s)), 실험 장치는 단면도처럼 단순하게. 그림 안에 제목·설명 문장·정답 단서는 넣지 마세요. viewBox를 쓰고 너비 600 이하, <script>·외부 그림·foreignObject는 쓰지 마세요.
+- 그림을 그려 달라는 요청이면 figs에, 새 문항에 그림이 꼭 필요하면 그 문항의 fig에 아래 [그림 명세]로 쓰세요. 그림 안에 제목·설명 문장·정답 단서는 넣지 마세요. 지금 문항 그림을 고쳐 달라면 고친 명세를 figs에 쓰세요(지금 명세는 문항 정보에 있음).
+${FIG.GUIDE}
 - 교사가 그림(사진·캡처)을 함께 보내면 그 그림을 보고 답하세요.
 - 표(실험 결과·자료 등)는 stem에 쓰지 말고 tbl에 2차원 배열로 쓰세요(첫 행은 제목 행, 칸 안에는 짧은 글·수·단위만, 마크다운 | 표 금지). 표를 고칠 때 edits의 field는 tbl, after는 줄마다 한 행·칸은 | 로 구분.
 - 쓰지 않는 칸은 빼도 됩니다. 사실·계산이 확실하지 않으면 reply에 그렇다고 쓰세요.`},
@@ -6207,15 +6568,15 @@ JSON 하나만 출력하세요:
   if(!$('#model').value){alert('AI 모델이 없습니다. 첫 화면 ⚙ 설정에서 AI를 연결하세요.');return}
   const X=XC,on=XSEL,att=XA.att.splice(0);XA.drawAtt();XA.L().push({r:'u',t:q,at:Date.now(),nimg:att.length||undefined});t.value='';XA.busy=true;XA.draw();
   try{const d=await llm([{type:'text',text:XA.prompt(q)+(att.length?`\n\n[교사가 함께 보낸 그림 ${att.length}장 — 아래 이미지]`:'')},...att.map(u=>({type:'image_url',image_url:{url:u}}))],'think',false,{temp:.4});
-   const figs=[].concat(d?.figs||[]).filter(f=>f&&/<svg[\s>]/i.test(String(f.svg||''))).slice(0,4).map(f=>({cap:String(f.cap||''),svg:XA.clean(f.svg)})).filter(f=>f.svg);
+   const fgAll=[].concat(d?.figs||[]).filter(f=>f&&typeof f==='object').slice(0,4).map(f=>XFG.make(f.fig,f.svg,String(f.cap||''))).filter(Boolean),figs=fgAll.filter(f=>f.svg),fgErr=fgAll.filter(f=>f.err).map(f=>f.err);
    const items=[].concat(d?.items||[]).filter(x=>x&&typeof x==='object').slice(0,10).map(x=>{try{return XA.mk(x)}catch{return null}}).filter(Boolean);
    let edits=[].concat(d?.edits||[]).filter(e=>e&&e.field&&e.after!=null).slice(0,30).map(e=>({field:String(e.field).replace(/[{}]/g,'').trim(),before:String(e.before??''),after:String(e.after??''),why:String(e.why||''),st:''}));
    /* 빈 칸을 edits로 채우려 한 경우: 고칠 글이 없으니 문항 하나로 바꿔 [빈 칸에 넣기]로 */
    const cur=XM.it(XSEL);if(!items.length&&edits.length&&cur&&XM.isBlank(cur)){try{items.push(XA.mk(XA.fromEdits(cur,edits)));edits=[]}catch{}}
    edits=edits.slice(0,12);
-   X.chat.push({r:'a',t:String(d?.reply||(items.length||edits.length||figs.length?'':'(빈 답)')),items,edits,figs,on,at:Date.now()});
+   X.chat.push({r:'a',t:String(d?.reply||(items.length||edits.length||figs.length?'':'(빈 답)'))+(fgErr.length?`\n⚠ 그림 명세를 그리지 못했습니다: ${fgErr.join(' / ')}`:''),items,edits,figs,on,at:Date.now()});
    /* v28: AI가 그린 그림은 보낼 때 고른 문항에 바로 넣음(문항을 고르지 않았으면 [문항에 넣기] 단추로) */
-   const tg=X===XC&&XM.it(on);if(tg&&figs.length){let n=0;for(const f of figs)if(await XA.svgTo(tg.id,f.svg)){f._st='done';n++}if(n)msg(QC.label(tg)+'에 AI 그림 '+n+'장을 바로 넣었습니다 — 필요 없으면 그림 칸에서 지우세요.')}}
+   const tg=X===XC&&XM.it(on);if(tg&&figs.length){let n=0;for(const f of figs)if(await XA.svgTo(tg.id,f.svg,f.figm)){f._st='done';n++}if(n)msg(QC.label(tg)+'에 AI 그림 '+n+'장을 바로 넣었습니다 — 필요 없으면 그림 칸에서 지우세요.')}}
   catch(e){X.chat.push({r:'a',t:'⚠ '+e.message,err:true,at:Date.now()})}
   finally{XA.busy=false;if(X===XC){XM.save();XA.draw()}}},
  att:[],
@@ -6226,8 +6587,8 @@ JSON 하나만 출력하세요:
  svgUrl(v){return'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(v)},
  svgPng(v){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{let w=im.naturalWidth||600,h=im.naturalHeight||400;const m=/viewBox\s*=\s*["'][\d.\-]+[\s,]+[\d.\-]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i.exec(v);if(m&&(!im.naturalWidth||!/\swidth=/i.test(v.slice(0,v.indexOf('>'))))){w=+m[1];h=+m[2]}
    const k=Math.min(3,1600/Math.max(w,1)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(new Error('그림 변환 실패')),'image/png')};im.onerror=()=>no(new Error('AI가 그린 그림(SVG)을 읽지 못했습니다'));im.src=XA.svgUrl(v)})},
- async svgTo(id,v){try{const b=await XA.svgPng(v);await XM.imgAdd(id,[new File([b],'AI그림.png',{type:'image/png'})]);return true}catch(e){alert('그림을 넣지 못했습니다: '+e.message);return false}},
- async figAdd(mi,k){const f=XA.L()[mi]?.figs?.[k],it=XM.it(XSEL);if(!f||!it)return alert('그림을 넣을 문항을 왼쪽에서 고르세요.');await XA.svgTo(it.id,f.svg);f._st='done';XM.save();XA.draw();msg(QC.label(it)+'에 그림을 넣었습니다 — 크기는 그림 칸에서 고치세요.')},
+ async svgTo(id,v,meta){try{const b=await XA.svgPng(v);await XM.imgAdd(id,[new File([b],'AI그림.png',{type:'image/png'})],meta);return true}catch(e){alert('그림을 넣지 못했습니다: '+e.message);return false}},
+ async figAdd(mi,k){const f=XA.L()[mi]?.figs?.[k],it=XM.it(XSEL);if(!f||!it)return alert('그림을 넣을 문항을 왼쪽에서 고르세요.');await XA.svgTo(it.id,f.svg,f.figm);f._st='done';XM.save();XA.draw();msg(QC.label(it)+'에 그림을 넣었습니다 — 크기는 그림 칸에서 고치세요.')},
  /* 채팅칸에 붙여넣은 그림: 긴 변 1600px로 줄여 AI에 함께 보냄 */
  async attach(F){for(const f of F){try{const bm=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);XA.att.push(c.toDataURL('image/jpeg',.9))}catch{}}XA.att=XA.att.slice(-4);XA.drawAtt()},
  drawAtt(){const e=$('#xaatt');if(e)e.innerHTML=XA.att.map((u,k)=>`<span><img src="${u}" alt=""><button onclick="XA.att.splice(${k},1);XA.drawAtt()" title="빼기">✕</button></span>`).join('')+(XA.att.length?'<small>이 그림을 메시지와 함께 보냅니다</small>':'')},
@@ -6239,7 +6600,7 @@ JSON 하나만 출력하세요:
   d.ch=[...d.ch].map(x=>x||'');d.box=[...d.box].map(x=>x||'');d.subs=[...d.subs].map(x=>x||{});if(!d.box.length)delete d.box;return d},
  /* AI가 준 문항 → 앱 문항 */
  mk(d){const cv=s=>QC.conv('',String(s??'')),kind=d.kind==='sa'?'sa':'mc';let type=kind==='sa'?'sa':(['simple','box','dialog','data','exp'].includes(d.type)?d.type:'simple');
-  const it=XM.newItem(kind,type);it.stem=cv(d.stem);it.ask=cv(d.ask);/* v32: 자료 표 */it.tbl=XM.tblNorm(d.tbl);if(!it.tbl){const m=XM.tblFromStem(it.stem);if(m){it.stem=m.stem;it.tbl=m.tbl}}if(it.tbl&&kind==='mc'&&type==='simple')it.type=type='data';it.diff=['상','중','하'].includes(d.diff)?d.diff:'중';if(+d.pts>0)it.pts=+d.pts;it.why=String(d.why||'');if(/<svg[\s>]/i.test(String(d.svg||'')))it.svg=XA.clean(d.svg);
+  const it=XM.newItem(kind,type);it.stem=cv(d.stem);it.ask=cv(d.ask);/* v32: 자료 표 */it.tbl=XM.tblNorm(d.tbl);if(!it.tbl){const m=XM.tblFromStem(it.stem);if(m){it.stem=m.stem;it.tbl=m.tbl}}if(it.tbl&&kind==='mc'&&type==='simple')it.type=type='data';it.diff=['상','중','하'].includes(d.diff)?d.diff:'중';if(+d.pts>0)it.pts=+d.pts;it.why=String(d.why||'');{const fg=XFG.make(d.fig,d.svg,'');if(fg?.svg){it.svg=fg.svg;it.figm=fg.figm}}
   if(kind==='mc'){const ok=new Set([].concat(d.ok??[]).map(Number));
    if(type==='dialog'&&Array.isArray(d.dia)&&d.dia.length)it.dia=d.dia.slice(0,5).map((x,k)=>({who:String(x?.who||'ABCDE'[k]),t:cv(x?.t),ok:!!x?.ok}));
    else if(type!=='simple'&&Array.isArray(d.box)&&d.box.length)it.box=d.box.slice(0,4).map((x,k)=>({t:cv(String(x).replace(/^\s*[ㄱ-ㅎ]\s*[.)]\s*/,'')),ok:ok.has(k)}));
@@ -6252,15 +6613,15 @@ JSON 하나만 출력하세요:
  /* v22: 설계로 만든 빈 칸이 있으면 거기에(지금 고른 빈 칸 먼저), 없으면 끝에 새로 */
  slot(kind){const cur=XM.it(XSEL);return cur&&cur.kind===kind&&XM.isBlank(cur)?cur:XC.items.find(i=>i.kind===kind&&XM.isBlank(i))||null},
  tgt(kind){const s=XA.slot(kind);return s?`${QC.label(s)} 빈 칸에 넣기`:'새 문항으로 넣기'},
- fillIn(dst,src){const keep={id:dst.id,imgs:dst.imgs,std:dst.std,area:dst.area,by:dst.by,pts:dst.pts,tbl:dst.tbl,grpN:dst.grpN};const nw=JSON.parse(JSON.stringify(src));delete nw.why;delete nw._st;delete nw.svg;
+ fillIn(dst,src){const keep={id:dst.id,imgs:dst.imgs,std:dst.std,area:dst.area,by:dst.by,pts:dst.pts,tbl:dst.tbl,grpN:dst.grpN};const nw=JSON.parse(JSON.stringify(src));delete nw.why;delete nw._st;delete nw.svg;delete nw.figm;
   for(const k2 of Object.keys(dst))delete dst[k2];Object.assign(dst,nw,keep);if(!(+dst.pts>0)&&+src.pts>0)dst.pts=+src.pts;if(dst.kind==='sa'&&src.subs?.some(s=>+s.pts>0))dst.subs=JSON.parse(JSON.stringify(src.subs));delete dst._st},
  add(mi,k){const m=XA.L()[mi],src=m?.items?.[k];if(!src)return;const s=XA.slot(src.kind);let it;
-  if(s){XA.fillIn(s,src);it=s}else{it=JSON.parse(JSON.stringify(src));it.id=uid();delete it.why;delete it._st;delete it.svg;if(it.kind==='mc'){const n=XC.items.filter(i=>i.kind==='mc').length;XC.items.splice(n,0,it)}else XC.items.push(it)}
-  if(src.svg)XA.svgTo(it.id,src.svg);src._st='added';XSEL=it.id;if(it.kind==='mc')XM.redist();else{XM.save();XM.body()}XA.draw();msg(`${QC.label(it)}에 넣었습니다 — 가운데에서 확인하고 고치세요.`)},
+  if(s){XA.fillIn(s,src);it=s}else{it=JSON.parse(JSON.stringify(src));it.id=uid();delete it.why;delete it._st;delete it.svg;delete it.figm;if(it.kind==='mc'){const n=XC.items.filter(i=>i.kind==='mc').length;XC.items.splice(n,0,it)}else XC.items.push(it)}
+  if(src.svg)XA.svgTo(it.id,src.svg,src.figm);src._st='added';XSEL=it.id;if(it.kind==='mc')XM.redist();else{XM.save();XM.body()}XA.draw();msg(`${QC.label(it)}에 넣었습니다 — 가운데에서 확인하고 고치세요.`)},
  addAll(mi){const m=XA.L()[mi];(m?.items||[]).forEach((x,k)=>{if(!x._st)XA.add(mi,k)})},
  repl(mi,k){const m=XA.L()[mi],src=m?.items?.[k],cur=XM.it(XSEL);if(!src||!cur)return;if(src.kind!==cur.kind)return alert('지금 문항과 종류(객관식/서술형)가 달라 덮어쓸 수 없습니다. 새 문항으로 넣으세요.');
   if(!XM.isBlank(cur)&&!confirm(`지금 문항(${QC.label(cur)})의 내용을 이 제안으로 바꿀까요? 그림·성취기준·배점은 그대로 둡니다.`))return;
-  XA.fillIn(cur,src);if(src.svg)XA.svgTo(cur.id,src.svg);src._st='repl';if(cur.kind==='mc')XM.redist();else{XM.save();XM.body()}XA.draw();msg('지금 문항을 바꿨습니다.')},
+  XA.fillIn(cur,src);if(src.svg)XA.svgTo(cur.id,src.svg,src.figm);src._st='repl';if(cur.kind==='mc')XM.redist();else{XM.save();XM.body()}XA.draw();msg('지금 문항을 바꿨습니다.')},
  edit(mi,k){const m=XA.L()[mi],e=m?.edits?.[k],it=XM.it(m?.on||XSEL);if(!e||!it)return alert('그 문항을 찾지 못했습니다.');const v=QC.newVal(it,e);
   if(v==null)return alert('그 칸에서 바꿀 글을 찾지 못했습니다(그 사이 글이 바뀌었을 수 있습니다). 고친 글을 직접 옮겨 넣으세요.');
   e.prev=e.field==='ans'?it.ans:String(XM.get(it,e.field)??'');if(e.field==='ans')it.ans=v;else XM.put(it,e.field,v);e.st='done';XM.autoCombo(it);XSEL=it.id;XM.save();XM.body();XA.draw()},
@@ -6271,8 +6632,8 @@ JSON 하나만 출력하세요:
   e.innerHTML=(L.length?'':`<div class="xa-empty"><b>문항 개발을 AI와 대화로 하세요.</b><br>지금 보고 있는 문항과 시험 정보를 AI가 함께 봅니다. 아래 단추를 누르거나 원하는 것을 쓰세요.<br><br>예) "에너지 전환 성취기준으로 객관식 3문항 만들어 줘"<br>예) 한글에서 복사한 문제를 붙여넣고 "문항으로 넣어 줘"</div>`)+
    L.map((m,i)=>m.r==='u'?`<div class="xa-m u">${m.nimg?`<small>🖼 그림 ${m.nimg}장</small><br>`:''}${esc(m.t).replace(/\n/g,'<br>')}</div>`:`<div class="xa-m a${m.err?' err':''}">${esc(m.t).replace(/\n/g,'<br>')}
     ${(m.edits||[]).length?`<div class="xa-ed"><div class="f"><b>수정 제안 ${m.edits.length}곳</b>${XM.it(m.on)?` <small>(${esc(QC.label(XM.it(m.on)))})</small>`:''}<span class="xsp"></span>${m.edits.some(x=>!x.st)?b('모두 적용',`XA.editAll(${i})`,'vio'):''}</div>${m.edits.map((x,k)=>`<div class="xa-e${x.st?' done':''}"><small>${esc(XM.it(m.on)?QC.fname(XM.it(m.on),x.field):x.field)}${x.why?' — '+esc(x.why):''}</small>${x.before?`<del>${esc(x.before)}</del>`:''}<ins>${esc(x.after)}</ins>${x.st?b('↶ 되돌리기',`XA.undo(${i},${k})`):b('적용',`XA.edit(${i},${k})`)}</div>`).join('')}</div>`:''}
-    ${(m.items||[]).map((x,k)=>`<div class="xa-it${x._st?' done':''}"><div class="f"><b>제안 문항 ${k+1}</b><small>${x.kind==='sa'?'서술형':(XT.find(t=>t[0]===x.type)||[,''])[1]} · ${esc(x.diff||'')}</small><span class="xsp"></span>${x._st?`<small>${x._st==='added'?'✔ 넣음':'✔ 바꿈'}</small>`:b('➕ '+XA.tgt(x.kind),`XA.add(${i},${k})`,'vio')+(XM.it(XSEL)&&XM.it(XSEL).kind===x.kind&&XA.slot(x.kind)!==XM.it(XSEL)?b(`지금 문항(${esc(QC.label(XM.it(XSEL)))})에 덮어쓰기`,`XA.repl(${i},${k})`):'')}</div><div class="xa-pv">${XA.pv(x)}${x.svg?`<img class="xa-fig" src="${XA.svgUrl(x.svg)}" alt="">`:''}</div>${x.why?`<small class="hint">${esc(x.why)}</small>`:''}</div>`).join('')}
-    ${(m.figs||[]).map((f,k)=>`<div class="xa-it${f._st?' done':''}"><div class="f"><b>그림 ${k+1}</b><small>${esc(f.cap)}</small><span class="xsp"></span>${f._st?'<small>✔ 문항에 넣음</small>':b('🖼 '+(XM.it(XSEL)?QC.label(XM.it(XSEL))+'에 넣기':'문항에 넣기'),`XA.figAdd(${i},${k})`,'vio')}</div><img class="xa-fig" src="${XA.svgUrl(f.svg)}" alt=""></div>`).join('')}
+    ${(m.items||[]).map((x,k)=>`<div class="xa-it${x._st?' done':''}"><div class="f"><b>제안 문항 ${k+1}</b><small>${x.kind==='sa'?'서술형':(XT.find(t=>t[0]===x.type)||[,''])[1]} · ${esc(x.diff||'')}</small><span class="xsp"></span>${x._st?`<small>${x._st==='added'?'✔ 넣음':'✔ 바꿈'}</small>`:b('➕ '+XA.tgt(x.kind),`XA.add(${i},${k})`,'vio')+(XM.it(XSEL)&&XM.it(XSEL).kind===x.kind&&XA.slot(x.kind)!==XM.it(XSEL)?b(`지금 문항(${esc(QC.label(XM.it(XSEL)))})에 덮어쓰기`,`XA.repl(${i},${k})`):'')}</div><div class="xa-pv">${XA.pv(x)}${x.svg?`${XFG.badge(x.figm)}<img class="xa-fig" src="${XA.svgUrl(x.svg)}" alt="">${XFG.factsHtml(x.figm)}`:''}</div>${x.why?`<small class="hint">${esc(x.why)}</small>`:''}</div>`).join('')}
+    ${(m.figs||[]).map((f,k)=>`<div class="xa-it${f._st?' done':''}"><div class="f"><b>그림 ${k+1}</b><small>${esc(f.cap)}</small><span class="xsp"></span>${f._st?'<small>✔ 문항에 넣음</small>':b('🖼 '+(XM.it(XSEL)?QC.label(XM.it(XSEL))+'에 넣기':'문항에 넣기'),`XA.figAdd(${i},${k})`,'vio')}</div>${XFG.badge(f.figm)}<img class="xa-fig" src="${XA.svgUrl(f.svg)}" alt="">${XFG.factsHtml(f.figm)}</div>`).join('')}
     ${(m.items||[]).filter(x=>!x._st).length>1?`<div class="f">${b('➕ 제안 문항 모두 넣기',`XA.addAll(${i})`,'vio')}</div>`:''}</div>`).join('')+
    (XA.busy?'<div class="xa-m a">⏳ 생각하는 중…</div>':'');
   e.scrollTop=e.scrollHeight;const s=$('#xasend');if(s)s.disabled=XA.busy;const n=$('#xam');if(n)n.textContent=XA.mname()}
