@@ -46,7 +46,7 @@ function findCli(n){const env=process.env[n.toUpperCase()+'_CMD'];if(env&&(fs.ex
   try{const o=execSync('where '+n,{windowsHide:true,stdio:['ignore','pipe','ignore'],timeout:1500}).toString().split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const pick=o.find(x=>/\.exe$/i.test(x))||o.find(x=>/\.cmd$/i.test(x))||o[0];if(pick)return pick}catch{}
   return null}
  return has(n)?n:(fs.existsSync(path.join(os.homedir(),'.local','bin',n))?path.join(os.homedir(),'.local','bin',n):null)}
-const VER='28';let CLIP={},HAS={},HAST=0;
+const VER='29';let CLIP={},HAS={},HAST=0;
 const recheck=(force)=>{if(force||Date.now()-HAST>(KINDS.some(k=>HAS[k])?60000:15000)){/* v23: 못 찾았을 때도 15초는 기억(where·reg 조회가 프로그램을 잠깐 멈추게 해서 다른 요청이 늦어졌음) */CLIP={};HAS={};for(const k of KINDS){CLIP[k]=findCli(k);HAS[k]=!!CLIP[k]}HAST=Date.now()}};recheck(true);/* 중계를 켠 뒤 CLI를 설치해도 알아챔 */
 const models=()=>{recheck();return[...(HAS.claude?['claude-cli/sonnet','claude-cli/opus','claude-cli/haiku']:[]),...(HAS.gemini?['gemini-cli/gemini-2.5-pro','gemini-cli/gemini-2.5-flash']:[]),...(HAS.codex?['codex-cli/default']:[]),...(HAS.agy?['agy-cli/default',...agyModels()]:[])]};
 /* v28: Antigravity CLI 모델 목록 — 'agy models' 출력에서 모델 이름(gemini-…·claude-… 등)만 골라 10분 기억. 못 읽으면 기본 모델만 */
@@ -153,6 +153,10 @@ function winWindow(title,inner){return new Promise(ok=>{const p=spawn(process.en
 const psEnc=s=>`powershell -NoProfile -ExecutionPolicy Bypass -EncodedCommand ${Buffer.from(s,'utf16le').toString('base64')}`;
 function refreshPath(){if(!WIN)return;try{const o=execSync(`powershell -NoProfile -Command "[Environment]::GetEnvironmentVariable('Path','Machine')+';'+[Environment]::GetEnvironmentVariable('Path','User')"`,{windowsHide:true,stdio:['ignore','pipe','ignore']}).toString().trim();const all=[...new Set([...(process.env.PATH||'').split(';'),...o.split(';')].filter(Boolean))].join(';');process.env.PATH=all;process.env.Path=all}catch{}fixPath()}
 async function probeCli(n){try{const r=await Promise.race([chat({model:PROBE[n],messages:[{role:'user',content:'연결 확인입니다. OK 두 글자만 답하세요.'}]}),new Promise((_,no)=>setTimeout(()=>no(new Error('시험 질문이 2분 안에 끝나지 않았습니다')),120000))]);return{ok:/ok/i.test(r.text),text:String(r.text).slice(0,80)}}catch(e){return{ok:false,err:e.message}}}
+/* v29: 채팅 중 '로그인 안 됨'을 알아보는 좁은 규칙(needLogin은 넓어서 시험 질문용) */
+const NOLOGIN=/not logged in|please run \/login|login required|invalid api key|oauth token has expired|token (has )?expired|authentication_error|not authenticated|please log ?in/i;
+/* v29: 로그인 흔적 — Windows의 Claude Code는 로그인하면 사용자 폴더 .claude\.credentials.json에 저장. 없으면 '로그인 필요'로 보여 줌(있어도 만료일 수 있어 채팅 오류로도 확인) */
+const loginHint=()=>{if(!WIN)return{};const cd=process.env.CLAUDE_CONFIG_DIR||path.join(os.homedir(),'.claude');return{claude:!!(process.env.ANTHROPIC_API_KEY||process.env.CLAUDE_CODE_OAUTH_TOKEN)||fs.existsSync(path.join(cd,'.credentials.json'))}};
 const needLogin=m=>/login|log in|auth|api key|credential|unauthori|401|403|인증|로그인|oauth|token/i.test(m||'');
 async function cliConnect(n){const S=SET[n],st=(step,msg)=>{S.step=step;S.msg=msg;console.log(`[연결 ${n}] ${step} ${msg}`)};
  try{recheck(true);
@@ -163,7 +167,7 @@ async function cliConnect(n){const S=SET[n],st=(step,msg)=>{S.step=step;S.msg=ms
   st('test','시험 질문을 보내 연결을 확인하는 중…');let r=await probeCli(n);
   if(!r.ok){if(!WIN)return st('fail',`시험 질문 실패: ${r.err||r.text}. 터미널에서 ${n}를 실행해 로그인한 뒤 다시 누르세요.`);
    st('login',`로그인 창이 열렸습니다. 브라우저에서 로그인하고, 끝나면 그 창을 닫으세요.${r.err&&!needLogin(r.err)?' (시험 질문 오류: '+r.err.slice(0,120)+')':''}`);
-   const exe=CLIP[n],msg={claude:'Claude Code 로그인: 처음이면 화면 테마를 고르고, 로그인 방법에서 Claude 계정(구독)을 고르면 브라우저가 열립니다. 로그인이 끝나면 /exit 를 입력하거나 이 창을 닫으세요.',gemini:'Gemini CLI 로그인: 2026년 6월부터 개인 Google 계정·Google AI Pro로는 로그인할 수 없습니다(Google이 Antigravity로 옮김). 개인 계정이면 이 창을 닫고 Google Antigravity를 연결하세요. 유료 Gemini API 키가 있으면 Use Gemini API Key를 고르세요. 끝나면 /quit 를 입력하거나 이 창을 닫으세요.',codex:'Codex 로그인: 브라우저가 열리면 ChatGPT 계정으로 로그인하세요. 끝나면 이 창은 저절로 닫힙니다.',agy:'Antigravity 로그인: 브라우저가 열리면 Google 계정으로 로그인하세요. 로그인이 끝나면 /quit 를 입력하거나 이 창을 닫으세요.'}[n];
+   const exe=CLIP[n],msg={claude:'Claude Code 로그인: 처음이면 화면 테마를 고르고, 로그인 방법에서 Claude 계정(구독)을 고르면 브라우저가 열립니다. 로그인 화면 없이 입력 칸이 바로 나오면 /login 을 입력하세요. 로그인이 끝나면 /exit 를 입력하거나 이 창을 닫으세요.',gemini:'Gemini CLI 로그인: 2026년 6월부터 개인 Google 계정·Google AI Pro로는 로그인할 수 없습니다(Google이 Antigravity로 옮김). 개인 계정이면 이 창을 닫고 Google Antigravity를 연결하세요. 유료 Gemini API 키가 있으면 Use Gemini API Key를 고르세요. 끝나면 /quit 를 입력하거나 이 창을 닫으세요.',codex:'Codex 로그인: 브라우저가 열리면 ChatGPT 계정으로 로그인하세요. 끝나면 이 창은 저절로 닫힙니다.',agy:'Antigravity 로그인: 브라우저가 열리면 Google 계정으로 로그인하세요. 로그인이 끝나면 /quit 를 입력하거나 이 창을 닫으세요.'}[n];
    const lf=path.join(D,`login-${n}.cmd`);fs.writeFileSync(lf,['@echo off','chcp 65001 >nul',`title ${NAME[n]} 로그인`,'echo.',`echo  ${msg.replace(/[&|<>^()]/g,'')}`,'echo.','cd /d "%USERPROFILE%"',n==='codex'?`"${exe}" login`:`"${exe}"`,''].join('\r\n'));
    await winOpen(`${NAME[n]} 로그인`,lf);/* v24: 경로에 띄어쓰기·한글이 있어도 되게 인자 배열로 */
    st('test','로그인 뒤 시험 질문을 다시 보내는 중…');r=await probeCli(n)}
@@ -183,7 +187,7 @@ http.createServer((req,res)=>{
  const url=req.url.replace(/\?.*$/,'').replace(/\/+$/,'');
  /* v21: 신원 확인 — 켜질 때 이미 8787을 쓰는 프로그램이 진짜 이 프로그램인지(암호를 아는지) 암호를 보내지 않고 확인 */
  if(req.method==='GET'&&url==='/whoami'){const n=String(new URLSearchParams(req.url.split('?')[1]||'').get('n')||'');if(!/^[a-f0-9]{32}$/.test(n))return err(res,400,'n');return send(res,200,{app:'eval-ai-cli-bridge',ver:VER,proof:proof(n)})}
- if(req.method==='GET'&&(url===''||url==='/')){const m=models();return send(res,200,{ok:true,app:'eval-ai-cli-bridge',ver:VER,cli:{...HAS,claudePath:auth===TOKEN?CLIP.claude||'':undefined},ready:m.length>0,paired:auth===TOKEN})}
+ if(req.method==='GET'&&(url===''||url==='/')){const m=models();return send(res,200,{ok:true,app:'eval-ai-cli-bridge',ver:VER,cli:{...HAS,claudePath:auth===TOKEN?CLIP.claude||'':undefined},login:auth===TOKEN?loginHint():undefined,ready:m.length>0,paired:auth===TOKEN})}
  /* v21: 짝짓기(/pair)·주소 처리기 허락(/approve)은 뺌 — 앱 화면이 암호를 직접 받으므로 필요 없고, 다른 웹사이트가 암호를 얻는 통로가 될 수 있었음 */
  if(auth!==TOKEN)return err(res,401,'중계 암호가 맞지 않습니다. 앱 설정의 API 키 칸에 중계 창에 나온 암호를 넣으세요.');
  if(req.method==='POST'&&url==='/setcli'){let b='';req.on('data',d=>b+=d);req.on('end',()=>{let j={};try{j=JSON.parse(b)}catch{}const n=KINDS.includes(j.name)?j.name:'claude',p=String(j.path||'').trim().replace(/^"|"$/g,'');
@@ -203,7 +207,7 @@ http.createServer((req,res)=>{
   req.on('end',async()=>{let body;try{body=JSON.parse(b)}catch{return err(res,400,'JSON 아님')}
    await slot();const t0=Date.now();try{const r=await chat(body);console.log(`[${new Date().toLocaleTimeString()}] ${body.model} ${((Date.now()-t0)/1000).toFixed(1)}초 · 대기 ${Q.length}`);
     send(res,200,{id:'cli-'+Date.now(),object:'chat.completion',model:body.model,choices:[{index:0,message:{role:'assistant',content:r.text},finish_reason:'stop'}],usage:{...r.usage,total_tokens:r.usage.prompt_tokens+r.usage.completion_tokens}})}
-   catch(e){console.log('오류: '+e.message);err(res,e.code||500,e.message)}finally{free()}});return}
+   catch(e){console.log('오류: '+e.message);/* v29: 로그인 안 됨은 다시 시도해도 같으므로 500(앱이 다섯 번 다시 시도) 대신 403 + 표시 */const k=String(body.model||'').split('-cli')[0];if(!e.code&&NOLOGIN.test(e.message)&&KINDS.includes(k))return err(res,403,`[로그인 필요:${k}] ${NAME[k]}에 로그인되어 있지 않습니다 — ${e.message.slice(0,160)}`);err(res,e.code||500,e.message)}finally{free()}});return}
  err(res,404,'없는 주소')}).listen(PORT,'127.0.0.1',()=>{
  console.log('──────────────────────────────────────────────');
  console.log(` 통합 평가 도우미 CLI 중계(v${VER})가 켜졌습니다. ${new Date().toLocaleString()}`);
