@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>통합 평가 도우미</title>
-<meta name="evalai-ver" content="41.0">
+<meta name="evalai-ver" content="42.0">
 <!-- v24 보안: 외부 라이브러리는 무결성 값(integrity)이 맞을 때만 실행, CSP로 허용한 곳에만 연결 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://api.anthropic.com https://generativelanguage.googleapis.com https://*.apigw.ntruss.com https://*.apigw.fin-ntruss.com https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css" integrity="sha384-STKhRt1NV3HXjdmg+AShIj4xPalD60MD7yH6ukZ6j92lz4b5f/7O/FB+LFVBipAU" crossorigin="anonymous">
@@ -181,7 +181,7 @@ ins{background:#bbf7d0;text-decoration:none}del{background:#fecaca;color:#7f1d1d
 .wsc b{font-size:17px}.wsc small{color:var(--mut);font-size:13px;grid-column:1}.wsc .wa{grid-row:1/span 2;grid-column:2;display:flex;gap:4px}.wsc .wa button{border:1px solid var(--line2);background:#fff;border-radius:6px;padding:2px 7px;cursor:pointer;font-size:13px}.wsc .wa button:hover{background:#f1f5f9}
 .hme{color:var(--mut);font-size:14px;padding:12px;border:1px dashed var(--line2);border-radius:10px;text-align:center}
 .er>div.rbe{display:grid}.er>div.rbq{display:grid;gap:4px;background:#f8fafc;border:1px dashed var(--line2);border-radius:8px;padding:8px}.rbe{border:1px solid #ddd6fe;background:#faf5ff;border-radius:8px;padding:6px 8px;display:grid;gap:6px}.rbe small{color:var(--mut)}.rbel{background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 7px;display:grid;gap:4px}.rblv{display:grid;grid-template-columns:90px 70px auto minmax(0,1fr) auto;gap:4px;align-items:center;font-size:14px}.rblv textarea{min-height:32px;width:100%}.elg.rub .el{grid-template-columns:minmax(90px,170px) minmax(0,1fr) auto auto}.elg.rub .el>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.elg.rub .eb{flex-wrap:wrap;justify-content:flex-end}.elg.rub .eb button{width:auto;padding:0 6px;font-weight:600}@media(max-width:700px){.rblv{grid-template-columns:70px 60px auto 1fr auto}.elg.rub .el{grid-template-columns:1fr auto}.elg.rub .ew{grid-column:1/-1}}
-.pgs{border-top:1px solid var(--line);padding:8px 6px;display:grid;gap:6px}.pgs.w{background:#fffbeb}.pgs.sk{background:#f8fafc}.rblv input.need{border:2px solid var(--red);background:#fef2f2}.pgs.sk.bk{border:1px dashed #f59e0b;background:#fffbeb}.pgs.sk.bk b{color:#92400e}.pgs .h{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:15px}.pgs .h small{color:var(--mut)}.pgl{display:flex;flex-wrap:wrap;gap:8px}.pgi{border:1px solid var(--line2);border-radius:8px;padding:4px;background:#fff;display:grid;gap:3px;justify-items:center;font-size:12px;width:150px}.pgi img{height:170px;max-width:140px;object-fit:contain;cursor:zoom-in;border:1px solid var(--line)}.pgi.bad{border-color:#f59e0b;box-shadow:0 0 0 2px #fde68a}.pgi small{color:var(--mut)}.pgi .bb{display:flex;flex-wrap:wrap;gap:2px;justify-content:center}.pgi .bb button{font-size:12px;padding:1px 5px;border:1px solid var(--line2);border-radius:5px;background:#f8fafc;cursor:pointer}.pgi .bb button:hover{background:#e2e8f0}.pgw{font-size:13px;color:#9a3412;font-weight:600}
+.pgs{border-top:1px solid var(--line);padding:8px 6px;display:grid;gap:6px}.pgi[draggable=true]{cursor:grab}.pgi.drag{opacity:.35}.pgi.dropL{box-shadow:-4px 0 0 #2563eb}.pgi.dropR{box-shadow:4px 0 0 #2563eb}.pgi.dropOn{outline:3px solid #2563eb;outline-offset:-3px}.pgl.dropEnd{outline:2px dashed #2563eb;outline-offset:2px}.pgs.w{background:#fffbeb}.pgs.sk{background:#f8fafc}.rblv input.need{border:2px solid var(--red);background:#fef2f2}.pgs.sk.bk{border:1px dashed #f59e0b;background:#fffbeb}.pgs.sk.bk b{color:#92400e}.pgs .h{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:15px}.pgs .h small{color:var(--mut)}.pgl{display:flex;flex-wrap:wrap;gap:8px}.pgi{border:1px solid var(--line2);border-radius:8px;padding:4px;background:#fff;display:grid;gap:3px;justify-items:center;font-size:12px;width:150px}.pgi img{height:170px;max-width:140px;object-fit:contain;cursor:zoom-in;border:1px solid var(--line)}.pgi.bad{border-color:#f59e0b;box-shadow:0 0 0 2px #fde68a}.pgi small{color:var(--mut)}.pgi .bb{display:flex;flex-wrap:wrap;gap:2px;justify-content:center}.pgi .bb button{font-size:12px;padding:1px 5px;border:1px solid var(--line2);border-radius:5px;background:#f8fafc;cursor:pointer}.pgi .bb button:hover{background:#e2e8f0}.pgw{font-size:13px;color:#9a3412;font-weight:600}
 #amd{width:min(640px,94vw)}.aml{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:7px 0;font-size:16px}.aml span{flex:1}
 .tagl{margin-top:4px;font-size:14px;color:var(--mut)}
 .tagp{margin-top:8px;border-top:1px dashed #fcd34d;padding-top:6px;display:grid;gap:6px}
@@ -622,7 +622,7 @@ body.spc #autoPanel{margin-top:6px}
 <dialog id="cvd" style="width:min(860px,95vw)"><h3 style="margin:0 0 6px">📜 클로바 OCR 중계 (구글 Apps Script)</h3><ol class="hint" style="line-height:1.8"><li><a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> → <b>새 프로젝트</b> → 아래 코드를 전부 붙여넣고 저장</li><li><b>배포 → 새 배포</b> → 유형 <b>웹 앱</b>, 실행 사용자 <b>나</b>, 액세스 권한 <b>모든 사용자</b> → 배포(처음에는 권한 승인)</li><li>나온 <b>웹 앱 URL(…/exec)</b>을 설정의 "Apps Script 웹앱 URL"에 붙여넣고 <b>🔌 연결 테스트</b></li></ol><p class="hint">키는 중계에 저장되지 않고 앱이 요청마다 보냅니다. 중계는 클로바 OCR 주소(…apigw.ntruss.com)로만 전달합니다. 코드를 고치면 "배포 관리 → 새 버전"으로 다시 배포해야 반영됩니다.</p><textarea id="cvct" readonly style="width:100%;min-height:260px;font:13px ui-monospace,monospace" onclick="this.select()"></textarea><p class="f"><span style="flex:1"></span><button class="btn" onclick="cvCopy()">📋 코드 복사</button><button class="btn ghost" onclick="$('#cvd').close()">닫기</button></p></dialog>
 <dialog id="rbp" style="width:min(860px,95vw)"><h3 style="margin:0 0 6px">📋 루브릭 표 붙여넣기</h3><p class="hint">엑셀·한셀·한글에서 채점기준표를 복사해 붙여넣으세요. 수준 이름(상·중·하, A·B·C, 5단계 등)과 개수는 자유입니다. 잘못 읽으면 아래 <b>표 모양·열 의미</b>를 직접 고르세요. 점수가 없는 표는 점수 칸이 비어서 들어가니 편집 창에서 입력하세요.<br>① 가로형: 첫 줄 <b>평가 요소 | 상(5점) | 중(3점) | 하(1점)</b>, 다음 줄부터 <b>요소 이름 | 수준별 기준</b><br>② 세로형: <b>평가 요소 | 수준 | 점수 | 기준</b> (요소 칸이 비어 있으면 위 요소로 봅니다)</p><textarea id="rbpt" style="width:100%;min-height:170px;margin-top:6px" oninput="RBM=null;rubPrev()" placeholder="여기에 붙여넣기 (Ctrl+V)"></textarea><div id="rbpm" class="f" style="flex-wrap:wrap;gap:6px;margin:6px 0"></div><div id="rbpv" style="max-height:32vh;overflow:auto;font-size:14px"></div><p class="f"><span style="flex:1"></span><button class="btn ghost" onclick="$('#rbp').close()">취소</button><button class="btn vio" onclick="rubPasteApply()">✅ 이 루브릭으로 바꾸기 (편집 창에서 확인·수정)</button></p></dialog>
 <dialog id="pgd" style="width:min(1200px,97vw)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">📑 학생별 쪽 묶음 확인</h3><button class="btn ghost sm" onclick="$('#pgd').close()">닫기</button></div>
- <p style="margin:4px 0;color:var(--mut);font-size:14px">◀ ▶ 쪽 순서 바꾸기 · ⤴ ⤵ 앞·다음 학생으로 옮기기 · ✂ 여기서 나누기 · 🔗 합치기 · 🗑 쪽 지우기. 고친 학생은 캡처를 다시 자르고, 이미 전사한 답은 "영역 바뀜"으로 표시되어 ④ 전사 때 다시 읽습니다.</p>
+ <p style="margin:4px 0;color:var(--mut);font-size:14px">✋ 쪽 그림을 끌어다 놓아 순서를 바꾸거나 다른 학생에게 옮길 수 있습니다(📭 자리 위에 놓으면 그 자리를 채움, 제외 쪽도 끌어올 수 있음) · ◀ ▶ 쪽 순서 바꾸기 · ⤴ ⤵ 앞·다음 학생으로 옮기기 · ✂ 여기서 나누기 · 🔗 합치기 · 🗑 쪽 지우기. 고친 학생은 캡처를 다시 자르고, 이미 전사한 답은 "영역 바뀜"으로 표시되어 ④ 전사 때 다시 읽습니다.</p>
  <div id="pgh" class="f" style="margin:6px 0;font-size:14px"></div><div id="pgb" style="max-height:68vh;overflow:auto"></div></dialog>
 <dialog id="nmd" style="width:min(760px,95vw)"><h3 style="margin:0 0 6px">👥 학생 명렬 <small style="font-weight:400;color:var(--mut)">(학번·이름을 화면에서만 보여 줌 · AI로 보내지 않음)</small></h3><div id="nmdb"></div><p class="f" style="margin-top:10px"><span style="flex:1"></span><button class="btn ghost" onclick="$('#nmd').close()">닫기</button></p></dialog>
 <dialog id="pfd" style="width:min(1180px,96vw)"><h3 style="margin:0 0 6px">🗂 활동지 양식 — 쪽·개인정보 가림 <small style="font-weight:400;color:var(--mut)">(한 번 정하면 이 수행평가의 모든 학생에 그대로 씁니다)</small></h3><div id="pfdb"></div><p class="f" style="margin-top:10px"><span style="flex:1"></span><button class="btn ghost" onclick="$('#pfd').close()">취소</button><button class="btn" onclick="go(()=>PF.edSave())">💾 저장</button></p></dialog>
@@ -1211,16 +1211,17 @@ async function upPagesMulti(fs){const sc=+$('#scale').value||2,N=S.pps??1,G=S.gr
   if(PFA){const R=await PF.align(A,G=='seq'?'seq':'stu',N);
    if(R){for(const it of R.drops){const bl=(it.ink??1)<PF.blankT(A.map(a=>a.ink));if(bl)BK++;else XTR++;out.push({o:it.o,p:{...it.rec,cls:it.cls,skip:true,layout:null,res:{},grp:1,...(bl?{blank:{ink:it.ink,why:'back'}}:{})}})}
     for(const g of R.G){const f=g.find(Boolean),L=[];let m=0;for(let k=0;k<N;k++){if(g[k])L.push(g[k].rec);else{L.push(await PF.absRec(f.rec.w,f.rec.h,k+1));if(S.sheet.use.includes(k+1)){m++;ABP++}}}if(m)ABN++;
-     const p={cls:f.cls,skip:false,layout:null,res:{},grp:1};setPgs(p,L);out.push({o:f.o,p})}continue}
+     const p={cls:f.cls,skip:false,layout:null,res:{},grp:1};setPgs(p,L);out.push({o:Math.min(...g.filter(Boolean).map(x=>x.o)),p})}continue}
    ALF++}
   const step=G=='seq'&&!A[0].one?N:A.length;
   for(let k=0;k<A.length;k+=step){const g=A.slice(k,k+step),p={cls:g[0].cls,skip:false,layout:null,res:{},grp:1};setPgs(p,g.map(x=>x.rec));out.push({o:g[0].o,p})}}
  out.sort((a,b)=>a.o-b.o);let n=0;
  for(const{p}of out){S.pages.push(p);if(!p.skip){n++;if(layout(p)){msg(`답안 캡처 중… ${n}명`);await crop(p)}}}
+ const RE=PFA?PF.reMark():0;
  if(C.length)S.cur=C.length==1?C[0]:'';render();await save();
  const P=out.map(x=>x.p).filter(p=>!p.skip),D={};P.forEach(p=>D[pgN(p)]=(D[pgN(p)]||0)+1);
  const dist=Object.entries(D).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k}쪽 ${v}명`).join(', '),odd=N>=2?P.filter(p=>pgN(p)!==N).length:Object.keys(D).length>1?P.length-Math.max(...Object.values(D)):0;
- msg(`답안지 ${items.length}쪽을 학생 ${P.length}명으로 묶었습니다 (${dist}${SK.length?` · 제외 ${SK.length}쪽`:''}${PFA&&!ALF?` · 쪽 모양으로 자리 맞춤${ABN?` · 📭 차시(쪽) 미제출 ${ABN}명(${ABP}쪽)`:''}${BK?` · 빈 뒷면 ${BK}쪽 뺌`:''}${XTR?` · ⚠ 자리를 못 찾은 쪽 ${XTR}쪽`:''}`:''}${ALF?` · ⚠ 쪽 모양이 잘 구별되지 않아 ${N}쪽씩 묶음`:''}). 📑 쪽 묶음 확인에서 순서·누락을 확인하세요.`);
+ msg(`답안지 ${items.length}쪽을 학생 ${P.length}명으로 묶었습니다 (${dist}${SK.length?` · 제외 ${SK.length}쪽`:''}${PFA&&!ALF?` · 쪽 모양으로 자리 맞춤${ABN?` · 📭 쪽이 빠진 학생 ${ABN}명(${ABP}쪽${RE?`, 그중 한 쪽만 빠진 ${RE}명은 ⏳ 결시·재응시`:''})`:''}${BK?` · 빈 뒷면 ${BK}쪽 뺌`:''}${XTR?` · ⚠ 자리를 못 찾은 쪽 ${XTR}쪽`:''}`:''}${ALF?` · ⚠ 쪽 모양이 잘 구별되지 않아 ${N}쪽씩 묶음`:''}). 📑 쪽 묶음 확인에서 순서·누락을 확인하세요.`);
  PF.lastAbs=ABN;if(PFA&&!ALF){PF.lastOdd=odd+XTR;if(!PF.lastOdd)return}/* 자리 맞춤이 끝났으면 알림 창 없이 바로 채점(빠진 쪽은 📭로 채워 채점·알림) */
  else PF.lastOdd=odd;if(pfOn()&&!odd&&!BK&&!SK.length)return;/* v25 수행평가: 문제가 없으면 알림 창 없이 바로 채점으로 */
  setTimeout(()=>{alert(`답안지 ${items.length}쪽 → 학생 ${P.length}명 (${dist})${SK.length?`\n설정의 "제외할 쪽"에 따라 ${SK.length}쪽 제외`:''}${BK?`\n\n🧻 빈 쪽 ${BK}쪽을 뺐습니다${BKB?` (양면 스캔 뒷면 ${BKB}쪽${DUPS.length?` — ${N}쪽 답안지를 양면으로 스캔한 것으로 보고 ${N+1}쪽마다 묶음`:''})`:''}. 필기가 흐린 쪽이 빠졌을 수 있으니 📑 쪽 묶음 확인에서 "빈 쪽으로 제거됨"을 보고, 필요하면 복원하세요.`:''}${odd?`\n\n⚠ 쪽수가 다른 학생 ${odd}명 — 빠진 쪽이나 섞인 쪽이 있을 수 있습니다.`:''}${XTR?`\n\n⚠ 양식의 어느 쪽인지 찾지 못한 쪽 ${XTR}쪽을 제외 쪽으로 두었습니다. 다른 활동지가 섞였는지 확인하세요.`:''}\n\n3단계의 "📑 쪽 묶음 확인"에서 학생별 쪽 순서·누락을 확인하고 고칠 수 있습니다.`);if(odd||BK||XTR){PGW=false;pgOpen()}},50)}
@@ -1231,7 +1232,7 @@ function tg(i){const p=S.pages[i];p.skip=!p.skip;if(!p.skip&&p.blank){p.blank=nu
 const expN=c=>{if(S.pps>1)return S.pps;const M={};for(const p of S.pages)if(!p.skip&&clsOf(p)===c)M[pgN(p)]=(M[pgN(p)]||0)+1;const A=Object.entries(M).sort((a,b)=>b[1]-a[1]);return A.length?+A[0][0]:1};
 let ORD=new WeakMap(),PGI=null,PGW=false;const SIG=new Map();
 function pgIssues(i){const p=S.pages[i],W=[];if(!p||p.skip)return W;const n=pgN(p),e=expN(clsOf(p));
- if(n<e)W.push(`쪽 부족 (${n}/${e}쪽)`);if(pfOn()){const A=PF.absOf(p).filter(k=>S.sheet.use.includes(k));if(A.length)W.push(`📭 ${A.join('·')}쪽 미제출(차시) — 그 쪽 요소는 최저 수준으로 채점`)}if(n>e)W.push(`쪽이 많음 (${n}/${e}쪽) — 다른 학생 쪽이 섞였을 수 있음${S.pps>1&&rgNeed()?' (쪽수를 바꿨다면 위의 ↻ 다시 묶기)':''}`);
+ if(n<e)W.push(`쪽 부족 (${n}/${e}쪽)`);if(pfOn()){const A=PF.absOf(p).filter(k=>S.sheet.use.includes(k));if(A.length)W.push(p.absMode==='wait'?`⏳ ${A.join('·')}쪽 결시·재응시 — 그 쪽을 받으면 끌어다 놓거나 보강 올리기로 넣으면 다시 채점`:`📭 ${A.join('·')}쪽 미제출(차시) — 그 쪽 요소는 최저 수준으로 채점`)}if(n>e)W.push(`쪽이 많음 (${n}/${e}쪽) — 다른 학생 쪽이 섞였을 수 있음${S.pps>1&&rgNeed()?' (쪽수를 바꿨다면 위의 ↻ 다시 묶기)':''}`);
  const o=ORD.get(p);if(o?.bad?.length)W.push(`순서 의심: ${o.bad.map(([k,j])=>`${k}쪽이 ${j}쪽 양식과 더 비슷`).join(', ')}`);
  const L=layout(p);if(L)for(const q of S.qs){if(!L[q.id])continue;const r=p.res[q.id];if(r?.miss?.length)W.push(`${q.id}번 캡처 실패: ${r.miss.join('·')}쪽이 없음`);else if(r&&!r.crop&&r.key!==undefined)W.push(`${q.id}번 캡처 없음`)}
  return W}
@@ -1255,10 +1256,10 @@ function pgRender(){const I=S.pages.map((p,i)=>i).filter(i=>{const p=S.pages[i];
  $('#pgh').innerHTML=`${c?`<b>${esc(c)}</b>`:'<b>전체 학급</b>'} · 학생 ${S.pages.filter(p=>!p.skip&&inCls(p)).length}명 · 학생 한 명 ${S.pps>1?`<b>${S.pps}쪽</b>(3단계에서 정함)`:'쪽수: 학급에서 가장 많은 쪽수 기준'} · <span style="color:${nb?'#b45309':'#15803d'}">${nb?`⚠ 확인할 학생 ${nb}명`:'✔ 문제 없음'}</span>${(()=>{const b=S.pages.filter(p=>p.skip&&p.blank&&inCls(p)).length;return b?` · 🧻 빈 쪽으로 제거 ${b}쪽 <label><input type="checkbox" ${PGW=='bk'?'checked':''} onchange="PGW=this.checked?'bk':false;pgRender()"> 빈 쪽만 보기</label>`:''})()}
   <span style="flex:1"></span>${PGI!=null?'<button class="btn ghost sm" onclick="pgOpen()">학급 전체 보기</button>':`<label><input type="checkbox" ${PGW===true?'checked':''} onchange="PGW=this.checked;pgRender()"> ⚠ 확인할 학생·제외 쪽만</label>`} ${PGI==null&&S.pps>=1&&rgNeed()?`<button class="btn sm" onclick="if(confirm('올린 답안지를 학생 한 명 '+S.pps+'쪽씩 다시 묶을까요? 손으로 고친 묶음도 다시 묶이고, 묶음이 바뀐 학생은 채점 결과를 비웁니다.'))go(async()=>{await regroup(S.pps)})" title="3단계에서 정한 쪽수(${S.pps}쪽)로 올린 순서대로 다시 묶습니다">↻ ${S.pps}쪽씩 다시 묶기</button> `:''}<button class="btn ghost sm" onclick="go(async()=>{SIG.clear();await pgCheck();pgRender()})" title="같은 쪽 번호끼리 모양을 비교해 순서가 바뀐 쪽을 찾습니다(AI 호출 없음)">🔍 쪽 순서 다시 점검</button>`;
  $('#pgb').innerHTML=I.map(i=>{const p=S.pages[i],G=pgsOf(p),W=pgIssues(i),o=ORD.get(p),bk=new Set((o?.bad||[]).map(x=>x[0]));
-  if(p.skip&&p.blank)return`<div class="pgs sk bk"><div class="h"><img src="${p.img}" style="height:120px;cursor:zoom-in;border:1px solid var(--line2)" onclick="zoomPage(${i})" title="크게 보기 — 흐린 필기가 있는지 확인"><div style="display:grid;gap:2px"><b>🧻 빈 쪽으로 제거됨</b><small>${esc(clsOf(p))} · ${esc(p.file)} ${p.idx}쪽 · ${esc(BKWHY[p.blank.why]||'빈 쪽')} · 잉크 ${bkPct(p.blank.ink)}</small>${prevStu(i)>=0?`<small>앞 학생: ${esc(lab(prevStu(i)))}</small>`:''}</div><span style="flex:1"></span>${prevStu(i)>=0?`<button class="btn sm" onclick="pgAttach(${i})" title="빈 쪽이 아니면: 바로 앞 학생의 마지막 쪽으로 되돌립니다">↩ 복원 (앞 학생 끝에)</button>`:''}<button class="btn ghost sm" onclick="tg(${i});pgRender()" title="따로 한 학생으로 포함">포함(새 학생으로)</button></div></div>`;
-  if(p.skip)return`<div class="pgs sk"><div class="h"><b>${esc(clsOf(p))} 제외 쪽</b><small>${esc(p.file)} ${p.idx}쪽</small><img src="${p.img}" style="height:60px;cursor:zoom-in" onclick="zoomPage(${i})"><span style="flex:1"></span><button class="btn ghost sm" onclick="pgAttach(${i})" title="이 쪽을 바로 앞 학생의 마지막 쪽으로 붙입니다">⤴ 앞 학생 끝에 붙이기</button><button class="btn ghost sm" onclick="tg(${i});pgRender()">포함(새 학생으로)</button></div></div>`;
+  if(p.skip&&p.blank)return`<div class="pgs sk bk"><div class="h"><img src="${p.img}" draggable="true" ondragstart="pgDs(event,${i},-1)" ondragend="pgDe()" style="height:120px;cursor:grab;border:1px solid var(--line2)" onclick="zoomPage(${i})" title="크게 보기 — 흐린 필기가 있는지 확인 · 빈 쪽이 아니면 학생 쪽 자리로 끌어다 놓기"><div style="display:grid;gap:2px"><b>🧻 빈 쪽으로 제거됨</b><small>${esc(clsOf(p))} · ${esc(p.file)} ${p.idx}쪽 · ${esc(BKWHY[p.blank.why]||'빈 쪽')} · 잉크 ${bkPct(p.blank.ink)}</small>${prevStu(i)>=0?`<small>앞 학생: ${esc(lab(prevStu(i)))}</small>`:''}</div><span style="flex:1"></span>${prevStu(i)>=0?`<button class="btn sm" onclick="pgAttach(${i})" title="빈 쪽이 아니면: 바로 앞 학생의 마지막 쪽으로 되돌립니다">↩ 복원 (앞 학생 끝에)</button>`:''}<button class="btn ghost sm" onclick="tg(${i});pgRender()" title="따로 한 학생으로 포함">포함(새 학생으로)</button></div></div>`;
+  if(p.skip)return`<div class="pgs sk"><div class="h"><b>${esc(clsOf(p))} 제외 쪽</b><small>${esc(p.file)} ${p.idx}쪽</small><img src="${p.img}" draggable="true" ondragstart="pgDs(event,${i},-1)" ondragend="pgDe()" style="height:60px;cursor:grab" onclick="zoomPage(${i})" title="학생 쪽 자리로 끌어다 놓을 수 있음"><span style="flex:1"></span><button class="btn ghost sm" onclick="pgAttach(${i})" title="이 쪽을 바로 앞 학생의 마지막 쪽으로 붙입니다">⤴ 앞 학생 끝에 붙이기</button><button class="btn ghost sm" onclick="tg(${i});pgRender()">포함(새 학생으로)</button></div></div>`;
   return`<div class="pgs${W.length?' w':''}"><div class="h"><b>${esc(labN(i))}</b><small>${G.length}쪽</small>${W.map(w=>`<span class="pgw">⚠ ${esc(w)}</span>`).join('')}<span style="flex:1"></span>${pfOn()&&G.length<expN(clsOf(p))?`<button class="btn sm amb" onclick="go(()=>PF.fill(${i}))" title="쪽 모양으로 이 학생의 쪽 자리를 맞추고, 빠진 쪽을 📭 미제출로 채웁니다">📭 빠진 쪽 채우기</button>`:''}${o?.perm?`<button class="btn sm amb" onclick="pgPerm(${i})" title="쪽 모양이 가장 비슷한 순서로 바꿉니다">↕ 추천 순서로 바꾸기</button>`:''}${prevStu(i)>=0?`<button class="btn ghost sm" onclick="pgMerge(${i})" title="이 학생의 쪽을 모두 앞 학생 뒤에 붙입니다(한 학생이 둘로 나뉜 경우)">🔗 앞 학생과 합치기</button>`:''}<button class="btn ghost sm" onclick="tg(${i});pgRender()">🚫 제외</button></div>
-   <div class="pgl">${G.map((g,k)=>`<div class="pgi${bk.has(k+1)?' bad':''}"><img src="${g.img}" onclick="zoomPage(${i},${k})" title="크게 보기"><span><b>${k+1}쪽</b> <small>${g.absent?'📭 미제출':`${esc(g.file)} ${g.idx}쪽`}</small></span><span class="bb">${pfOn()&&!g.absent?`<button onclick="go(()=>PF.absMark(${i},${k}))" title="학생이 이 쪽을 내지 않았으면(다른 학생 쪽 등): 📭 미제출로 바꿈">📭</button>`:''}${k?`<button onclick="pgMove(${i},${k},-1)" title="앞으로">◀</button>`:''}${k<G.length-1?`<button onclick="pgMove(${i},${k},1)" title="뒤로">▶</button>`:''}${!k&&prevStu(i)>=0?`<button onclick="pgToPrev(${i})" title="이 쪽을 앞 학생의 마지막 쪽으로 옮김">⤴ 앞 학생</button>`:''}${k==G.length-1&&nextStu(i)>=0?`<button onclick="pgToNext(${i})" title="이 쪽을 다음 학생의 첫 쪽으로 옮김">⤵ 다음 학생</button>`:''}${k?`<button onclick="pgSplit(${i},${k})" title="이 쪽부터 새 학생으로 나눔">✂ 여기서 나누기</button>`:''}${G.length>1?`<button onclick="pgDel(${i},${k})" title="이 쪽을 지웁니다" style="color:var(--red)">🗑</button>`:''}</span></div>`).join('')}</div></div>`}).join('')||'<p>표시할 답안지가 없습니다.</p>'}
+   <div class="pgl" ondragover="pgDo(event)" ondragleave="pgDl(event)" ondrop="pgDrop(event,${i},${G.length})">${G.map((g,k)=>`<div class="pgi${bk.has(k+1)?' bad':''}${g.absent?' abs':''}" draggable="true" ondragstart="pgDs(event,${i},${k})" ondragend="pgDe()" ondragover="pgDo(event)" ondragleave="pgDl(event)" ondrop="pgDrop(event,${i},${k})"><img src="${g.img}" draggable="false" onclick="zoomPage(${i},${k})" title="크게 보기 · 끌어서 다른 자리나 다른 학생으로 옮기기"><span><b>${k+1}쪽</b> <small>${g.absent?(p.absMode==='wait'?'⏳ 결시·재응시':'📭 미제출'):`${esc(g.file)} ${g.idx}쪽`}</small></span><span class="bb">${pfOn()&&!g.absent?`<button onclick="go(()=>PF.absMark(${i},${k}))" title="학생이 이 쪽을 내지 않았으면(다른 학생 쪽 등): 📭 미제출로 바꿈">📭</button>`:''}${k?`<button onclick="pgMove(${i},${k},-1)" title="앞으로">◀</button>`:''}${k<G.length-1?`<button onclick="pgMove(${i},${k},1)" title="뒤로">▶</button>`:''}${!k&&prevStu(i)>=0?`<button onclick="pgToPrev(${i})" title="이 쪽을 앞 학생의 마지막 쪽으로 옮김">⤴ 앞 학생</button>`:''}${k==G.length-1&&nextStu(i)>=0?`<button onclick="pgToNext(${i})" title="이 쪽을 다음 학생의 첫 쪽으로 옮김">⤵ 다음 학생</button>`:''}${k?`<button onclick="pgSplit(${i},${k})" title="이 쪽부터 새 학생으로 나눔">✂ 여기서 나누기</button>`:''}${G.length>1?`<button onclick="pgDel(${i},${k})" title="이 쪽을 지웁니다" style="color:var(--red)">🗑</button>`:''}</span></div>`).join('')}</div></div>`}).join('')||'<p>표시할 답안지가 없습니다.</p>'}
 const prevStu=i=>{const c=clsOf(S.pages[i]);for(let j=i-1;j>=0;j--){const p=S.pages[j];if(clsOf(p)!==c)continue;if(!p.skip)return j}return-1};
 const nextStu=i=>{const c=clsOf(S.pages[i]);for(let j=i+1;j<S.pages.length;j++){const p=S.pages[j];if(clsOf(p)!==c)continue;if(!p.skip)return j}return-1};
 const hasWork=p=>Object.values(p.res||{}).some(r=>r.text||r.rv||r.tok||r.idk);
@@ -1274,13 +1275,15 @@ function sheetResize(P){const sh=S.sheet;if(!sh||!(P>=1))return null;const n=Mat
  sh.masks=(sh.masks||[]).filter(m=>nw(m.pg)>0).map(m=>({...m,pg:nw(m.pg)}));
  if(sh.th)sh.th=keep.map(k=>sh.th[k]).filter(Boolean);sh.n=Math.min(sh.n||P,P);sh.pps=P;sh.at=Date.now();PF.autoTpl();return keep}
 const rgNeed=()=>(S.grp||'seq')=='seq'&&(S.pps??1)>=1&&S.pages.some(p=>!p.skip&&pgN(p)!==(S.pps||1));
-async function regroup(N){if(!(N>=1))return;const keep=pfOn()?sheetResize(N):null,same=!keep||keep.every((k,j)=>k===j);
+async function regroup(N){if(!(N>=1))return;if(pfOn()&&S.sheet?.auto&&N>=2)await PF.reTpl(N);const keep=pfOn()?sheetResize(N):null,same=!keep||keep.every((k,j)=>k===j);
  const U=pfOn()?S.sheet.use:[...Array(N).keys()].map(k=>k+1);
  const st=new Map(),first=new Map(),out=[];let nOld=0;
+ /* v42: 순서 = 올린 파일 순서·파일 안 쪽 번호(예전 묶음이 섞였어도 학생 순서가 스캔 순서대로) */
+ const FO=new Map();S.pages.forEach(p=>{for(const g of pgsOf(p))if(!g.absent&&!FO.has(g.file))FO.set(g.file,FO.size)});const OK=(g,o)=>FO.has(g.file)?FO.get(g.file)*1e4+(g.idx||0)+(g.n>1?0:o/1e3):o*1e4;
  const PFN=pfOn()&&N>=2,WB=PFN&&(S.sheet.th||[]).length>=N;/* 빈 쪽은 모든 자리에 양식 그림이 있을 때만 다시 넣음(그림 없는 새 자리는 다른 학생 쪽을 끌어올 수 있음) */
- S.pages.forEach((p,i)=>{if(p.skip&&p.blank&&WB&&!p.more){const g=pgRec(p),c=clsOf(p),key=c+'\u0001'+(g.n>1?g.file:'');if(!st.has(key))st.set(key,[]);st.get(key).push({rec:g,cls:c,o:i,ink:p.blank.ink,wb:p});return}/* 빈 쪽으로 뺀 쪽도 다시 자리 맞춤에 넣음(빈 뒷면 자리가 생기면 들어가고, 아니면 다시 빠짐) */
-  if(p.skip){out.push({o:i,p});return}nOld++;const L=pgsOf(p).map(pgRec);first.set(L.find(g=>!g.absent)?.imgId,{p,L});
-  L.forEach((g,k)=>{if(g.absent)return;const c=clsOf(p),key=c+'\u0001'+(g.n>1?g.file:'');if(!st.has(key))st.set(key,[]);st.get(key).push({rec:g,cls:c,o:i+k/100})})});
+ S.pages.forEach((p,i)=>{if(p.skip&&p.blank&&WB&&!p.more){const g=pgRec(p),c=clsOf(p),key=c+'\u0001'+(g.n>1?g.file:'');if(!st.has(key))st.set(key,[]);st.get(key).push({rec:g,cls:c,o:OK(g,i),ink:p.blank.ink,wb:p});return}/* 빈 쪽으로 뺀 쪽도 다시 자리 맞춤에 넣음(빈 뒷면 자리가 생기면 들어가고, 아니면 다시 빠짐) */
+  if(p.skip){out.push({o:OK(pgRec(p),i),p});return}nOld++;const L=pgsOf(p).map(pgRec);first.set(L.find(g=>!g.absent)?.imgId,{p,L});
+  L.forEach((g,k)=>{if(g.absent)return;const c=clsOf(p),key=c+'\u0001'+(g.n>1?g.file:'');if(!st.has(key))st.set(key,[]);st.get(key).push({rec:g,cls:c,o:OK(g,i+k/100)})})});
  let BK=0,XTR=0,ALF=0,chg=0,abs=0;const add=(L,cls,o)=>{const f=L.find(g=>!g.absent),old=first.get(f?.imgId);
   if(old&&same&&(pfOn()||old.L.length===L.length)&&U.every(u=>{const a=old.L[u-1],b=L[u-1];return a&&b&&(a.absent?b.absent:a.imgId===b.imgId)})){setPgs(old.p,L);ORD.delete(old.p);out.push({o,p:old.p});return}
   const p={cls,skip:false,layout:null,res:{},grp:1};setPgs(p,L);if(old&&old.L[0]?.imgId===L[0]?.imgId){for(const k of['stu','hd','cls'])if(old.p[k]!==undefined)p[k]=old.p[k]}
@@ -1288,12 +1291,12 @@ async function regroup(N){if(!(N>=1))return;const keep=pfOn()?sheetResize(N):nul
  for(const A of st.values()){A.sort((a,b)=>(a.rec.n>1?a.rec.idx-b.rec.idx:0)||a.o-b.o);
   if(PFN){const R=await PF.align(A,'seq',N);
    if(R){const bt=PF.blankT(A.map(a=>a.ink));for(const it of R.drops){const bl=(it.ink??1)<bt;if(bl)BK++;else XTR++;out.push({o:it.o,p:{...it.rec,cls:it.cls,skip:true,layout:null,res:{},grp:1,...(bl?{blank:{ink:it.ink,why:'back'}}:{})}})}
-    for(const g of R.G){const f=g.find(Boolean),L=[];for(let k=0;k<N;k++){if(g[k])L.push(g[k].rec);else{L.push(await PF.absRec(f.rec.w,f.rec.h,k+1));abs++}}add(L,f.cls,f.o)}continue}
+    for(const g of R.G){const f=g.find(Boolean),L=[];for(let k=0;k<N;k++){if(g[k])L.push(g[k].rec);else{L.push(await PF.absRec(f.rec.w,f.rec.h,k+1));abs++}}add(L,f.cls,Math.min(...g.filter(Boolean).map(x=>x.o)))}continue}
    ALF++;/* 쪽 모양으로 못 맞추면: 빈 쪽을 빼야 N쪽씩 딱 나뉠 때만 빈 쪽을 빼고 N쪽씩 */
    for(const it of A.filter(x=>x.wb)){A.splice(A.indexOf(it),1);out.push({o:it.o,p:it.wb})}/* 원래 빈 쪽으로 뺀 쪽은 그대로 뺌 */
    if(A.length%N){const bt=PF.blankT(A.map(a=>a.ink)),B=A.filter(a=>(a.ink??1)<bt);if(B.length&&(A.length-B.length)%N===0){for(const it of B){A.splice(A.indexOf(it),1);BK++;out.push({o:it.o,p:{...it.rec,cls:it.cls,skip:true,layout:null,res:{},grp:1,blank:{ink:it.ink,why:'back'}}})}}}}
   for(let k=0;k<A.length;k+=N){const g=A.slice(k,k+N);add(g.map(x=>x.rec),g[0].cls,g[0].o)}}
- out.sort((a,b)=>a.o-b.o);S.pages=out.map(x=>x.p);ORD=new WeakMap();SIG.clear();
+ out.sort((a,b)=>a.o-b.o);S.pages=out.map(x=>x.p);ORD=new WeakMap();SIG.clear();if(PFN)PF.reMark();
  const P=S.pages.filter(p=>!p.skip);let n=0;for(const p of P){if(!p.res||Object.keys(p.res).length)continue;if(layout(p)){msg(`다시 묶은 학생 답안 캡처 중… ${++n}명`);await crop(p)}}
  const ok=await save();if(ok)gcImgs();render();if($('#pgd').open)pgRender();
  const odd=P.filter(p=>pgN(p)!==N).length;
@@ -1308,6 +1311,26 @@ function ppsSet(v){const old=S.pps??1;S.pps=v;if(v<2&&(S.grp||'seq')=='seq')S.gr
 function pgDirty(P,note){for(const p of P){ORD.delete(p);p.grp=1;for(const r of Object.values(p.res||{}))if(r.key)r.key='~'+r.key}
  go(async()=>{for(const p of P)if(S.pages.includes(p)&&!p.skip&&layout(p))await crop(p);const ok=await save();if(ok)gcImgs();pgRender();msg((note||'쪽 묶음을 고쳤습니다.')+layApplied())})}
 function pgMove(i,k,d){const p=S.pages[i],L=pgsOf(p).map(pgRec),j=k+d;if(j<0||j>=L.length)return;[L[k],L[j]]=[L[j],L[k]];setPgs(p,L);pgDirty([p],`${lab(i)}: ${k+1}쪽 ↔ ${j+1}쪽 순서를 바꿨습니다.`)}
+/* v42 끌어다 놓기: 쪽 그림을 같은 학생의 다른 자리나 다른 학생에게. 📭 자리 위에 놓으면 그 자리를 채우고, 수행평가에서 쪽을 빼 간 자리는 📭로 남겨 뒤 쪽이 밀리지 않게.
+   제외 쪽(빈 쪽으로 제거됨 등)도 학생 쪽 자리로 끌어올 수 있음 */
+let PGD=null;
+function pgDs(e,i,k){PGD={p:S.pages[i],k};e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',i+':'+k)}catch{}e.currentTarget.classList?.add('drag')}
+function pgDe(){PGD=null;document.querySelectorAll('#pgb .drag,#pgb .dropL,#pgb .dropR,#pgb .dropOn,#pgb .dropEnd').forEach(x=>x.classList.remove('drag','dropL','dropR','dropOn','dropEnd'))}
+function pgSide(e){const t=e.currentTarget;if(!t.classList.contains('pgi'))return'end';if(t.classList.contains('abs'))return'on';const r=t.getBoundingClientRect();return e.clientX<r.left+r.width/2?'L':'R'}
+function pgDo(e){if(!PGD)return;e.preventDefault();e.stopPropagation();e.dataTransfer.dropEffect='move';const t=e.currentTarget,sd=pgSide(e);
+ document.querySelectorAll('#pgb .dropL,#pgb .dropR,#pgb .dropOn,#pgb .dropEnd').forEach(x=>{if(x!==t)x.classList.remove('dropL','dropR','dropOn','dropEnd')});t.classList.remove('dropL','dropR','dropOn','dropEnd');t.classList.add(sd=='end'?'dropEnd':'drop'+sd)}
+function pgDl(e){e.currentTarget.classList.remove('dropL','dropR','dropOn','dropEnd')}
+function pgDrop(e,ti,tk){if(!PGD)return;e.preventDefault();e.stopPropagation();const sd=pgSide(e),d=PGD;pgDe();go(()=>pgDnd(d.p,d.k,S.pages[ti],sd=='R'?tk+1:tk,sd=='on'))}
+async function pgDnd(sp,sk,tp,tk,onto){const si=S.pages.indexOf(sp),ti=S.pages.indexOf(tp);if(si<0||ti<0)return;
+ const PFX=pfOn()&&(S.pps||1)>=2;
+ if(sk<0){/* 제외 쪽을 학생에게 */const x=pgRec(sp),L=pgsOf(tp).map(pgRec);if(onto&&L[tk]?.absent)L[tk]=x;else L.splice(tk,0,x);setPgs(tp,L);if(pfOn()&&!PF.absOf(tp).length){delete tp.absMode;delete tp.absRe}S.pages.splice(si,1);return pgDirty([tp],`${sp.file} ${sp.idx}쪽을 ${lab(S.pages.indexOf(tp))}의 ${Math.min(tk,L.length-1)+1}쪽 자리에 넣었습니다.`)}
+ if(sp===tp){const L=pgsOf(sp).map(pgRec);if(onto){if(tk===sk)return;[L[sk],L[tk]]=[L[tk],L[sk]]}else{if(tk===sk||tk===sk+1)return;const[x]=L.splice(sk,1);L.splice(tk>sk?tk-1:tk,0,x)}setPgs(sp,L);return pgDirty([sp],`${lab(si)}: 쪽 자리를 옮겼습니다.`)}
+ const A=pgsOf(sp).map(pgRec),B=pgsOf(tp).map(pgRec),x=A[sk];if(x.absent&&!onto)return msg('📭 자리는 옮기지 않습니다. 쪽 그림을 그 자리 위에 놓으세요.');
+ if(PFX&&!x.absent)A[sk]=await PF.absRec(x.w,x.h,sk+1);else A.splice(sk,1);
+ if(onto&&B[tk]?.absent)B[tk]=x;else B.splice(tk,0,x);
+ const gone=!A.some(g=>!g.absent);if(gone&&hasWork(sp)&&!confirm(`${lab(si)}에 남는 쪽이 없어 학생 칸이 없어지고 전사·점수도 지워집니다. 옮길까요?`))return;
+ setPgs(tp,B);if(pfOn()&&!PF.absOf(tp).length){delete tp.absMode;delete tp.absRe}if(gone){S.pages.splice(S.pages.indexOf(sp),1);return pgDirty([tp],`쪽을 ${lab(S.pages.indexOf(tp))}(으)로 옮겼습니다(빈 학생 칸은 지움).`)}
+ setPgs(sp,A);pgDirty([sp,tp],`${lab(si)}의 ${sk+1}쪽을 ${lab(ti)}의 ${Math.min(tk,B.length-1)+1}쪽 자리로 옮겼습니다.`)}
 function pgPerm(i){const p=S.pages[i],o=ORD.get(p);if(!o?.perm)return;const G=pgsOf(p).map(pgRec),L=[];o.perm.forEach((j,k)=>L[j]=G[k]);setPgs(p,L);pgDirty([p],`${lab(i)}: 추천 순서로 바꿨습니다.`)}
 function pgToPrev(i){const p=S.pages[i],j=prevStu(i);if(j<0)return;const q=S.pages[j],L=pgsOf(p).map(pgRec),x=L.shift();
  if(!L.length&&hasWork(p)&&!confirm(`${lab(i)}은(는) 쪽이 하나뿐이라 옮기면 학생 칸이 없어지고 전사·점수도 지워집니다. 옮길까요?`))return;
@@ -3063,7 +3086,8 @@ var PF={
   msg(`활동지 양식을 저장했습니다: 학생 한 명 ${S.sheet.pps}쪽 · 채점 ${S.sheet.use.join('·')}쪽 · 가림 ${S.sheet.masks.length}칸. 학생 활동지를 올리면 바로 채점합니다.`)},
  /* ===== ③ 학생 활동지 → 자동 채점 ===== */
  rubOk(){const R=S.qs.flatMap(q=>isRub(q)?(q.rub||[]):[]);return R.length>0&&R.every(e=>(e.lv||[]).length&&e.lv.every(l=>l.pts!==''&&l.pts!=null&&isFinite(+l.pts)))},
- async stuUp(fs){if(!pfOn()||S.sheet?.auto&&!S.pages.some(p=>!p.skip))await PF.sheetFromScans(fs,S.sheet?.text||'');/* v29: 양식을 안 올렸으면 학생 스캔에서 쪽수·채점 쪽·가림을 정함(창 없이, 결과는 알림으로) */
+ async stuUp(fs){if(!pfOn()||S.sheet?.auto&&!S.pages.some(p=>!p.skip))await PF.sheetFromScans(fs,S.sheet?.text||'');
+  else if(!S.pages.some(p=>!p.skip)){const v=PF.askPps(S.sheet.pps||S.pps||1,0);if(v!==S.sheet.pps){sheetResize(v);S.pps=v;if(v>1)S.grp='seq';await save()}}/* v42: 양식을 올렸어도 처음 올릴 때 학습지 쪽수 확인 *//* v29: 양식을 안 올렸으면 학생 스캔에서 쪽수·채점 쪽·가림을 정함(창 없이, 결과는 알림으로) */
   if(!S.qs.length)return alert('먼저 ① 평가계획서를 올려 평가 기준을 넣으세요.');
   /* v29: 기준에 점수가 다 있으면 확인 단추 없이 채점 */if(PF.rubOk()){const a=AG();a.ok={...(a.ok||{}),A:true}}
   PF.autoTpl();PF.lastOdd=0;RUN.lab='📥 학생 활동지 올리기 (쪽 나누기·가림)';await upPages(fs);if(stop)return;
@@ -3136,14 +3160,35 @@ JSON만: {"text":"전사(줄바꿈은 \\n)","unc":[{"i":1,"b":[0.1,0.2,0.15,0.03
    let best=Infinity,bs=S0;for(let s=0;s<=P;s++){const v=dp[s]+(s===S0?0:LAM*(P-1-s));if(v<best){best=v;bs=s}}
    const path=new Array(N);let s=bs;for(let t=N-1;t>=0;t--){const b=back[t][s];if(b<=-1000){path[t]=-1;s=-(b+1000)-1}else{path[t]=s;s=b}}
    return{path,cost:best/N,sim}};
-  const runFrom=R0=>{let R=R0,d=null;for(let it=0;it<3;it++){d=decode(R);const R2=[];for(let k=0;k<P;k++){const I=d.path.map((j,t)=>j===k&&!isB(t)?t:-1).filter(t=>t>=0);R2.push(I.length>=2?mean(I):R[k])}R=R2}return d};
+  /* v42: 학생 안에서 쪽 순서가 바뀌어도 되게(장 순서가 바뀐 스캔 3·1·2쪽 등): 상태 = 지금 학생이 이미 채운 자리 집합.
+     같은 자리가 또 나오면 새 학생, 순서가 거꾸로면 작은 벌점, 빠진 자리는 학생을 닫을 때 벌점 */
+  const decodeM=R=>{const sim=(t,k)=>isB(t)?(tB(k)?.9:.05):tB(k)?0:R[k]?corr(sig[t],R[k]):0,N=A.length,M=1<<P,SW=.12,pc=m=>{let c=0;while(m){c+=m&1;m>>=1}return c};
+   let dp=new Float64Array(M).fill(Infinity);dp[0]=0;const BP=[],BJ=[];
+   for(let t=0;t<N;t++){const nd=new Float64Array(M).fill(Infinity),bp=new Int32Array(M).fill(-1),bj=new Int16Array(M).fill(-1),drop=isB(t)?.15:2;
+    for(let m=0;m<M;m++){const v0=dp[m];if(v0===Infinity)continue;if(v0+drop<nd[m]){nd[m]=v0+drop;bp[m]=m;bj[m]=-1}
+     const hi=m?31-Math.clz32(m):-1,miss=m?P-pc(m):0;
+     for(let j=0;j<P;j++){const e=1-sim(t,j);
+      if(m&&!(m>>j&1)){const nm=m|1<<j,v=v0+e+(j<hi?SW:0);if(v<nd[nm]){nd[nm]=v;bp[nm]=m;bj[nm]=j}}
+      if(m===0||mode==='seq'){const nm=1<<j,v=v0+e+(m?NEW+LAM*miss:0);if(v<nd[nm]){nd[nm]=v;bp[nm]=m;bj[nm]=j+100}}}}
+    dp=nd;BP.push(bp);BJ.push(bj)}
+   let best=Infinity,bm=0;for(let m=0;m<M;m++){const v=dp[m]+(m?LAM*(P-pc(m)):0);if(v<best){best=v;bm=m}}
+   const path=new Array(N),start=new Array(N).fill(false);let m=bm;for(let t=N-1;t>=0;t--){const j=BJ[t][m];if(j<0)path[t]=-1;else{path[t]=j%100;start[t]=j>=100}m=BP[t][m]}
+   return{path,start,cost:best/N,sim}};
+  const DEC=P<=10?decodeM:decode;
+  const runFrom=R0=>{let R=R0,d=null;for(let it=0;it<3;it++){d=DEC(R);const R2=[];for(let k=0;k<P;k++){const I=d.path.map((j,t)=>j===k&&!isB(t)?t:-1).filter(t=>t>=0);R2.push(I.length>=2?mean(I):R[k])}R=R2}return d};
   const C=[];if(tSig.some(Boolean))C.push(runFrom(tSig));
-  if(mode==='seq'&&A.length>=P*3){const R=[];for(let k=0;k<P;k++)R.push(mean(A.map((a,t)=>t%P===k&&!isB(t)?t:-1).filter(t=>t>=0)));C.push(runFrom(R))}
+  if(mode==='seq'&&A.length>=P*3){let R=[];for(let k=0;k<P;k++)R.push(mean(A.map((a,t)=>t%P===k&&!isB(t)?t:-1).filter(t=>t>=0)));
+   /* v42: P쪽씩 자른 평균은 첫 학생의 장 순서가 바뀌었거나 중간에 빠진 쪽이 있으면 자리가 한 칸씩 돌아감 → 양식 그림과 가장 잘 맞게 돌려 놓음(안 그러면 모든 학생이 한 쪽씩 밀려 묶임) */
+   if(tSig.every(Boolean)){let br=0,bv=-1e9;for(let r=0;r<P;r++){let v=0;for(let k=0;k<P;k++)if(R[(k+r)%P])v+=corr(R[(k+r)%P],tSig[k]);if(v>bv){bv=v;br=r}}R=R.map((_,k)=>R[(k+br)%P])}
+   C.push(runFrom(R))}
   if(!C.length)return null;const d=C.sort((a,b)=>a.cost-b.cost)[0];
   /* 믿을 만한지: 맞춘 쪽의 평균 유사도, 다른 자리와의 차이 */
   let sm=0,n=0,amb=0;d.path.forEach((j,t)=>{if(j<0||isB(t))return;const v=d.sim(t,j);let o=-1;for(let k=0;k<P;k++)if(k!==j)o=Math.max(o,d.sim(t,k));sm+=v;n++;if(v-o<.03)amb++});
   if(n&&(sm/n<.35||amb/n>.25))return null;
-  const G=[],drops=[];let cur=null,prev=P;d.path.forEach((j,t)=>{if(j<0){drops.push(A[t]);return}if(!cur||j<=prev){cur=new Array(P).fill(null);G.push(cur)}cur[j]=A[t];prev=j});
+  const G=[],drops=[];let cur=null,prev=P;d.path.forEach((j,t)=>{if(j<0){drops.push(A[t]);return}if(!cur||(d.start?d.start[t]:j<=prev)){cur=new Array(P).fill(null);G.push(cur)}cur[j]=A[t];prev=j});
+  /* v42: 활동지 두 장의 순서가 바뀐 채 스캔된 학생(예: 3쪽·빈 뒷면·1쪽·2쪽)은 [_,_,3] [1,2,_]로 쪼개짐 → 둘 다 모자라고, 뒤 묶음이 모두 앞 묶음보다 앞 쪽이면 한 학생으로 합침 */
+  if(mode==='seq')for(let g=0;g+1<G.length;g++){const ks=x=>x.map((v,k)=>v?k:-1).filter(k=>k>=0),ia=ks(G[g]),ib=ks(G[g+1]);
+   if(ia.length<P&&ib.length<P&&ia.length&&ib.length&&Math.max(...ib)<Math.min(...ia)){ib.forEach(k=>G[g][k]=G[g+1][k]);G.splice(g+1,1)}}
   return{G,drops}},
  /* ===== v27 한 번에 올리기: 파일을 한꺼번에 고르거나 끌어다 놓으면 평가계획서·활동지 양식·학생 스캔을 알아서 나누고, 쪽수·채점 쪽·가림 칸을 스캔에서 정한 뒤 끝까지 채점 =====
     평가계획서 = 한글·글 파일, 또는 글자가 있고 '성취기준·평가 요소·채점기준·배점·기본점수·미제출' 낱말이 3개 이상인 PDF
@@ -3158,26 +3203,42 @@ JSON만: {"text":"전사(줄바꿈은 \\n)","unc":[{"i":1,"b":[0.1,0.2,0.15,0.03
  /* 학생 스캔에서 학생 한 명 쪽수 알아내기: 쪽을 모양끼리 묶어(같은 양식 쪽 = 한 무리) 무리 수 = 쪽수, 무리가 이어지는 순서 = 쪽 순서.
     빈 뒷면이 학생 절반 이상에 있으면 그것도 한 쪽(채점 안 함). 반환 rep = 쪽 자리마다 대표 쪽 번호(스캔 안 순서) */
  blankT(ink){const v=[...ink].filter(x=>x!=null).sort((a,b)=>a-b);return Math.max(.015,(v[v.length>>1]||0)*.1)},/* 빈 쪽 기준: 잉크가 보통 쪽(중앙값)의 10% 미만 */
- period(sig,nFiles,lens,ink){const N=sig.length,D=24*34,BT=PF.blankT(ink||[]);
-  if(nFiles>1&&lens.every(l=>l<=12)&&new Set(lens).size<=3){const P=Math.max(...lens);let o=0,st=0;for(const l of lens){if(l===P){st=o;break}o+=l}return{P,mode:'file',rep:[...Array(P).keys()].map(k=>st+k)}}/* 학생마다 파일 하나 */
-  const isB=t=>(ink?.[t]??1)<BT,norm=v=>{let q=0;for(const x of v)q+=x*x;q=Math.sqrt(q)||1;return v.map(x=>x/q)},C=[];
-  for(let t=0;t<N;t++){if(isB(t))continue;let b=-1,bv=-2;C.forEach((c,k)=>{const v=corr(sig[t],c.m);if(v>bv){bv=v;b=k}});
-   if(bv>=.7){const c=C[b];c.I.push(t);c.s=c.s.map((x,k)=>x+sig[t][k]);c.m=norm(c.s)}else C.push({I:[t],s:Array.from(sig[t]),m:sig[t]})}
-  const nStu=Math.max(0,...C.map(c=>c.I.length));
-  if(nStu<=1)return{P:N,mode:'file',rep:[...Array(N).keys()]};/* 같은 양식 쪽이 되풀이되지 않음 = 학생 한 명 */
-  let K=C.filter(c=>c.I.length>=Math.max(2,nStu*.3)),noise=C.length-K.length;
-  const B=[...Array(N).keys()].filter(isB);if(B.length>=nStu*.5)K.push({I:B,blank:true});
-  /* 순서: 스캔 첫 쪽의 무리에서 시작해 '바로 다음 쪽'으로 가장 자주 오는 무리를 차례로 */
-  const of=new Map();K.forEach((c,k)=>c.I.forEach(t=>of.set(t,k)));const F=K.map(()=>K.map(()=>0));for(let t=0;t+1<N;t++){const a=of.get(t),b=of.get(t+1);if(a!=null&&b!=null&&a!==b)F[a][b]++}
-  let cur=of.get(0)??0;const ord=[cur],seen=new Set(ord);while(ord.length<K.length){let nx=-1,nv=-1;K.forEach((c,k)=>{if(!seen.has(k)&&F[cur][k]>nv){nv=F[cur][k];nx=k}});ord.push(nx);seen.add(nx);cur=nx}
-  const rep=ord.map(k=>{const c=K[k];if(c.blank)return c.I[0];let b=c.I[0],bv=-2;for(const t of c.I){const v=corr(sig[t],c.m);if(v>bv){bv=v;b=t}}return b});
-  return{P:K.length,mode:'seq',rep,blankSlot:ord.findIndex(k=>K[k].blank),low:noise>0||K.some(c=>!c.blank&&c.I.length<nStu*.6)}},
+ period(sig,nFiles,lens,ink,force){const N=sig.length,D=24*34,BT=PF.blankT(ink||[]);
+  if(nFiles>1&&lens.every(l=>l<=12)&&new Set(lens).size<=3&&(!force||Math.max(...lens)===force)){const P=Math.max(...lens);let o=0,st=0;for(const l of lens){if(l===P){st=o;break}o+=l}return{P,mode:'file',rep:[...Array(P).keys()].map(k=>st+k)}}/* 학생마다 파일 하나 */
+  /* v42: 쪽수 = 빈 뒷면을 뺀 쪽들에서 쪽 모양이 되풀이되는 간격(예전: 비슷도 0.7 이상끼리 무리 → 손글씨가 많으면 같은 양식 쪽도 0.4~0.6이라 무리가 쪼개져 4·5쪽으로 셈, 빈 뒷면도 한 쪽으로 셈)
+     → 간격마다 'i쪽과 i+P쪽'의 평균 비슷도를 재 가장 잘 되풀이되는 가장 작은 P, 그다음 P개 무리로 나눠(k-평균) 쪽 자리마다 대표 쪽을 고름 */
+  const isB=t=>(ink?.[t]??1)<BT,norm=v=>{let q=0;for(const x of v)q+=x*x;q=Math.sqrt(q)||1;return v.map(x=>x/q)};
+  const NB=[...Array(N).keys()].filter(t=>!isB(t)),B=[...Array(N).keys()].filter(isB);
+  const sc=P=>{let s=0,n=0;for(let i=0;i+P<NB.length;i++){s+=corr(sig[NB[i]],sig[NB[i+P]]);n++}return n>=2?s/n:-1};
+  const mx=Math.min(10,Math.floor(NB.length/2)),SC=[];for(let P=1;P<=mx;P++)SC.push(sc(P));
+  const best=Math.max(-1,...SC);
+  if(!force&&(NB.length<4||best<.2))return{P:N,mode:'file',rep:[...Array(N).keys()]};
+  if(!NB.length)return{P:force,mode:'seq',rep:[...Array(force).keys()].map(k=>Math.min(k,N-1)),blankSlot:-1,low:true};/* 같은 양식 쪽이 되풀이되지 않음 = 학생 한 명 */
+  let P=1+SC.findIndex(v=>v>=best-Math.max(.04,best*.12));/* 2P·3P도 되풀이되므로 거의 같으면 작은 쪽 */
+  /* 홀수 쪽 활동지를 양면 스캔하면 빈 뒷면이 학생마다 하나 → 빈 뒷면 사이 간격이 대부분 같으면 그 간격 - 1이 쪽수(손글씨 모양보다 확실함) */
+  if(B.length>=3){const gp=new Map();for(let i=0;i+1<B.length;i++){const g=B[i+1]-B[i];gp.set(g,(gp.get(g)||0)+1)}const[g,c]=[...gp].sort((a,b)=>b[1]-a[1])[0];if(g>=2&&c>=(B.length-1)*.5)P=g-1}
+  if(force)P=force;/* 교사가 정한 쪽수 */
+  /* P개 무리: 처음엔 P쪽마다 같은 자리끼리, 그다음 가장 비슷한 무리로 다시 나누기(장 순서가 바뀐 학생·빠진 쪽이 있어도 됨) */
+  const mean=I=>{const m=new Float32Array(D);for(const t of I){const v=sig[t];for(let k=0;k<D;k++)m[k]+=v[k]}return norm(m)};
+  let I=[...Array(P)].map((_,k)=>NB.filter((t,i)=>i%P===k)),of=new Map();
+  for(let it=0;it<6;it++){const R=I.map(x=>x.length?mean(x):null),J=I.map(()=>[]);let ch=0;
+   for(const t of NB){let b=0,bv=-2;R.forEach((r,k)=>{if(!r)return;const v=corr(sig[t],r);if(v>bv){bv=v;b=k}});J[b].push(t);if(of.get(t)!==b)ch++;of.set(t,b)}I=J;if(!ch)break}
+  const K=I.map(x=>({I:x,m:x.length?mean(x):null})).filter(c=>c.I.length),nStu=Math.max(...K.map(c=>c.I.length));of=new Map();K.forEach((c,k)=>c.I.forEach(t=>of.set(t,k)));
+  /* 순서: 빈 뒷면 바로 앞 쪽 = 마지막 쪽(양면 스캔), 없으면 스캔 첫 쪽 = 1쪽. 그다음 '바로 다음 쪽'으로 가장 자주 오는 무리를 차례로 */
+  const F=K.map(()=>K.map(()=>0));for(let i=0;i+1<NB.length;i++){const a=of.get(NB[i]),b=of.get(NB[i+1]);if(a!==b)F[a][b]++}
+  let first=of.get(NB[0])??0;if(B.length>=nStu*.5){const E=K.map(()=>0);for(const t of B)if(t>0&&!isB(t-1))E[of.get(t-1)]++;const last=E.indexOf(Math.max(...E));let nv=-1;K.forEach((c,k)=>{if(k!==last&&F[last][k]>nv){nv=F[last][k];first=k}})}
+  let cur=first;const ord=[cur],seen=new Set(ord);while(ord.length<K.length){let nx=-1,nv=-1;K.forEach((c,k)=>{if(!seen.has(k)&&F[cur][k]>nv){nv=F[cur][k];nx=k}});ord.push(nx);seen.add(nx);cur=nx}
+  const rep=ord.map(k=>{const c=K[k];let b=c.I[0],bv=-2;for(const t of c.I){const v=corr(sig[t],c.m);if(v>bv){bv=v;b=t}}return b});
+  let fit=0;for(const t of NB)fit+=corr(sig[t],K[of.get(t)].m);fit/=NB.length;while(force&&rep.length<force)rep.push(rep[rep.length-1]);
+  return{P:force||K.length,mode:'seq',rep,blankSlot:-1,backs:B.length,low:fit<.45||K.some(c=>c.I.length<nStu*.6),score:+best.toFixed(3)}},
  /* 학생 스캔 → 활동지 양식(학생 한 명 쪽수·채점에 쓰는 쪽·1쪽 학번·이름 가림 칸) */
  async sheetFromScans(fs,text){const sig=[],ink=[],th=[],lens=[];let k=0;
   for(const f of fs){if(th.length>=48)break;const L=f.type.startsWith('image/')?[await PF.small(await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)}))]:await toImgs(f,.7,48-th.length,'[쪽 모양 보기] ');
    lens.push(L.length);for(const u of L){if(++k%8==0)msg(`학생 스캔에서 쪽 모양 보는 중… ${k}쪽`);th.push(u);sig.push(await pgSig({img:u,imgId:'scan'+k+':'+Date.now()}));ink.push(await inkOf(u))}}
   if(!th.length)throw new Error('학생 스캔에서 쪽을 읽지 못했습니다.');
-  const D=PF.period(sig,fs.length,lens,ink),P=Math.max(1,D.P);
+  let D=PF.period(sig,fs.length,lens,ink);
+  /* v42: 처음부터 교사가 학습지 쪽수를 확인(스캔에서 짐작한 값이 기본값). 다르게 고치면 그 쪽수로 쪽 모양을 다시 나눔 */
+  const v=PF.askPps(D.P,D.backs);if(v!==D.P)D=PF.period(sig,fs.length,lens,ink,v);const P=Math.max(1,D.P);
   /* 쪽 자리마다 대표 쪽의 잉크 → 거의 빈 자리(양면 스캔 뒷면)는 채점 안 함 */
   const av=D.rep.map(t=>ink[t]),mx=Math.max(...av),use=[];av.forEach((v,j)=>{if(j!==D.blankSlot&&v>=Math.max(.04,mx*.08))use.push(j+1)});if(!use.length)use.push(1);
   const rep=D.rep.map(t=>th[t]);
@@ -3187,6 +3248,17 @@ JSON만: {"text":"전사(줄바꿈은 \\n)","unc":[{"i":1,"b":[0.1,0.2,0.15,0.03
   PF.note(`학생 한 명 ${P}쪽${D.mode=='file'?'(파일 하나 = 학생 한 명)':''}, 채점 ${use.join('·')}쪽${P>use.length?`(${[...Array(P).keys()].map(j=>j+1).filter(j=>!use.includes(j)).join('·')}쪽은 빈 쪽이라 뺌)`:''}으로 정했습니다${D.low?' — 쪽 모양이 잘 구별되지 않아 확인이 필요합니다':''}.`,D.low?'warn':'');
   PF.note(`개인정보 가림 칸을 스캔에서 자동으로 정했습니다(1쪽 ${masks[0].h>.13?'위쪽':'학번·이름 줄'}). 다른 쪽에도 이름 칸이 있으면 ✏ 쪽·가림 고치기에서 더하세요.`,'mask');
   return D},
+ /* v42: 스캔에서 만든 양식(자동)으로 다시 묶을 때: 올린 쪽들로 N쪽 양식 그림을 다시 만듦(예전 버전이 빈 뒷면을 한 쪽으로 세거나 쪽 순서를 잘못 잡은 양식을 그대로 줄이면 학생마다 한 쪽씩 밀림) */
+ async reTpl(N){const R=[];for(const p of S.pages){if(p.skip){if(!p.dup)R.push(pgRec(p));continue}for(const g of pgsOf(p).map(pgRec))if(!g.absent)R.push(g)}
+  const f0=R.find(g=>g.n>1)?.file,L=(f0?R.filter(g=>g.file===f0).sort((a,b)=>a.idx-b.idx):R).slice(0,60);if(L.length<N*2)return;
+  const sig=[],ink=[];for(const[k,g]of L.entries()){if(k%10==0)msg(`쪽 모양 다시 보는 중… ${k+1}/${L.length}쪽`);sig.push(await pgSig(g));ink.push(await inkOf(g.img))}
+  const D=PF.period(sig,1,[L.length],ink,N),av=D.rep.map(t=>ink[t]),mx=Math.max(...av),use=[];av.forEach((v,j)=>{if(v>=Math.max(.04,mx*.08))use.push(j+1)});if(!use.length)use.push(1);
+  const sh=S.sheet;sh.th=await Promise.all(D.rep.map(t=>PF.small(L[t].img)));sh.n=N;sh.pps=N;sh.use=use;sh.masks=(sh.masks||[]).filter(m=>m.pg<=N);sh.at=Date.now();PF.autoTpl()},
+ /* 학습지 쪽수 묻기: 취소하면 올리기를 멈춤 */
+ askPps(def,backs){for(;;){const a=prompt(`📄 학생 한 명의 학습지는 몇 쪽(면)인가요?\n\n스캔을 보고 ${def}쪽으로 짐작했습니다${backs?` (양면 스캔의 빈 뒷면 ${backs}쪽은 세지 않음)`:''}. 맞으면 [확인], 다르면 숫자를 고쳐 주세요.\n· 빈 뒷면은 세지 마세요.\n· 한 쪽이 모자란 학생(${def}쪽 중 ${Math.max(1,def-1)}쪽만 있음)은 ⏳ 결시·재응시로 표시합니다.`,String(def));
+   if(a===null)throw new Error('학습지 쪽수를 정하지 않아 올리기를 멈췄습니다. 다시 올리고 쪽수를 확인해 주세요.');const v=parseInt(String(a).replace(/[^0-9]/g,''),10);if(v>=1&&v<=30)return v;alert('1~30 사이의 숫자로 써 주세요.')}},
+ /* v42: 학습지가 N쪽인데 N-1쪽만 있는 학생 = 결시 또는 재응시 → ⏳(보강 기다림: 그 쪽을 올리면 그 학생만 다시 채점)로 미리 표시 */
+ reMark(){if(!pfOn())return 0;const N=S.sheet?.pps||S.pps||1;let n=0;if(N<2)return 0;for(const p of S.pages){if(p.skip||p.absMode)continue;const A=PF.absOf(p);if(A.length===1&&pgN(p)===N){p.absMode='wait';p.absRe=1;n++}}return n},
  note(t,k){S.pfNotes=(S.pfNotes||[]).filter(x=>(x.k!==k||!k)&&x.t!==t);S.pfNotes.push({t,k:k||'',at:Date.now()})},
  /* 평가계획서 영역이 여럿이고 활동지 글자가 없을 때: 가린 1쪽 그림을 보여 주고 AI가 영역을 고름 */
  async pickAI(){const P=S.plan;if(!(P?.areas?.length>1)||S.sheet?.text?.replace(/\s/g,'').length>100||!S.sheet?.th?.[0])return;
@@ -3418,12 +3490,12 @@ Object.assign(PF,{
  absStu(){if(!pfOn())return[];const U=S.sheet.use||[];return S.pages.map((p,i)=>[p,i]).filter(([p])=>!p.skip&&PF.absOf(p).some(k=>U.includes(k)))},
  absMode(i,m){const p=S.pages[i];if(!p)return;if(m)p.absMode=m;else delete p.absMode;save();render()},
  absAll(m){for(const[p]of PF.absStu())if(!p.absMode||m==='none'&&p.absMode!=='wait')p.absMode=m;save();render()},
- absNote(p){const A=PF.absOf(p).filter(k=>(S.sheet.use||[]).includes(k));return A.length?`${A.join('·')}쪽 ${p.absMode==='wait'?'보강 기다림':'미제출'}`:''},
+ absNote(p){const A=PF.absOf(p).filter(k=>(S.sheet.use||[]).includes(k));return A.length?`${A.join('·')}쪽 ${p.absMode==='wait'?'결시·재응시(보강 기다림)':'미제출'}`:''},
  absHtml(){const L=PF.absStu();if(!L.length)return'';const und=L.filter(([p])=>!p.absMode).length;
   return`<div class="pfabs"><div class="h"><b>📭 쪽이 빠진 학생 ${L.length}명</b><small>활동지 ${S.sheet.pps}쪽 중 일부만 냈습니다. 학생마다 하나를 고르세요 — 📭 미제출: 그 쪽 요소를 최저 수준으로 확정 · ⏳ 보강: 지금은 미제출로 임시 채점하고, 나중에 그 쪽을 올리면 그 학생만 다시 채점</small>${und>1?`<button class="btn ghost sm" onclick="PF.absAll('none')">모두 📭 미제출</button>`:''}</div>
   ${L.map(([p,i])=>{const A=PF.absOf(p).filter(k=>(S.sheet.use||[]).includes(k)),m=p.absMode;return`<div class="r${m?' '+m:''}"><b>${esc(labN(i))}</b><span>${A.join('·')}쪽 없음</span>
    <button class="btn sm ${m==='none'?'':'ghost'}" onclick="PF.absMode(${i},'none')" title="그 쪽(차시)을 미제출로 확정합니다">📭 미제출${m==='none'?' ✔':''}</button>
-   <button class="btn sm ${m==='wait'?'amb':'ghost'}" onclick="PF.absMode(${i},'wait')" title="보강할 학생: 지금 점수는 임시이고, 그 쪽을 올리면 다시 채점합니다">⏳ 보강${m==='wait'?' ✔':''}</button>
+   <button class="btn sm ${m==='wait'?'amb':'ghost'}" onclick="PF.absMode(${i},'wait')" title="결시·재응시·보강할 학생: 지금 점수는 임시이고, 그 쪽을 올리면 다시 채점합니다">⏳ 결시·재응시${m==='wait'?' ✔':''}</button>
    ${m==='wait'?fileBtn('📤 보강한 쪽 올리기','vio sm','.pdf,image/*',`PF.bgUp(${i},[...this.files])`,1):''}</div>`}).join('')}</div>`},
  /* 보강한 쪽 올리기: 빠진 자리에 넣고(빈 자리가 하나면 거기, 여럿이면 쪽 모양으로) 그 학생만 다시 전사·채점 */
  async bgUp(i,fs){const p=S.pages[i];if(!p||!fs.length)return;const sc=+$('#scale').value||2,N=[];RUN.lab='📤 보강한 쪽 올리기';
