@@ -1002,8 +1002,10 @@ function prov2Vis(){const same=$('#prov2').value=='same',mn=$('#m2note');if(mn)m
 
 /* LLM (OpenAI 호환: LM Studio·Ollama·Gemini 공용) */
 /* 역할별 연결: 'ocr'(전사·영역) → ① 연결, 'think'(채점·추론) → ② 연결(없으면 ①) */
-const base=(n)=>$(n==2?'#url2':'#url').value.trim().replace(/\/$/,'');
-const hdr=(n)=>{const k=$(n==2?'#key2':'#key').value.trim();if(provOf(n)=='cl')return{'Content-Type':'application/json','x-api-key':k,'anthropic-version':'2026-10-21','anthropic-dangerous-direct-browser-access':'true'};return{'Content-Type':'application/json',...(k?{Authorization:'Bearer '+k}:{})}};
+/* v43.3: 데스크톱 앱에서 CLI 중계는 어느 칸(①·②)이든 프로그램이 켤 때 준 주소·암호를 씀 — 프로그램이 켤 때마다 암호를 바꾸므로, 저장해 둔 예전 암호(② 채점 연결 칸 등) 때문에 401이 나던 문제 */
+const deskCx=n=>!!window.EVALAI_DESKTOP&&provOf(n)=='cx';
+const base=(n)=>deskCx(n)?EVALAI_DESKTOP.base.replace(/\/$/,''):$(n==2?'#url2':'#url').value.trim().replace(/\/$/,'');
+const hdr=(n)=>{const k=deskCx(n)?EVALAI_DESKTOP.token:$(n==2?'#key2':'#key').value.trim();if(provOf(n)=='cl')return{'Content-Type':'application/json','x-api-key':k,'anthropic-version':'2026-10-21','anthropic-dangerous-direct-browser-access':'true'};return{'Content-Type':'application/json',...(k?{Authorization:'Bearer '+k}:{})}};
 const sep2=()=>$('#prov2').value!='same';
 const img=u=>({type:'image_url',image_url:{url:u}});
 /* 요청 한도(429)·서버 오류(5xx)·연결 실패는 기다렸다가 자동 재시도: 2·4·8·16·32초 (서버가 알려 준 대기 시간 우선, 중지 누르면 멈춤) */
@@ -1072,7 +1074,7 @@ async function llm0(content,role,raw,o={}){const n=role=='think'&&sep2()?2:1,M=o
   if(cl)({r,d,http,err}=await clCall(n,M,content,o,mt,role));
   else try{r=await post(base(n)+'/chat/completions',{method:'POST',headers:hdr(n),body:JSON.stringify(B)});http=r.status;
    d=await r.json().catch(()=>null);const eo=(Array.isArray(d)?d[0]:d)?.error;/* Gemini는 오류를 [{error:…}] 배열로 보내기도 함 */
-   if(!r.ok||eo){const em=typeof eo=='string'?eo:eo?.message||'';err=FATAL[http]?FATAL[http]+(em?' (서버: '+em.slice(0,120)+')':''):`HTTP ${http}${em?': '+em:''}`}}catch(e){err=e.message||String(e)}
+   if(!r.ok||eo){const em=typeof eo=='string'?eo:eo?.message||'';err=FATAL[http]?FATAL[http]+(em?' (서버: '+em.slice(0,120)+')':''):`HTTP ${http}${em?': '+em:''}`;if(http==401&&deskCx(n))err='프로그램(EvalAI)이 다시 켜져 연결 암호가 바뀌었습니다. 화면을 새로 고친 뒤(F5) 다시 하세요 — 자료는 그대로입니다.'}}catch(e){err=e.message||String(e)}
   if(Array.isArray(d))d=null;
   const ch=d?.choices?.[0],m=ch?.message||{},fr=String(ch?.finish_reason||'');let t=m.content;if(Array.isArray(t))t=t.map(x=>x?.text||'').join('');t=String(t??'');
   if(!t.trim()&&m.reasoning_content)t=String(m.reasoning_content);/* 일부 로컬 추론 모델은 답을 reasoning_content에만 넣음 */
@@ -5735,6 +5737,7 @@ var CX={info:null,busy:false,err:'',stage:'',miss:false,
   if(r.status===404)throw new Error('이 프로그램(v'+EVALAI_DESKTOP.ver+')은 경로 지정을 못 합니다 — 화면 위 안내대로 새 EvalAI.exe를 받으세요.');if(!r.ok)throw new Error(d?.error?.message||'HTTP '+r.status);await CX.desk()}catch(e){CX.err=e.message;CX.show()}},
  async desk(){const E=window.EVALAI_DESKTOP;if(!E)return;document.body.classList.add('desk');let first=false;try{first=!localStorage.deskInit;localStorage.deskInit='1'}catch{}
   if(first&&$('#prov').value!='cx'){$('#prov').value='cx';prov()}
+  if($('#prov').value=='cx'&&$('#prov2').value=='cx'){const m2=$('#model2').value;$('#prov2').value='same';PVK[2]='same';prov2Vis();setModel(m2,'model2');cfgSave()}/* v43.3: 채점 연결도 같은 CLI 중계면 하나로 합침 */
   if($('#prov').value=='cx'){await CX.probe();$('#url').value=E.base;$('#key').value=E.token;kSet('cx',E.token);PVK[1]='cx';cfgSave();const m0=$('#model').value;await models();if(!/-cli\//.test(m0)){const o=[...$('#model').options].map(x=>x.value);setModel(o.includes(PD.cx[1])?PD.cx[1]:o.find(v=>/-cli\//.test(v))||'');cfgSave()}setSum();aiDefault()}
   else kSet('cx',E.token);
   UPU.start();
