@@ -31,30 +31,37 @@ fixPath();
 const CLIF=n=>path.join(D,`cli-${n}.txt`);
 /* v21: CLI 경로는 파일 이름이 claude·gemini(.exe/.cmd)인 것만 받음 — 다른 프로그램(cmd.exe 등)을 CLI로 지정해 명령을 실행시키지 못하게 */
 const okCli=(n,p)=>new RegExp(`^${n}(\\.(exe|cmd))?$`,'i').test(path.basename(String(p||'')))&&!/[\r\n"%&|<>^]/.test(String(p||''));
+const NPMP={at:0,p:''};/* npm 전역 폴더는 10분 기억(npm 실행이 몇 초 걸림) */
 function findCli(n){const env=process.env[n.toUpperCase()+'_CMD'];if(env&&(fs.existsSync(env)||has(env)))return env;
  try{const p=fs.readFileSync(CLIF(n),'utf8').trim();if(p&&okCli(n,p)&&fs.existsSync(p))return p}catch{}
  if(WIN){const H=os.homedir(),A=process.env.APPDATA||path.join(H,'AppData','Roaming'),L=process.env.LOCALAPPDATA||path.join(H,'AppData','Local'),PF=process.env.ProgramFiles||'C:\\Program Files';
   const C=[path.join(H,'.local','bin',n+'.exe'),path.join(A,'npm',n+'.cmd'),path.join(L,'Programs',n,n+'.exe'),path.join(L,'Microsoft','WinGet','Links',n+'.exe'),path.join(PF,'nodejs',n+'.cmd'),path.join(H,'scoop','shims',n+'.exe'),path.join(L,'Volta','bin',n+'.exe'),path.join(H,'.bun','bin',n+'.exe'),path.join(L,'pnpm',n+'.cmd')];
+  /* v26: nvm-windows(NVM_SYMLINK·C:\\nvm4w\\nodejs·%APPDATA%\\nvm\\버전), 사용자 지정 npm 전역 폴더(npm prefix -g) */
+  for(const d of[process.env.NVM_SYMLINK,'C:\\nvm4w\\nodejs',process.env.NVM_HOME].filter(Boolean))C.push(path.join(d,n+'.cmd'));
+  try{const NV=process.env.NVM_HOME||path.join(A,'nvm');for(const d of fs.readdirSync(NV).filter(x=>/^v?\d/.test(x)).slice(-6))C.push(path.join(NV,d,n+'.cmd'))}catch{}
+  if(n==='gemini'||n==='codex'){if(Date.now()-NPMP.at>600000){NPMP.at=Date.now();try{NPMP.p=execSync('npm prefix -g',{windowsHide:true,stdio:['ignore','pipe','ignore'],timeout:4000,shell:true}).toString().trim()}catch{NPMP.p=''}}if(NPMP.p)C.push(path.join(NPMP.p,n+'.cmd'))}
   /* v24: fnm은 셸마다 하위 폴더(fnm_multishells\<번호>)에 node가 있어 그 안을 봄 */
   try{const FD=path.join(L,'fnm_multishells');for(const d of fs.readdirSync(FD).slice(-20))for(const e of['.cmd','.exe'])C.push(path.join(FD,d,n+e))}catch{}
   for(const p of C)try{if(fs.existsSync(p)&&fs.statSync(p).isFile())return p}catch{}
   try{const o=execSync('where '+n,{windowsHide:true,stdio:['ignore','pipe','ignore'],timeout:1500}).toString().split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const pick=o.find(x=>/\.exe$/i.test(x))||o.find(x=>/\.cmd$/i.test(x))||o[0];if(pick)return pick}catch{}
   return null}
  return has(n)?n:(fs.existsSync(path.join(os.homedir(),'.local','bin',n))?path.join(os.homedir(),'.local','bin',n):null)}
-const VER='25';let CLIP={},HAS={},HAST=0;
+const VER='26';let CLIP={},HAS={},HAST=0;
 const recheck=(force)=>{if(force||Date.now()-HAST>(KINDS.some(k=>HAS[k])?60000:15000)){/* v23: 못 찾았을 때도 15초는 기억(where·reg 조회가 프로그램을 잠깐 멈추게 해서 다른 요청이 늦어졌음) */CLIP={};HAS={};for(const k of KINDS){CLIP[k]=findCli(k);HAS[k]=!!CLIP[k]}HAST=Date.now()}};recheck(true);/* 중계를 켠 뒤 CLI를 설치해도 알아챔 */
 const models=()=>{recheck();return[...(HAS.claude?['claude-cli/sonnet','claude-cli/opus','claude-cli/haiku']:[]),...(HAS.gemini?['gemini-cli/gemini-2.5-pro','gemini-cli/gemini-2.5-flash']:[]),...(HAS.codex?['codex-cli/default']:[]),...(HAS.agy?['agy-cli/default']:[])]};
 /* 짝짓기 허용 창: Windows는 맨 위 메시지 상자, macOS는 osascript, 리눅스는 zenity — 없으면 이 창(터미널)에서 y/n */
 
-function ask(msg){return new Promise(ok=>{const done=c=>ok(c===0);let p;
- try{if(WIN){const ps=`Add-Type -AssemblyName System.Windows.Forms;$f=New-Object System.Windows.Forms.Form -Property @{TopMost=$true;ShowInTaskbar=$false};$r=[System.Windows.Forms.MessageBox]::Show($f,'${msg.replace(/'/g,"''")}','통합 평가 도우미 CLI 중계','YesNo','Question');if($r -eq 'Yes'){exit 0}else{exit 1}`;
+/* v26: 확인 창이 다른 창 뒤에 숨지 않게 — 보이지 않는 맨 위 창을 먼저 띄워 앞으로 가져온 뒤 그 위에 메시지 상자. ms를 주면 그 시간 안에 답이 없을 때 닫고 'timeout' */
+function ask(msg,ms){return new Promise(ok=>{let fin=false;const end=v=>{if(fin)return;fin=true;clearTimeout(tm);ok(v)},done=c=>end(c===0);let p,tm=null;
+ try{if(WIN){const ps=`Add-Type -AssemblyName System.Windows.Forms;$f=New-Object System.Windows.Forms.Form -Property @{TopMost=$true;ShowInTaskbar=$true;Text='통합 평가 도우미';StartPosition='Manual';Location=New-Object System.Drawing.Point(-3000,-3000);Size=New-Object System.Drawing.Size(1,1)};$f.Show();$f.Activate();$r=[System.Windows.Forms.MessageBox]::Show($f,'${msg.replace(/'/g,"''")}','통합 평가 도우미 CLI 중계','YesNo','Question');if($r -eq 'Yes'){exit 0}else{exit 1}`;
    p=spawn('powershell',['-NoProfile','-STA','-WindowStyle','Hidden','-EncodedCommand',Buffer.from(ps,'utf16le').toString('base64')],{windowsHide:true})}
   else if(process.platform==='darwin')p=spawn('osascript',['-e',`display dialog "${msg.replace(/["\\]/g,'')}" with title "통합 평가 도우미 CLI 중계" buttons {"거부","허용"} default button "허용"`,'-e','if button returned of result is "허용" then return "ok"']);
   else if(has('zenity'))p=spawn('zenity',['--question','--title=통합 평가 도우미 CLI 중계','--text='+msg]);
   else if(process.stdin.isTTY){process.stdout.write('\n'+msg+' (y/n) ');process.stdin.resume();process.stdin.once('data',d=>{process.stdin.pause();ok(/^y/i.test(String(d).trim()))});return}
   else return ok(false);
   if(process.platform==='darwin'){let o='';p.stdout.on('data',d=>o+=d);p.on('close',()=>ok(/ok/.test(o)));p.on('error',()=>ok(false));return}
-  p.on('close',done);p.on('error',()=>ok(false))}catch{ok(false)}})}
+  if(ms)tm=setTimeout(()=>{try{p.kill()}catch{}end('timeout')},ms);
+  p.on('close',done);p.on('error',()=>end(false))}catch{end(false)}})}
 let LEGACY=false,run=0;const Q=[];const slot=()=>new Promise(r=>{if(run<CONC){run++;r()}else Q.push(r)}),free=()=>{const n=Q.shift();if(n)n();else run--};
 /* v21: CORS 헤더 없음 — 앱 화면과 같은 주소(127.0.0.1:포트)에서 온 요청만 씀 */
 const SEC={'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Cache-Control':'no-store'};
@@ -68,10 +75,11 @@ function build(messages,dir){let txt='',n=0;const imgs=[];
  return{txt:txt.trim(),imgs}}
 /* Windows: .exe는 그대로, .cmd·.bat는 cmd로(인자마다 따옴표 — 띄어쓰기 있는 지시문이 쪼개지지 않게) */
 const qa=a=>`"${String(a).replace(/"/g,'""')}"`;
-function exec(cmd,args,input,cwd){return new Promise((ok,no)=>{const real=CLIP[cmd]||cmd;let p;
- if(WIN&&/\.(cmd|bat)$/i.test(real))p=spawn(process.env.ComSpec||'cmd.exe',['/d','/s','/c',`"${[qa(real),...args.map(qa)].join(' ')}"`],{cwd,windowsHide:true,windowsVerbatimArguments:true,env:process.env});
- else if(WIN&&!/\.exe$/i.test(real)&&!path.isAbsolute(real))p=spawn(process.env.ComSpec||'cmd.exe',['/d','/s','/c',`"${[real,...args.map(qa)].join(' ')}"`],{cwd,windowsHide:true,windowsVerbatimArguments:true,env:process.env});
- else p=spawn(real,args,{cwd,windowsHide:true,env:process.env});let out='',er='';
+/* v26: 새 Gemini CLI(0.7x)는 '믿는 폴더'가 아니면 -p(헤드리스)를 거부함(종료 코드 55). 임시 폴더는 이 프로그램이 만든 빈 폴더(도구를 뺀 설정만 둠)라 이번 실행에서만 믿게 함 */
+function exec(cmd,args,input,cwd){return new Promise((ok,no)=>{const real=CLIP[cmd]||cmd;let p;const ENV=cmd==='gemini'?{...process.env,GEMINI_CLI_TRUST_WORKSPACE:'true'}:process.env;
+ if(WIN&&/\.(cmd|bat)$/i.test(real))p=spawn(process.env.ComSpec||'cmd.exe',['/d','/s','/c',`"${[qa(real),...args.map(qa)].join(' ')}"`],{cwd,windowsHide:true,windowsVerbatimArguments:true,env:ENV});
+ else if(WIN&&!/\.exe$/i.test(real)&&!path.isAbsolute(real))p=spawn(process.env.ComSpec||'cmd.exe',['/d','/s','/c',`"${[real,...args.map(qa)].join(' ')}"`],{cwd,windowsHide:true,windowsVerbatimArguments:true,env:ENV});
+ else p=spawn(real,args,{cwd,windowsHide:true,env:ENV});let out='',er='';
  const t=setTimeout(()=>{p.kill();no(new Error(`CLI가 ${TIMEOUT/1000}초 안에 끝나지 않았습니다`))},TIMEOUT);
  p.stdout.on('data',d=>out+=d);p.stderr.on('data',d=>er+=d);p.on('error',e=>{clearTimeout(t);no(e)});
  p.on('close',c=>{clearTimeout(t);if(c!==0&&!out.trim())no(new Error(`CLI 오류(코드 ${c}): ${er.trim().slice(0,400)||'출력 없음'}`));else ok(out)});
@@ -143,8 +151,8 @@ const needLogin=m=>/login|log in|auth|api key|credential|unauthori|401|403|인�
 async function cliConnect(n){const S=SET[n],st=(step,msg)=>{S.step=step;S.msg=msg;console.log(`[연결 ${n}] ${step} ${msg}`)};
  try{recheck(true);
   if(!HAS[n]){if(!WIN)return st('fail',`${NAME[n]}가 없습니다. 터미널에서 설치하세요: ${UNIX_INST[n]}`);
-   st('ask',`이 컴퓨터 화면에서 ${NAME[n]} 설치를 허용하세요.`);
-   if(!await ask(`${NAME[n]}가 이 컴퓨터에 없습니다.\n공식 방법으로 설치할까요?\n(${INST_SRC[n]})\n\n설치 창이 열리고 몇 분 걸릴 수 있습니다.`))return st('fail','설치를 취소했습니다.');
+   st('ask',`${NAME[n]}를 이 컴퓨터에서 찾지 못했습니다. 화면에 뜬 설치 확인 창에서 [예]를 누르세요(안 보이면 작업 표시줄의 '통합 평가 도우미').`);
+   const yes=await ask(`${NAME[n]}가 이 컴퓨터에 없습니다.\n공식 방법으로 설치할까요?\n(${INST_SRC[n]})\n\n설치 창이 열리고 몇 분 걸릴 수 있습니다.`,180000);if(yes==='timeout')return st('fail','설치 확인 창에 3분 동안 답이 없었습니다. 작업 표시줄에서 "통합 평가 도우미" 창을 찾아 [예]를 누르거나, 칩을 다시 누르세요.');if(!yes)return st('fail','설치를 취소했습니다.');
    st('install',`${NAME[n]} 설치 창이 열렸습니다. 끝날 때까지 기다려 주세요.`);await winWindow(`${NAME[n]} 설치`,psEnc(INST[n]));refreshPath();recheck(true);
    if(!HAS[n])return st('fail',`설치 뒤에도 ${NAME[n]}를 찾지 못했습니다. 설치 창의 오류를 확인하거나 경로를 직접 지정하세요.`)}
   st('test','시험 질문을 보내 연결을 확인하는 중…');let r=await probeCli(n);
