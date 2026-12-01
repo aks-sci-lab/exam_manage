@@ -46,9 +46,12 @@ function findCli(n){const env=process.env[n.toUpperCase()+'_CMD'];if(env&&(fs.ex
   try{const o=execSync('where '+n,{windowsHide:true,stdio:['ignore','pipe','ignore'],timeout:1500}).toString().split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const pick=o.find(x=>/\.exe$/i.test(x))||o.find(x=>/\.cmd$/i.test(x))||o[0];if(pick)return pick}catch{}
   return null}
  return has(n)?n:(fs.existsSync(path.join(os.homedir(),'.local','bin',n))?path.join(os.homedir(),'.local','bin',n):null)}
-const VER='27';let CLIP={},HAS={},HAST=0;
+const VER='28';let CLIP={},HAS={},HAST=0;
 const recheck=(force)=>{if(force||Date.now()-HAST>(KINDS.some(k=>HAS[k])?60000:15000)){/* v23: 못 찾았을 때도 15초는 기억(where·reg 조회가 프로그램을 잠깐 멈추게 해서 다른 요청이 늦어졌음) */CLIP={};HAS={};for(const k of KINDS){CLIP[k]=findCli(k);HAS[k]=!!CLIP[k]}HAST=Date.now()}};recheck(true);/* 중계를 켠 뒤 CLI를 설치해도 알아챔 */
-const models=()=>{recheck();return[...(HAS.claude?['claude-cli/sonnet','claude-cli/opus','claude-cli/haiku']:[]),...(HAS.gemini?['gemini-cli/gemini-2.5-pro','gemini-cli/gemini-2.5-flash']:[]),...(HAS.codex?['codex-cli/default']:[]),...(HAS.agy?['agy-cli/default']:[])]};
+const models=()=>{recheck();return[...(HAS.claude?['claude-cli/sonnet','claude-cli/opus','claude-cli/haiku']:[]),...(HAS.gemini?['gemini-cli/gemini-2.5-pro','gemini-cli/gemini-2.5-flash']:[]),...(HAS.codex?['codex-cli/default']:[]),...(HAS.agy?['agy-cli/default',...agyModels()]:[])]};
+/* v28: Antigravity CLI 모델 목록 — 'agy models' 출력에서 모델 이름(gemini-…·claude-… 등)만 골라 10분 기억. 못 읽으면 기본 모델만 */
+const AGYM={at:0,list:[],busy:false};
+function agyModels(){if(Date.now()-AGYM.at>600000&&!AGYM.busy&&CLIP.agy){AGYM.busy=true;AGYM.at=Date.now();exec('agy',['models'],'',os.tmpdir()).then(o=>{const L=[...new Set((String(o).match(/\b(?:gemini|claude|gpt)[\w.\-]*\b/gi)||[]).map(x=>x.toLowerCase()).filter(x=>/^[\w.\-]+$/.test(x)&&x.length<60))];if(L.length)AGYM.list=L.slice(0,20)}).catch(()=>{}).finally(()=>{AGYM.busy=false})}return AGYM.list.map(m=>'agy-cli/'+m)}
 /* 짝짓기 허용 창: Windows는 맨 위 메시지 상자, macOS는 osascript, 리눅스는 zenity — 없으면 이 창(터미널)에서 y/n */
 
 /* v26·v27: 확인 창이 다른 창 뒤에 숨지 않게 — 화면 가운데에 투명한 맨 위 창을 먼저 띄워 앞으로 가져온 뒤 그 위에 메시지 상자(v26은 그 창을 화면 밖에 둬서 상자도 화면 밖에 떴음). ms를 주면 그 시간 안에 답이 없을 때 닫고 'timeout' */
@@ -107,13 +110,16 @@ async function chat(body){const id=String(body.model||'');const[tool,model]=id.s
    prompt+='\n\n(파일을 읽거나 명령을 실행하지 말고, 다른 설명 없이 요청한 형식의 답만 출력하세요.)';const of=path.join(dir,'answer.txt');
    const A=['exec',...imgs.flatMap(f=>['-i',path.join(dir,f)]),'--skip-git-repo-check','--sandbox','read-only','--ephemeral','--color','never','-o',of];if(model!=='default')A.push('-m',model);A.push('-');
    out=await exec('codex',A,prompt,dir);let t='';try{t=fs.readFileSync(of,'utf8')}catch{}return{text:(t||out).trim(),usage:{prompt_tokens:0,completion_tokens:0}}}
-  else if(kind==='agy'){/* v22: Google Antigravity CLI(agy) 헤드리스 — -p 지시문, JSON 출력, 터미널 샌드박스. 이미지 첨부는 지원하지 않음 */
-   if(imgs.length)throw Object.assign(new Error('Antigravity CLI로는 이미지를 보낼 수 없습니다. 그림이 있는 작업은 Claude Code·Gemini CLI·Codex를 고르세요.'),{code:400});
-   prompt+='\n\n(파일을 읽거나 명령을 실행하지 말고, 다른 설명 없이 요청한 형식의 답만 출력하세요.)';if(prompt.length>30000)throw Object.assign(new Error('Antigravity CLI로 보내기에는 요청이 너무 깁니다. 다른 CLI를 고르세요.'),{code:400});
-   const A=['-p',prompt,'--output-format','json','--sandbox'];if(model!=='default')A.push('--model',model);
+  else if(kind==='agy'){/* v22: Google Antigravity CLI(agy) 헤드리스 — -p 지시문, JSON 출력, 터미널 샌드박스.
+    v28: 그림도 보냄 — agy에는 그림 첨부 옵션이 없어서, 그림 파일을 이 요청만의 임시 폴더(작업 폴더)에 두고 그 경로를 지시문에 적어 Antigravity가 파일 보기 도구로 열게 함(--add-dir로 그 폴더만 허용) */
+   prompt+='\n\n(명령을 실행하거나 파일을 쓰지 말고, 다른 설명 없이 요청한 형식의 답만 출력하세요.)';
+   if(imgs.length)prompt+='\n\n[첨부 이미지] 아래 그림 파일을 파일 보기 도구로 열어 그 내용을 보고 답하세요. 이 파일들 말고 다른 파일은 열지 마세요.\n'+imgs.map(f=>path.join(dir,f)).join('\n');
+   if(prompt.length>30000)throw Object.assign(new Error('Antigravity CLI로 보내기에는 요청이 너무 깁니다. 다른 CLI를 고르세요.'),{code:400});
+   const A=['-p',prompt,'--output-format','json','--sandbox','--add-dir',dir];if(model!=='default')A.push('--model',model);
    out=await exec('agy',A,'',dir);let j=null;try{j=JSON.parse(out.slice(out.indexOf('{')))}catch{}
    if(j&&(j.status&&j.status!=='SUCCESS'||j.error))throw new Error('Antigravity CLI: '+String(j.error?.message||j.error||j.status).slice(0,300));
-   return{text:String(j?.response??out).trim(),usage:{prompt_tokens:j?.usage?.input_tokens||0,completion_tokens:j?.usage?.output_tokens||0}}}
+   const t=String(j?.response??out).trim();if(!t)throw new Error('Antigravity CLI가 빈 답을 냈습니다(사용량 한도·로그인을 확인하세요)');
+   return{text:t,usage:{prompt_tokens:j?.usage?.input_tokens||0,completion_tokens:j?.usage?.output_tokens||0}}}
   else{/* v21: Gemini CLI도 명령 실행·파일 쓰기·웹 도구를 빼고 실행(작업 폴더 설정). 읽기는 Gemini가 작업 폴더(임시 폴더) 안으로 제한함 */
    /* v24: 읽기 도구도 뺌(이미지가 없으면 read_many_files까지). 학생 글 속 '@경로'는 Gemini가 파일 첨부로 읽으므로 '＠'로 바꾸고, 진짜 첨부 이미지만 맨 끝에 '@파일'로 붙임 */
    const GX=['run_shell_command','write_file','replace','web_fetch','google_web_search','save_memory','read_file','list_directory','glob','search_file_content',...(imgs.length?[]:['read_many_files'])];prompt=prompt.replace(/@/g,'＠');
@@ -157,7 +163,7 @@ async function cliConnect(n){const S=SET[n],st=(step,msg)=>{S.step=step;S.msg=ms
   st('test','시험 질문을 보내 연결을 확인하는 중…');let r=await probeCli(n);
   if(!r.ok){if(!WIN)return st('fail',`시험 질문 실패: ${r.err||r.text}. 터미널에서 ${n}를 실행해 로그인한 뒤 다시 누르세요.`);
    st('login',`로그인 창이 열렸습니다. 브라우저에서 로그인하고, 끝나면 그 창을 닫으세요.${r.err&&!needLogin(r.err)?' (시험 질문 오류: '+r.err.slice(0,120)+')':''}`);
-   const exe=CLIP[n],msg={claude:'Claude Code 로그인: 처음이면 화면 테마를 고르고, 로그인 방법에서 Claude 계정(구독)을 고르면 브라우저가 열립니다. 로그인이 끝나면 /exit 를 입력하거나 이 창을 닫으세요.',gemini:'Gemini CLI 로그인: 인증 방법에서 Login with Google을 고르면 브라우저가 열립니다. 로그인이 끝나면 /quit 를 입력하거나 이 창을 닫으세요.',codex:'Codex 로그인: 브라우저가 열리면 ChatGPT 계정으로 로그인하세요. 끝나면 이 창은 저절로 닫힙니다.',agy:'Antigravity 로그인: 브라우저가 열리면 Google 계정으로 로그인하세요. 로그인이 끝나면 /quit 를 입력하거나 이 창을 닫으세요.'}[n];
+   const exe=CLIP[n],msg={claude:'Claude Code 로그인: 처음이면 화면 테마를 고르고, 로그인 방법에서 Claude 계정(구독)을 고르면 브라우저가 열립니다. 로그인이 끝나면 /exit 를 입력하거나 이 창을 닫으세요.',gemini:'Gemini CLI 로그인: 2026년 6월부터 개인 Google 계정·Google AI Pro로는 로그인할 수 없습니다(Google이 Antigravity로 옮김). 개인 계정이면 이 창을 닫고 Google Antigravity를 연결하세요. 유료 Gemini API 키가 있으면 Use Gemini API Key를 고르세요. 끝나면 /quit 를 입력하거나 이 창을 닫으세요.',codex:'Codex 로그인: 브라우저가 열리면 ChatGPT 계정으로 로그인하세요. 끝나면 이 창은 저절로 닫힙니다.',agy:'Antigravity 로그인: 브라우저가 열리면 Google 계정으로 로그인하세요. 로그인이 끝나면 /quit 를 입력하거나 이 창을 닫으세요.'}[n];
    const lf=path.join(D,`login-${n}.cmd`);fs.writeFileSync(lf,['@echo off','chcp 65001 >nul',`title ${NAME[n]} 로그인`,'echo.',`echo  ${msg.replace(/[&|<>^()]/g,'')}`,'echo.','cd /d "%USERPROFILE%"',n==='codex'?`"${exe}" login`:`"${exe}"`,''].join('\r\n'));
    await winOpen(`${NAME[n]} 로그인`,lf);/* v24: 경로에 띄어쓰기·한글이 있어도 되게 인자 배열로 */
    st('test','로그인 뒤 시험 질문을 다시 보내는 중…');r=await probeCli(n)}
