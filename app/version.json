@@ -1,9 +1,9 @@
 {
- "app": "44.1",
+ "app": "44.2",
  "exe": "29",
  "exeMin": "29",
  "exeUrl": "https://github.com/aks-sci-lab/exam_manage/raw/main/release/EvalAI.zip",
- "notes": "v44.1 · 프로그램 v29: 이 컴퓨터의 Claude Code가 로그인되어 있지 않을 때(출제 AI 등에서 'HTTP 500: Claude CLI: Not logged in' 오류) 이제 설정의 칩이 '⚠ Claude Code · 로그인 필요'로 바뀌고, 로그인 창을 바로 열지 묻습니다. 같은 오류로 1분 넘게 다시 시도하던 것도 없앴습니다. 화면 위 [지금 업데이트]를 눌러 새 프로그램으로 바꿔 주세요.",
- "sha256": "1dd478b39996a701992caa038a889711c7ff7cfb41cf32a1283e5085e2460da3",
+ "notes": "v44.2: 설정 · AI 연결에서 AI가 맡는 일을 제대로 보이게 했습니다. 첫 줄이 '✍ 출제·채점·세특'(문항 출제·문제 코치·출제 AI 채팅, 채점, 세특·평가계획 문서)이고, 그 아래가 채점할 때 쓰는 '📝 손글씨 읽기'입니다. 프로그램(v29)은 그대로입니다.",
+ "sha256": "f8d8712d85374db6978ace428404c1cdec273d56d9532327f5cbeb8208acc6bc",
  "exeZipSha256": "95b3221d56150c6d51fdb85a0a4948e64cc469e68c32ff9f1730731ca0b62694"
 }
