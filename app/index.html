@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>통합 평가 도우미</title>
-<meta name="evalai-ver" content="43.2">
+<meta name="evalai-ver" content="43.3">
 <!-- v24 보안: 외부 라이브러리는 무결성 값(integrity)이 맞을 때만 실행, CSP로 허용한 곳에만 연결 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://api.anthropic.com https://generativelanguage.googleapis.com https://*.apigw.ntruss.com https://*.apigw.fin-ntruss.com https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css" integrity="sha384-STKhRt1NV3HXjdmg+AShIj4xPalD60MD7yH6ukZ6j92lz4b5f/7O/FB+LFVBipAU" crossorigin="anonymous">
@@ -5726,7 +5726,7 @@ var CX={info:null,busy:false,err:'',stage:'',miss:false,
  /* v18 데스크톱(EvalAI.exe)으로 열렸을 때: 같은 프로그램이 CLI를 맡으므로 확인·설치 없이 바로 연결 */
  cs:null,
  LAB:{claude:'Claude Code',gemini:'Gemini CLI',codex:'OpenAI Codex',agy:'Google Antigravity'},
- async cliConn(n){if((n=='codex'||n=='agy')&&+EVALAI_DESKTOP.ver<22){CX.err=CX.LAB[n]+' 연결은 새 데스크톱 프로그램(v22)이 필요합니다 — 화면 위 안내대로 EvalAI.zip을 새로 받으세요.';CX.show();return}if(!confirm(CX.LAB[n]+'를 연결합니다.\n없으면 설치 창이, 로그인이 필요하면 로그인 창이 이 컴퓨터에 열립니다. 계속할까요?'))return;CX.err='';
+ async cliConn(n){if((n=='codex'||n=='agy')&&+EVALAI_DESKTOP.ver<22){CX.err=CX.LAB[n]+' 연결은 새 데스크톱 프로그램(v22)이 필요합니다 — 화면 위 안내대로 EvalAI.zip을 새로 받으세요.';CX.show();return}const SRC={claude:'claude.ai 공식 설치 스크립트, 필요하면 Git for Windows',gemini:'npm 패키지 @google/gemini-cli, 필요하면 Node.js',codex:'npm 패키지 @openai/codex, 필요하면 Node.js',agy:'antigravity.google 설치 스크립트'}[n];if(!confirm(CX.info?.cli&&!CX.info.cli[n]?`${CX.LAB[n]}가 이 컴퓨터에 없습니다. 공식 방법으로 설치할까요?\n(${SRC})\n\n[확인]을 누르면 설치 창(검은 창)이 열리고 몇 분 걸립니다. 끝나면 로그인 창이 열립니다.`:CX.LAB[n]+'를 연결합니다.\n로그인이 필요하면 로그인 창이 이 컴퓨터에 열립니다. 계속할까요?'))return;CX.err='';
   try{const r=await fetch(CX.root()+'/cli/connect',{method:'POST',headers:{Authorization:'Bearer '+EVALAI_DESKTOP.token,'Content-Type':'application/json'},body:JSON.stringify({name:n})});
    if(r.status===404)throw new Error('이 프로그램(v'+EVALAI_DESKTOP.ver+')에는 연결 기능이 없습니다 — 새 EvalAI.zip을 받아 압축을 풀고 그 EvalAI.exe를 실행하세요.');if(!r.ok)throw new Error('HTTP '+r.status);CX.cpoll()}catch(e){CX.err=e.message;CX.show()}},
  async cpoll(){clearTimeout(CX.pt);try{const r=await fetch(CX.root()+'/cli/status',{headers:{Authorization:'Bearer '+EVALAI_DESKTOP.token}});const d=await r.json();CX.cs=d.state;CX.show();
