@@ -46,7 +46,7 @@ function findCli(n){const env=process.env[n.toUpperCase()+'_CMD'];if(env&&(fs.ex
   try{const o=execSync('where '+n,{windowsHide:true,stdio:['ignore','pipe','ignore'],timeout:1500}).toString().split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const pick=o.find(x=>/\.exe$/i.test(x))||o.find(x=>/\.cmd$/i.test(x))||o[0];if(pick)return pick}catch{}
   return null}
  return has(n)?n:(fs.existsSync(path.join(os.homedir(),'.local','bin',n))?path.join(os.homedir(),'.local','bin',n):null)}
-const VER='29';let CLIP={},HAS={},HAST=0;
+const VER='30';let CLIP={},HAS={},HAST=0;
 const recheck=(force)=>{if(force||Date.now()-HAST>(KINDS.some(k=>HAS[k])?60000:15000)){/* v23: 못 찾았을 때도 15초는 기억(where·reg 조회가 프로그램을 잠깐 멈추게 해서 다른 요청이 늦어졌음) */CLIP={};HAS={};for(const k of KINDS){CLIP[k]=findCli(k);HAS[k]=!!CLIP[k]}HAST=Date.now()}};recheck(true);/* 중계를 켠 뒤 CLI를 설치해도 알아챔 */
 const models=()=>{recheck();return[...(HAS.claude?['claude-cli/sonnet','claude-cli/opus','claude-cli/haiku']:[]),...(HAS.gemini?['gemini-cli/gemini-2.5-pro','gemini-cli/gemini-2.5-flash']:[]),...(HAS.codex?['codex-cli/default']:[]),...(HAS.agy?['agy-cli/default',...agyModels()]:[])]};
 /* v28: Antigravity CLI 모델 목록 — 'agy models' 출력에서 모델 이름(gemini-…·claude-… 등)만 골라 10분 기억. 못 읽으면 기본 모델만 */
@@ -164,11 +164,12 @@ async function cliConnect(n){const S=SET[n],st=(step,msg)=>{S.step=step;S.msg=ms
    /* v27: 설치 동의는 앱의 확인창([확인] = 없으면 설치)으로 받음 — 이 프로그램이 따로 띄우던 확인 상자는 화면에 안 보이는 일이 있어 뺌 */
    st('install',`${NAME[n]} 설치 창이 열렸습니다. 끝날 때까지 기다려 주세요.`);await winWindow(`${NAME[n]} 설치`,psEnc(INST[n]));refreshPath();recheck(true);
    if(!HAS[n])return st('fail',`설치 뒤에도 ${NAME[n]}를 찾지 못했습니다. 설치 창의 오류를 확인하거나 경로를 직접 지정하세요.`)}
-  st('test','시험 질문을 보내 연결을 확인하는 중…');let r=await probeCli(n);
+  /* v30: 로그인 흔적이 없으면 시험 질문(최대 2분)을 건너뛰고 바로 로그인 창 */
+  const noCred=n==='claude'&&loginHint().claude===false;let r=noCred?{ok:false,err:'Not logged in'}:(st('test','시험 질문을 보내 연결을 확인하는 중…'),await probeCli(n));
   if(!r.ok){if(!WIN)return st('fail',`시험 질문 실패: ${r.err||r.text}. 터미널에서 ${n}를 실행해 로그인한 뒤 다시 누르세요.`);
    st('login',`로그인 창이 열렸습니다. 브라우저에서 로그인하고, 끝나면 그 창을 닫으세요.${r.err&&!needLogin(r.err)?' (시험 질문 오류: '+r.err.slice(0,120)+')':''}`);
-   const exe=CLIP[n],msg={claude:'Claude Code 로그인: 처음이면 화면 테마를 고르고, 로그인 방법에서 Claude 계정(구독)을 고르면 브라우저가 열립니다. 로그인 화면 없이 입력 칸이 바로 나오면 /login 을 입력하세요. 로그인이 끝나면 /exit 를 입력하거나 이 창을 닫으세요.',gemini:'Gemini CLI 로그인: 2026년 6월부터 개인 Google 계정·Google AI Pro로는 로그인할 수 없습니다(Google이 Antigravity로 옮김). 개인 계정이면 이 창을 닫고 Google Antigravity를 연결하세요. 유료 Gemini API 키가 있으면 Use Gemini API Key를 고르세요. 끝나면 /quit 를 입력하거나 이 창을 닫으세요.',codex:'Codex 로그인: 브라우저가 열리면 ChatGPT 계정으로 로그인하세요. 끝나면 이 창은 저절로 닫힙니다.',agy:'Antigravity 로그인: 브라우저가 열리면 Google 계정으로 로그인하세요. 로그인이 끝나면 /quit 를 입력하거나 이 창을 닫으세요.'}[n];
-   const lf=path.join(D,`login-${n}.cmd`);fs.writeFileSync(lf,['@echo off','chcp 65001 >nul',`title ${NAME[n]} 로그인`,'echo.',`echo  ${msg.replace(/[&|<>^()]/g,'')}`,'echo.','cd /d "%USERPROFILE%"',n==='codex'?`"${exe}" login`:`"${exe}"`,''].join('\r\n'));
+   const exe=CLIP[n],msg={claude:'Claude Code 로그인: 곧 브라우저가 열립니다. Claude 계정(구독)으로 로그인하고 [승인]을 누르면 이 창은 저절로 닫히고 앱이 다시 확인합니다. 브라우저가 안 열리면 아래에 나온 주소를 복사해 브라우저에 붙여 넣으세요.',gemini:'Gemini CLI 로그인: 2026년 6월부터 개인 Google 계정·Google AI Pro로는 로그인할 수 없습니다(Google이 Antigravity로 옮김). 개인 계정이면 이 창을 닫고 Google Antigravity를 연결하세요. 유료 Gemini API 키가 있으면 Use Gemini API Key를 고르세요. 끝나면 /quit 를 입력하거나 이 창을 닫으세요.',codex:'Codex 로그인: 브라우저가 열리면 ChatGPT 계정으로 로그인하세요. 끝나면 이 창은 저절로 닫힙니다.',agy:'Antigravity 로그인: 브라우저가 열리면 Google 계정으로 로그인하세요. 로그인이 끝나면 /quit 를 입력하거나 이 창을 닫으세요.'}[n];
+   const lf=path.join(D,`login-${n}.cmd`);fs.writeFileSync(lf,['@echo off','chcp 65001 >nul',`title ${NAME[n]} 로그인`,'echo.',`echo  ${msg.replace(/[&|<>^()]/g,'')}`,'echo.','cd /d "%USERPROFILE%"',n==='codex'?`"${exe}" login`:n==='claude'?`call "${exe}" auth login || call "${exe}" /login`:`"${exe}"`,''].join('\r\n'));
    await winOpen(`${NAME[n]} 로그인`,lf);/* v24: 경로에 띄어쓰기·한글이 있어도 되게 인자 배열로 */
    st('test','로그인 뒤 시험 질문을 다시 보내는 중…');r=await probeCli(n)}
   if(r.ok)return st('ok',`${NAME[n]} 연결 완료 — 시험 질문에 "${r.text}"라고 답했습니다.`);

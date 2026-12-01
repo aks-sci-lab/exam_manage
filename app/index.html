@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>통합 평가 도우미</title>
-<meta name="evalai-ver" content="44.1">
+<meta name="evalai-ver" content="44.2">
 <!-- v24 보안: 외부 라이브러리는 무결성 값(integrity)이 맞을 때만 실행, CSP로 허용한 곳에만 연결 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://api.anthropic.com https://generativelanguage.googleapis.com https://*.apigw.ntruss.com https://*.apigw.fin-ntruss.com https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css" integrity="sha384-STKhRt1NV3HXjdmg+AShIj4xPalD60MD7yH6ukZ6j92lz4b5f/7O/FB+LFVBipAU" crossorigin="anonymous">
@@ -648,9 +648,9 @@ body.spc #autoPanel{margin-top:6px}
   <p class="hint" id="provNote"></p></details>
   <div class="f aipre" id="aiPre" hidden></div>
   <table class="airole"><tbody>
-   <tr><td class="r">📝 글자 읽기<small>손글씨 전사·답안 영역 인식 · 그림을 읽는 모델</small></td><td class="m"><select id="model" title="손글씨 전사·영역 인식에 쓰는 모델(그림을 읽을 수 있어야 함)"><option value="">(모델 불러오기 필요)</option></select><p class="hint warnl" id="ocrWarn" hidden></p></td><td class="s"><span class="ast" id="ast1"></span></td></tr>
-   <tr><td class="r">🔍 한 번 더 읽어 대조<small>다른 모델이 다시 읽어 낱말이 다르면 (?) → ❓ 확인 · 전사 요청 2배</small></td><td class="m"><div class="f" style="flex-wrap:nowrap"><label class="tgl" title="켜면 다른 모델이 같은 답안을 한 번 더 읽고, 낱말이 다른 곳에 (?)를 붙여 ❓ 확인 목록에 올립니다. 가린 그림만 보냅니다"><input id="xocr" type="checkbox" onchange="ocrWarnUi();cfgSave();aiPreUi()"><span></span></label><select id="modelX" onchange="cfgSave();aiPreUi()" title="대조 모델 — 글자 읽기와 다른 회사 모델이 좋습니다(예: 읽기 Gemini → 대조 Claude Opus)"><option value="">(고르기)</option></select></div></td><td class="s"><span class="ast" id="astX"></span></td></tr>
-   <tr><td class="r">✅ 채점·기준·AI 채팅<small id="m2note">점수·의견, 채점기준 제안·점검, 문서 분석 · 글만 다룸</small></td><td class="m"><select id="model2" title="점수·의견, 채점기준 제안·점검, 문서 분석, AI 채팅에 쓰는 모델"><option value="">(글자 읽기 모델과 같게)</option></select></td><td class="s"><span class="ast" id="ast2"></span></td></tr>
+   <tr><td class="r">✍ 출제·채점·세특<small id="m2note">문항 출제·문제 코치·출제 AI 채팅 · 채점 점수·의견·기준 · 세특·평가계획 문서 — 글을 다루는 일 모두</small></td><td class="m"><select id="model2" title="문항 출제·문제 코치·출제 AI 채팅, 채점(점수·의견·채점기준), 세특·평가계획 문서 분석에 쓰는 모델"><option value="">(손글씨 읽기 모델과 같게)</option></select></td><td class="s"><span class="ast" id="ast2"></span></td></tr>
+   <tr><td class="r">📝 손글씨 읽기<small>채점할 때 스캔한 답안·활동지의 손글씨 전사·답안 영역 인식 — 그림을 읽는 모델</small></td><td class="m"><select id="model" title="손글씨 전사·영역 인식에 쓰는 모델(그림을 읽을 수 있어야 함)"><option value="">(모델 불러오기 필요)</option></select><p class="hint warnl" id="ocrWarn" hidden></p></td><td class="s"><span class="ast" id="ast1"></span></td></tr>
+   <tr><td class="r">🔍 손글씨 한 번 더 읽어 대조<small>다른 모델이 다시 읽어 낱말이 다르면 (?) → ❓ 확인 · 전사 요청 2배</small></td><td class="m"><div class="f" style="flex-wrap:nowrap"><label class="tgl" title="켜면 다른 모델이 같은 답안을 한 번 더 읽고, 낱말이 다른 곳에 (?)를 붙여 ❓ 확인 목록에 올립니다. 가린 그림만 보냅니다"><input id="xocr" type="checkbox" onchange="ocrWarnUi();cfgSave();aiPreUi()"><span></span></label><select id="modelX" onchange="cfgSave();aiPreUi()" title="대조 모델 — 글자 읽기와 다른 회사 모델이 좋습니다(예: 읽기 Gemini → 대조 Claude Opus)"><option value="">(고르기)</option></select></div></td><td class="s"><span class="ast" id="astX"></span></td></tr>
   </tbody></table>
   <div class="f"><button class="btn sm" onclick="go(()=>aiTest())" title="글자 읽기·대조·채점 모델에 짧은 시험 요청을 한꺼번에 보내 연결을 확인합니다">🔌 모두 시험</button><button class="btn ghost sm" onclick="models(true)" title="이 연결에서 쓸 수 있는 모델을 다시 불러옵니다">↻ 모델 목록</button><span class="hint" id="aitst" aria-live="polite"></span></div>
   <details id="aiMore" class="aimore"><summary>세부 <small>대부분 그대로 두세요 · 동시 요청 · 읽으면서 바로 채점 · 정확도 재기 · 클로바 OCR</small></summary>
@@ -905,7 +905,7 @@ const CF=['prov','url','key','model','prov2','url2','key2','model2','ocrEng','cv
 const PN={lm:'LM Studio',ol:'Ollama',gm:'Gemini',cl:'Claude',cx:'CLI 중계'};
 /* v40: CLI 중계 추천 구성 — 전사 Gemini CLI(빠른 flash) · 채점 Claude Code(sonnet). 두 CLI가 따로 돌아 '전사하면서 바로 채점'이 빨라짐 */
 /* v43: AI 연결 화면 재정비 — 역할별 세 줄(📝 글자 읽기 · 🔍 대조 · ✅ 채점), 빠른 구성, 쉬운 모델 이름, 세 모델 함께 시험 */
-const NICE=[['claude-cli/opus','Claude Opus — 가장 정확 · 느림 (전사 실측 오류 0.2%)','Opus'],['claude-cli/sonnet','Claude Sonnet — 채점 추천 · 전사엔 ⚠ 낱말 바꿔치기(1.3%)','Sonnet'],['claude-cli/haiku','Claude Haiku — 빠름 · 전사엔 ⚠','Haiku'],
+const NICE=[['claude-cli/opus','Claude Opus — 가장 정확 · 느림 (전사 실측 오류 0.2%)','Opus'],['claude-cli/sonnet','Claude Sonnet — 출제·채점 추천 · 전사엔 ⚠ 낱말 바꿔치기(1.3%)','Sonnet'],['claude-cli/haiku','Claude Haiku — 빠름 · 전사엔 ⚠','Haiku'],
  ['gemini-cli/gemini-3-flash-preview','Gemini 3 Flash — 빠르고 정확 · 전사 추천 (미리보기)','Gemini 3 Flash'],['gemini-cli/gemini-3.1-pro-preview','Gemini 3.1 Pro — 정확 · 느림 (미리보기)','Gemini 3.1 Pro'],['gemini-cli/gemini-3-pro-preview','Gemini 3 Pro — 정확 · 느림 (미리보기)','Gemini 3 Pro'],
  ['gemini-cli/gemini-2.5-flash','Gemini 2.5 Flash — 3 Flash를 못 쓸 때','Gemini 2.5 Flash'],['gemini-cli/gemini-2.5-pro','Gemini 2.5 Pro — 정확 · 느림','Gemini 2.5 Pro'],
  ['codex-cli/default','OpenAI Codex — 기본 모델','Codex'],['agy-cli/default','Antigravity 기본 모델','Antigravity']];
@@ -914,7 +914,7 @@ const mShort=v=>{if(!v)return'';if(/^agy-cli\//.test(v))return v=='agy-cli/defau
 function g3st(){try{const g=JSON.parse(localStorage.g3||'null');if(g&&Date.now()-g.at<(g.ok?864e5:6e5))return g}catch{}return null}
 /* 목록을 CLI별로 묶고 쉬운 이름·실측 표시로 바꿈(값=모델 ID는 그대로) */
 function niceSel(id){const m=$('#'+id);if(!m)return;const cur=m.value,o=[...m.options].filter(x=>x.parentNode===m||x.parentNode.tagName=='OPTGROUP');if(!o.some(x=>/^(claude|gemini|codex|agy)-cli\//.test(x.value)))return;
- const g3=g3st(),lab=v=>{const n=NICE.find(x=>x[0]==v);let t=n?n[1]:/^agy-cli\//.test(v)?`${v.slice(8)}${/flash/.test(v)?' — 빠름 · 글자 읽기 추천':/pro/.test(v)?' — 정확 · 느림':/claude/.test(v)?' — Antigravity 안의 Claude':''}`:v;if(GEM3.includes(v)&&g3)t+=g3.ok?' ✔':' — 지금 못 씀(Gemini CLI Preview 꺼짐)';return t};
+ const g3=g3st(),lab=v=>{const n=NICE.find(x=>x[0]==v);let t=n?n[1]:/^agy-cli\//.test(v)?`${v.slice(8)}${/flash/.test(v)?' — 빠름 · 손글씨 읽기 추천':/pro/.test(v)?' — 정확 · 느림':/claude/.test(v)?' — Antigravity 안의 Claude':''}`:v;if(GEM3.includes(v)&&g3)t+=g3.ok?' ✔':' — 지금 못 씀(Gemini CLI Preview 꺼짐)';return t};
  const head=o.filter(x=>!/-cli\//.test(x.value)&&x.value!='__custom'),grp={};for(const x of o)if(/-cli\//.test(x.value))(grp[x.value.split('/')[0]]||=[]).push(x.value);
  const ord=v=>{const i=NICE.findIndex(x=>x[0]==v);return i<0?99:i};
  m.innerHTML=head.map(x=>`<option value="${esc(x.value)}">${esc(x.textContent)}</option>`).join('')+Object.keys(CXG).filter(k=>grp[k]).map(k=>`<optgroup label="${CXG[k]}">${grp[k].sort((a,b)=>ord(a)-ord(b)).map(v=>`<option value="${esc(v)}">${esc(lab(v))}</option>`).join('')}</optgroup>`).join('')+(o.some(x=>x.value=='__custom')?'<option value="__custom">✏ 모델 ID 직접 입력…</option>':'');
@@ -929,8 +929,8 @@ const GEMR=/^(gemini|agy)-cli\//;
 function aiPreNow(){const m=$('#model').value,m2=$('#model2').value||m,x=chk('xocr')?$('#modelX').value:'';
  if(GEMR.test(m)&&/^claude-cli\//.test(m2)&&/^claude-cli\/opus/.test(x))return'rec';if(m=='claude-cli/opus'&&/^claude-cli\//.test(m2)&&!x)return'cl';if(GEMR.test(m)&&GEMR.test(m2)&&!x)return'gm';return''}
 function aiPreUi(){const b=$('#aiPre');if(!b)return;const cx=$('#prov').value=='cx'&&!sep2(),{C,G,A}=cxHas(),GM=G||A;b.hidden=!cx||!(C||GM);if(b.hidden)return;const now=aiPreNow(),via=A?'Antigravity':'Gemini CLI',bt=(k,t,tip)=>`<button class="btn sm pb${now==k?' on':''}" onclick="go(()=>aiPreset('${k}'))" title="${tip}">${t}</button>`;
- b.innerHTML='<span>빠른 구성</span>'+(C&&GM?bt('rec','★ 추천: Gemini가 읽고 Claude가 채점',`글자 읽기 Gemini Flash(${via}) · 대조 Claude Opus · 채점 Claude Sonnet. 두 CLI가 따로 돌아 빠릅니다`):'')+(C?bt('cl','Claude만','글자 읽기 Claude Opus · 대조 끔 · 채점 Claude Sonnet'):'')+(GM?bt('gm','Gemini만',`글자 읽기 Gemini Flash · 채점 Gemini Pro (${via})`):'')+(!now?'<small class="hint">지금: 직접 고른 구성</small>':'')
-  +(!A&&G&&g3st()?.ok===false&&now!='cl'?`<small class="hint warnl">Gemini 3 Flash를 아직 못 써서 2.5 Flash를 씁니다 — Gemini CLI를 최신으로 올리고 <code>/settings</code>에서 Preview features를 켠 뒤 <button class="lnk" onclick="go(async()=>{await g3ok(true);await aiPreset(aiPreNow()||'rec')})">다시 확인</button></small>`:'')+(C&&!A?`<small class="hint">💡 <button class="lnk" onclick="CX.cliConn('agy')">Google Antigravity를 연결</button>하면 ★ 추천 구성(Gemini가 읽고 Claude가 채점)을 쓸 수 있습니다(Google AI Pro 계정으로 로그인).</small>`:'')}
+ b.innerHTML='<span>빠른 구성</span>'+(C&&GM?bt('rec','★ 추천: Claude가 출제·채점, Gemini가 손글씨 읽기',`글자 읽기 Gemini Flash(${via}) · 대조 Claude Opus · 채점 Claude Sonnet. 두 CLI가 따로 돌아 빠릅니다`):'')+(C?bt('cl','Claude만','글자 읽기 Claude Opus · 대조 끔 · 채점 Claude Sonnet'):'')+(GM?bt('gm','Gemini만',`글자 읽기 Gemini Flash · 채점 Gemini Pro (${via})`):'')+(!now?'<small class="hint">지금: 직접 고른 구성</small>':'')
+  +(!A&&G&&g3st()?.ok===false&&now!='cl'?`<small class="hint warnl">Gemini 3 Flash를 아직 못 써서 2.5 Flash를 씁니다 — Gemini CLI를 최신으로 올리고 <code>/settings</code>에서 Preview features를 켠 뒤 <button class="lnk" onclick="go(async()=>{await g3ok(true);await aiPreset(aiPreNow()||'rec')})">다시 확인</button></small>`:'')+(C&&!A?`<small class="hint">💡 <button class="lnk" onclick="CX.cliConn('agy')">Google Antigravity를 연결</button>하면 ★ 추천 구성(Claude가 출제·채점, Gemini가 손글씨 읽기)을 쓸 수 있습니다(Google AI Pro 계정으로 로그인).</small>`:'')}
 function cxSplitUi(){aiPreUi()}
 /* Gemini 3 Flash를 쓸 수 있는지 — 다시 시도 없이 한 번만 묻고(최대 45초) 결과를 기억(되면 하루, 안 되면 10분) */
 async function g3ok(force){const c=!force&&g3st();if(c)return c;let ok=false,why='';
@@ -943,7 +943,7 @@ async function aiPreset(k,quiet){if($('#prov').value!='cx')return;const{o,C,G,A}
  const gf=A?agyPick(o,'flash'):g?.ok?'gemini-cli/gemini-3-flash-preview':pick('gemini-cli/gemini-2.5-flash')||o.find(v=>/^gemini-cli\//.test(v)&&!GEM3.includes(v));
  const S={rec:[gf,'claude-cli/opus',pick('claude-cli/sonnet')||o.find(v=>/^claude-cli\//.test(v))],cl:[pick('claude-cli/opus')||o.find(v=>/^claude-cli\//.test(v)),'',pick('claude-cli/sonnet')||o.find(v=>/^claude-cli\//.test(v))],gm:[gf,'',A?agyPick(o,'pro'):g?.ok?'gemini-cli/gemini-3.1-pro-preview':pick('gemini-cli/gemini-2.5-pro')||gf]}[k];
  if($('#prov2').value!='same'){$('#prov2').value='same';PVK[2]='same';prov2Vis()}
- setModel(S[0]);if(![...$('#model2').options].some(x=>x.value==S[2]))$('#model2').innerHTML='<option value="">(글자 읽기 모델과 같게)</option>'+$('#model').innerHTML;setModel(S[2],'model2');
+ setModel(S[0]);if(![...$('#model2').options].some(x=>x.value==S[2]))$('#model2').innerHTML='<option value="">(손글씨 읽기 모델과 같게)</option>'+$('#model').innerHTML;setModel(S[2],'model2');
  $('#xocr').checked=!!S[1];ocrWarnUi();if(S[1])$('#modelX').value=S[1];$('#pipe').checked=true;niceSel('model');niceSel('model2');cfgSave();aiPreUi();
  if(!quiet)msg(`구성: 읽기 ${mShort(S[0])}${S[1]?' · 대조 '+mShort(S[1]):''} · 채점 ${mShort(S[2])}${k!='cl'&&!A&&!g?.ok?' (Gemini 3 Flash는 아직 못 써서 2.5 Flash로 — Gemini CLI를 최신으로 올리고 /settings에서 Preview features를 켜면 됩니다)':''}`);
  return aiTest(true)}
@@ -991,7 +991,7 @@ const OT={imgs:[],open(){OT.imgs=[];$('#otImgs').textContent='';$('#otOut').inne
 function setOpen(){aiMove(false);setSum();cxSplitUi();ocrWarnUi();$('#setp').showModal()}
 function setSum(){setTimeout(()=>{hsetSum();const b=$('#setb');if(b){b.title='설정 — '+$('#setsum').textContent;b.classList.toggle('warnb',!$('#model').value)}});$('#setsum').textContent=aiSumTxt()+` · 배율 ${$('#scale').value} · 가림 ${num('blind')}%`}
 /* v43: 요약 — 읽기 · 대조 · 채점 */
-function aiSumTxt(){const m=$('#model').value,m2=$('#model2').value,x=chk('xocr')&&$('#modelX').value;return`${$('#ocrEng').value=='clova'?'읽기 네이버 클로바 + ':'읽기 '}${m?mShort(m):'모델 미선택'}${x?' · 대조 '+mShort(x):''} · 채점 ${sep2()?PN[$('#prov2').value]+' ':''}${m2?mShort(m2):sep2()?'모델 미선택':mShort(m)}`}
+function aiSumTxt(){const m=$('#model').value,m2=$('#model2').value,x=chk('xocr')&&$('#modelX').value;return`${$('#ocrEng').value=='clova'?'읽기 네이버 클로바 + ':'읽기 '}${m?mShort(m):'모델 미선택'}${x?' · 대조 '+mShort(x):''} · 출제·채점 ${sep2()?PN[$('#prov2').value]+' ':''}${m2?mShort(m2):sep2()?'모델 미선택':mShort(m)}`}
 function cfgSave(){setSum();cxSplitUi();ocrWarnUi();localStorage.cfg3=JSON.stringify({...Object.fromEntries(CF.map(i=>[i,$('#'+i).value])),...Object.fromEntries(CB.map(i=>[i,chk(i)]))})}
 const PD={lm:['http://localhost:1234/v1',''],ol:['http://localhost:11434/v1',''],gm:['https://generativelanguage.googleapis.com/v1beta/openai','gemini-2.5-flash'],cl:['https://api.anthropic.com/v1','claude-opus-5-5'],cx:['http://127.0.0.1:8787/v1','claude-cli/sonnet']};
 /* ===== Claude(Anthropic) 연결: Messages API(/v1/messages)를 브라우저에서 바로 호출. 키는 이 브라우저(localStorage)에만, 백업 파일 제외 ===== */
@@ -1048,7 +1048,7 @@ async function aiTest(quiet){const c=document.createElement('canvas');c.width=52
  if(!ok&&!quiet)throw Object.assign(new Error('연결 시험 실패: '+[...new Set([...document.querySelectorAll('.airole .ast.bad')].map(e=>e.title))].join(' / ').slice(0,300)+(provOf(1)=='cl'?'\n\nClaude: API 키(sk-ant-…)와 결제(크레딧) 상태, 모델 ID를 확인하세요.':'')),{quiet:false});return ok}
 function prov(){const nv=$('#prov').value;if(nv=='cx')setTimeout(()=>CX.auto(),50);if(PVK[1]!==nv){kSet(PVK[1],$('#key').value);$('#key').value=kGet(nv);PVK[1]=nv}provVis();const p=PD[nv];$('#url').value=p[0];setModel(p[1]);if($('#prov2').value=='same')setModel('','model2');cfgSave();models()}
 function prov2(){const v=$('#prov2').value;if(PVK[2]!==v){kSet(PVK[2],$('#key2').value);$('#key2').value=kGet(v);PVK[2]=v}provVis();if(v!='same'){const p=PD[v];$('#url2').value=p[0];setModel(cloud(v)?p[1]:'','model2')}else setModel('','model2');prov2Vis();cfgSave();models2()}
-function prov2Vis(){const same=$('#prov2').value=='same',mn=$('#m2note');if(mn)mn.innerHTML=same?'점수·의견, 채점기준 제안·점검, 문서 분석 · 글만 다룸':`<b>다른 연결: ${esc(PN[$('#prov2').value]||'')}</b> (고급 설정 → ② 채점·추론 연결)`;$('#url2').style.display=$('#c2row').style.display=same?'none':''}
+function prov2Vis(){const same=$('#prov2').value=='same',mn=$('#m2note');if(mn)mn.innerHTML=same?'문항 출제·문제 코치·출제 AI 채팅 · 채점 점수·의견·기준 · 세특·평가계획 문서 — 글을 다루는 일 모두':`<b>다른 연결: ${esc(PN[$('#prov2').value]||'')}</b> (고급 설정 → ② 채점·추론 연결)`;$('#url2').style.display=$('#c2row').style.display=same?'none':''}
 
 /* LLM (OpenAI 호환: LM Studio·Ollama·Gemini 공용) */
 /* 역할별 연결: 'ocr'(전사·영역) → ① 연결, 'think'(채점·추론) → ② 연결(없으면 ①) */
@@ -1170,7 +1170,7 @@ const connErr=(e,manual,n)=>{msg(`모델 목록 불러오기 실패(${n==2?'② 
 async function models(manual){const cur=$('#model').value,cur2=$('#model2').value;
  try{const{L,o}=await listModels(1);$('#model').innerHTML=o;
   const pick=L.find(x=>x.id==cur)?cur:(L.find(x=>x.on&&x.vis)||L.find(x=>x.vis)||L.find(x=>x.on)||L[0])?.id;setModel(pick);
-  if(!sep2()){$('#model2').innerHTML='<option value="">(글자 읽기 모델과 같게)</option>'+o;setModel(L.find(x=>x.id==cur2)?cur2:'','model2')}
+  if(!sep2()){$('#model2').innerHTML='<option value="">(손글씨 읽기 모델과 같게)</option>'+o;setModel(L.find(x=>x.id==cur2)?cur2:'','model2')}
   niceSel('model');niceSel('model2');cfgSave();msg(`AI 연결: 모델 ${L.length}개 확인${L.some(x=>x.vis)?' (👁 = 이미지 인식 가능, ● = 로드됨)':''}`);if(sep2())models2()}
  catch(e){if(cur)setModel(cur);if(cur2)setModel(cur2,'model2');connErr(e,manual,1)}}
 async function models2(manual){if(!sep2())return models(manual);const cur2=$('#model2').value;
@@ -5963,7 +5963,7 @@ var CX={info:null,busy:false,err:'',stage:'',miss:false,
  /* v18 데스크톱(EvalAI.exe)으로 열렸을 때: 같은 프로그램이 CLI를 맡으므로 확인·설치 없이 바로 연결 */
  cs:null,
  LAB:{claude:'Claude Code',gemini:'Gemini CLI',codex:'OpenAI Codex',agy:'Google Antigravity'},
- async cliConn(n,skip){if((n=='codex'||n=='agy')&&+EVALAI_DESKTOP.ver<22){CX.err=CX.LAB[n]+' 연결은 새 데스크톱 프로그램(v22)이 필요합니다 — 화면 위 안내대로 EvalAI.zip을 새로 받으세요.';CX.show();return}const SRC={claude:'claude.ai 공식 설치 스크립트, 필요하면 Git for Windows',gemini:'npm 패키지 @google/gemini-cli, 필요하면 Node.js',codex:'npm 패키지 @openai/codex, 필요하면 Node.js',agy:'antigravity.google 설치 스크립트'}[n];if(!skip&&!confirm(CX.info?.cli&&!CX.info.cli[n]?`${CX.LAB[n]}가 이 컴퓨터에 없습니다. 공식 방법으로 설치할까요?\n(${SRC})\n\n[확인]을 누르면 설치 창(검은 창)이 열리고 몇 분 걸립니다. 끝나면 로그인 창이 열립니다.`:CX.LAB[n]+'를 연결합니다.\n로그인이 필요하면 로그인 창이 이 컴퓨터에 열립니다. 계속할까요?'))return;CX.err='';delete ANEED[n];
+ async cliConn(n,skip){if((n=='codex'||n=='agy')&&+EVALAI_DESKTOP.ver<22){CX.err=CX.LAB[n]+' 연결은 새 데스크톱 프로그램(v22)이 필요합니다 — 화면 위 안내대로 EvalAI.zip을 새로 받으세요.';CX.show();return}const SRC={claude:'claude.ai 공식 설치 스크립트, 필요하면 Git for Windows',gemini:'npm 패키지 @google/gemini-cli, 필요하면 Node.js',codex:'npm 패키지 @openai/codex, 필요하면 Node.js',agy:'antigravity.google 설치 스크립트'}[n];/* v44.2: 이미 설치되어 있으면 확인 없이 바로(누르면 곧장 로그인 창·시험) — 설치할 때만 묻기 */if(!skip&&CX.info?.cli&&!CX.info.cli[n]&&!confirm(`${CX.LAB[n]}가 이 컴퓨터에 없습니다. 공식 방법으로 설치할까요?\n(${SRC})\n\n[확인]을 누르면 설치 창(검은 창)이 열리고 몇 분 걸립니다. 끝나면 로그인 창이 열립니다.`))return;CX.err='';delete ANEED[n];
   try{const r=await fetch(CX.root()+'/cli/connect',{method:'POST',headers:{Authorization:'Bearer '+EVALAI_DESKTOP.token,'Content-Type':'application/json'},body:JSON.stringify({name:n})});
    if(r.status===404)throw new Error('이 프로그램(v'+EVALAI_DESKTOP.ver+')에는 연결 기능이 없습니다 — 새 EvalAI.zip을 받아 압축을 풀고 그 EvalAI.exe를 실행하세요.');if(!r.ok)throw new Error('HTTP '+r.status);CX.cpoll()}catch(e){CX.err=e.message;CX.show()}},
  async cpoll(){clearTimeout(CX.pt);try{const r=await fetch(CX.root()+'/cli/status',{headers:{Authorization:'Bearer '+EVALAI_DESKTOP.token}});const d=await r.json();CX.cs=d.state;CX.show();
@@ -5987,7 +5987,7 @@ var CX={info:null,busy:false,err:'',stage:'',miss:false,
    const miss=i&&!i.ready;
    /* v43: CLI마다 칩 하나 — 상태를 보여 주고, 누르면 설치 → 로그인 → 시험까지 */
    const chip=n=>{const s=CX.cs?.[n],lab=CX.LAB[n],on=s&&/^(start|ask|install|login|test)$/.test(s.step),inst=i?.cli?.[n],okd=s?.step=='ok'||(inst&&AOK[n+'-cli']),nl=inst&&!on&&s?.step!='ok'&&!AOK[n+'-cli']&&(ANEED[n]||i?.login?.[n]===false);
-     const dead=n=='gemini'&&/no longer supported|Antigravity/i.test(s?.msg||'');const [cls,txt,tip]=dead?['bad','Gemini CLI · 개인 계정은 못 씀','2026년 6월부터 개인 Google 계정·Google AI Pro로는 Gemini CLI에 로그인할 수 없습니다(Google이 Antigravity로 옮김). 위 Google Antigravity를 연결하세요. Gemini CLI는 유료 API 키로만 됩니다']:on?['busy',`⏳ ${lab} · ${{ask:'화면의 설치 확인 창에서 [예]',install:'설치 중',login:'로그인 중',test:'시험 중',start:'시작'}[s.step]||'진행 중'}`,s.msg]:nl?['bad',`⚠ ${lab} · 로그인 필요 (눌러서 로그인)`,`이 컴퓨터의 ${lab}에 로그인되어 있지 않습니다. 누르면 로그인 창이 열립니다 — 로그인을 마치고 그 창을 닫으면 자동으로 다시 확인합니다`]:s?.step=='fail'?['bad',`⚠ ${lab} · 다시 연결`,s.msg]:okd?['ok',`✔ ${lab} · 연결됨`,'시험 질문에 답했습니다. 다시 누르면 로그인·시험을 다시 합니다']:inst?['',`${lab} · 설치됨 (눌러서 확인)`,'설치되어 있습니다. 누르면 시험 질문으로 로그인 상태를 확인합니다']:['add',`＋ ${lab} 연결`,'없으면 공식 방법으로 설치 → 로그인 창 → 시험 질문까지 저절로 합니다'];
+     const dead=n=='gemini'&&/no longer supported|Antigravity/i.test(s?.msg||'');const [cls,txt,tip]=dead?['bad','Gemini CLI · 개인 계정은 못 씀','2026년 6월부터 개인 Google 계정·Google AI Pro로는 Gemini CLI에 로그인할 수 없습니다(Google이 Antigravity로 옮김). 위 Google Antigravity를 연결하세요. Gemini CLI는 유료 API 키로만 됩니다']:on?['busy',`⏳ ${lab} · ${{ask:'화면의 설치 확인 창에서 [예]',install:'설치 중',login:'브라우저에서 로그인',test:'시험 중',start:'시작'}[s.step]||'진행 중'}`,s.msg]:nl?['bad',`⚠ ${lab} · 로그인 필요 (눌러서 로그인)`,`이 컴퓨터의 ${lab}에 로그인되어 있지 않습니다. 누르면 로그인 창이 열립니다 — 로그인을 마치고 그 창을 닫으면 자동으로 다시 확인합니다`]:s?.step=='fail'?['bad',`⚠ ${lab} · 다시 연결`,s.msg]:okd?['ok',`✔ ${lab} · 연결됨`,'시험 질문에 답했습니다. 다시 누르면 로그인·시험을 다시 합니다']:inst?['',`${lab} · 설치됨 (눌러서 확인)`,'설치되어 있습니다. 누르면 시험 질문으로 로그인 상태를 확인합니다']:['add',`＋ ${lab} 연결`,'없으면 공식 방법으로 설치 → 로그인 창 → 시험 질문까지 저절로 합니다'];
      return`<button class="chip ${cls}" ${on?'disabled':''} onclick="CX.cliConn('${n}')" title="${esc(tip||'')}">${esc(txt)}</button>`};
    const live=['claude','gemini','codex','agy'].map(n=>CX.cs?.[n]).find(s=>s&&s.step!='idle'&&s.step!='ok');
    const other=['gemini','codex'],oShow=other.filter(n=>i?.cli?.[n]||(CX.cs?.[n]&&CX.cs[n].step!='idle'));
