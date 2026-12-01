@@ -483,6 +483,7 @@ body.gaon .shell{grid-template-columns:264px minmax(0,1fr) 380px}body.gaon.nocls
 .hpwrap{background:#e5e7eb;padding:10px;border-radius:6px;overflow:auto}.hpv{background:#fff;color:#000;font-family:'Noto Serif KR','Batang','바탕',serif;font-size:13.3px;line-height:1.6;padding:8px 10px;box-sizing:content-box;word-break:keep-all;overflow-wrap:anywhere}
 .hpv .hpp{min-height:1em}.hpv mark{background:#ff0}.hpt{border-collapse:collapse;display:inline-table;vertical-align:bottom;text-indent:0;table-layout:fixed}.hpt td{box-sizing:border-box;text-indent:0}
 .hptab{display:inline-block;width:2.5em}.hpi{vertical-align:bottom}.hpe .katex{font-size:1em}.hpg{background:#fff;margin:0 auto 12px;box-sizing:border-box;position:relative;box-shadow:0 1px 4px #0003;overflow:hidden}
+.rhwrap{display:flex;flex-direction:column;gap:8px}.rhcut{background:#fff;box-shadow:0 1px 4px #0003;border-radius:3px;padding:2px 0 4px}.rhlab{font-size:11px;color:#6b7280;padding:2px 8px}.rhpic{margin:0 auto}.rhsvg{display:block;width:100%;height:auto}.rhwarn{color:#b45309;font-size:12.5px;margin:4px 0}.rhall{align-items:center;max-height:none}.rhpg{width:100%;margin:0 auto}.rhpgin{position:relative;background:#fff;box-shadow:0 1px 4px #0003}.rhpgin .rhsvg{position:absolute;inset:0;height:100%}.rhpgn{text-align:center;font-size:11px;color:#6b7280;margin:3px 0 8px}.rhhit{position:absolute;border:2px solid transparent;background:transparent;border-radius:3px;cursor:pointer;padding:0}.rhhit span{display:none;position:absolute;left:0;top:-18px;background:#2563eb;color:#fff;font-size:11px;padding:1px 6px;border-radius:3px;white-space:nowrap}.rhhit:hover{border-color:#2563eb;background:#2563eb14}.rhhit:hover span{display:block}
 .hpgn{position:absolute;right:8px;bottom:4px;font-size:11px;color:#999}.hpband{display:flex;align-items:flex-start}.hpcol{padding:0}
 .hmold{margin-top:10px}.hmold>summary{cursor:pointer;color:var(--mut);font-size:14px;padding:4px 0}
 /* v40: 채점 화면 배치 — 상태·필터 한 줄, 단계 안내 한 줄 막대, 같은 태그 일괄 처리 막대 */
@@ -4222,7 +4223,7 @@ const XB={
   files['Contents/content.hpf']=XB.ser(hpf);files['Contents/header.xml']=XB.ser(hd);for(const x of[...d.getElementsByTagNameNS(XNS.hp,'linesegarray')])x.remove();/* 줄 배치 정보는 한글이 다시 계산 */files[A.sp]=XB.ser(d);
   if(files['Preview/PrvText.txt'])files['Preview/PrvText.txt']=new TextEncoder().encode(XB.prv(X).slice(0,1000));
   if(files['settings.xml'])files['settings.xml']=new TextEncoder().encode(new TextDecoder().decode(files['settings.xml']).replace(/<ha:CaretPosition[^>]*\/>/,'<ha:CaretPosition listIDRef="0" paraIDRef="0" pos="0"/>'));
-  if(o.dry)return{blob:null,warn:W,lint:ctx.lint||[],cal:ctx.calInfo||'',sec,hd,files,bin:ctx.bin,groups:ctx.groups,eqSrc:ctx.eqSrc,colW:ctx.colW};const blob=await HX.save(files,order,o.pw);return{blob,warn:W,lint:ctx.lint||[],cal:ctx.calInfo||''}},
+  if(o.dry)return{blob:null,warn:W,lint:ctx.lint||[],cal:ctx.calInfo||'',sec,hd,files,order,bin:ctx.bin,groups:ctx.groups,eqSrc:ctx.eqSrc,colW:ctx.colW};const blob=await HX.save(files,order,o.pw);return{blob,warn:W,lint:ctx.lint||[],cal:ctx.calInfo||''}},
  ser(d){return new TextEncoder().encode('<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>'+new XMLSerializer().serializeToString(d.documentElement))},
  strip(e){for(const l of[...e.getElementsByTagNameNS(XNS.hp,'linesegarray')])l.remove();for(const t of e.querySelectorAll('*'))if(/^(tbl|pic|equation)$/.test(t.localName)&&t.hasAttribute('id'))t.setAttribute('id',String(1e9+Math.floor(Math.random()*1e9)));for(const t of e.querySelectorAll('*'))if(t.localName==='pic'&&t.hasAttribute('instid'))t.setAttribute('instid',String(1e8+Math.floor(Math.random()*9e8)));return e},
  el(d,n,attrs){const e=d.createElementNS(XNS.hp,'hp:'+n);for(const[k,v]of Object.entries(attrs||{}))e.setAttribute(k,v);return e},
@@ -4443,6 +4444,66 @@ const XB={
      chMode:'auto'|'manual', ch:[5], combo:[[...]], comboK, blanks:[], chb:[[...]], ans, pts, diff, std:[성취기준 id], area, by(교사 id),
      subs:[{t,pts,lines,ans,crit}](서술형), lines}
    글자 칸 안의 특수 조각(앱 안 저장 형식, 화면에는 그림처럼 보임): ⟦m:LaTeX⟧ 수식 · ⟦c:화학식⟧ · ⟦u:밑줄⟧ · ⟦r:본문|덧말⟧ */
+/* v44: 실제 시험지 조판 미리보기 — rhwp(오픈소스 한글 엔진, MIT, https://github.com/edwardkim/rhwp)로 내보낼 hwpx를 그대로 조판해 쪽 그림(SVG)으로 보여 줌.
+   엔진은 판을 고정(0.9.1)하고 받은 파일의 SHA-256 지문이 맞을 때만 실행. 처음 한 번 약 10MB를 받고 그 뒤로는 브라우저가 보관한 것을 씀.
+   엔진을 못 쓰면(인터넷 끊김 등) 예전 어림 미리보기(HPV)로 돌아감. "한글·한컴·HWP·HWPX"는 한글과컴퓨터의 상표이며 rhwp는 한컴과 관계없는 프로젝트. */
+const RH={VER:'0.9.1',BASE:'https://cdn.jsdelivr.net/npm/@rhwp/core@0.9.1/',
+ SHA:{js:'75eaf7070854c66d31b2223558a4128d05d00dff46b51051ec943cfe250c6365',wasm:'e2e56dfd387ffee5b0995d23e4a0086001407f12a045820eb61bd6a506c9abc1'},
+ p:null,m:null,err:'',n:0,doc:null,
+ ok(){return!!RH.m},off(){return XC?.opt?.rhwp===false},
+ async hex(u){return[...new Uint8Array(await crypto.subtle.digest('SHA-256',u))].map(b=>b.toString(16).padStart(2,'0')).join('')},
+ async get(f){const r=await fetch(RH.BASE+f,{cache:'force-cache',credentials:'omit'});if(!r.ok)throw new Error(`한글 엔진 파일을 받지 못했습니다(HTTP ${r.status}).`);return new Uint8Array(await r.arrayBuffer())},
+ load(){if(RH.p)return RH.p;RH.err='';return RH.p=(async()=>{const[js,wa]=await Promise.all([RH.get('rhwp.js'),RH.get('rhwp_bg.wasm')]);
+   if(await RH.hex(js)!==RH.SHA.js||await RH.hex(wa)!==RH.SHA.wasm)throw new Error('받은 한글 엔진 파일의 지문이 예상과 달라 쓰지 않았습니다.');
+   if(!globalThis.measureTextWidth){const c=document.createElement('canvas').getContext('2d');globalThis.measureTextWidth=(f,t)=>{c.font=f;return c.measureText(t).width}}
+   const u=URL.createObjectURL(new Blob([js],{type:'text/javascript'}));try{const m=await import(u);await m.default({module_or_path:wa});RH.m=m;return m}finally{URL.revokeObjectURL(u)}})()
+  .catch(e=>{RH.p=null;RH.err=e.message||String(e);throw e})},
+ /* 미리보기는 엔진이 준비됐을 때만 바로 쓰고, 아니면 어림 미리보기를 보여 주면서 뒤에서 불러온 뒤 다시 그림 */
+ ready(redo){if(RH.off())return false;if(RH.m)return true;RH.wait=redo;if(!RH.p&&!RH.err)RH.load().then(()=>RH.wait&&RH.wait()).catch(e=>{console.warn(e);RH.wait&&RH.wait()});return false},
+ /* 내보내기와 같은 XML(dry 결과)을 암호 없이 묶어 엔진으로 엶 */
+ hasFont(fn){RH.fc=RH.fc||{};if(RH.fc[fn]!=null)return RH.fc[fn];const c=document.createElement('canvas').getContext('2d'),t='\ue035\ue03c\ue048AW';c.font='40px monospace';const a=c.measureText(t).width;c.font=`40px "${fn.replace(/"/g,'')}",monospace`;return RH.fc[fn]=Math.abs(c.measureText(t).width-a)>0.5},
+ /* 수식 상자 크기: 내보내기는 글자 수로 어림하므로, 미리보기에서는 엔진으로 잰 크기로 바꿔 그림(한글에서 수식을 열었다 닫은 모양) */
+ eqFix(r,f){if(!RH.eqd){RH.eqd=RH.m.HwpDocument.createEmpty();RH.eqd.createBlankDocument()}
+  const d=r.sec.ownerDocument.cloneNode(true),E2=[...d.getElementsByTagNameNS(XNS.hp,'equation')];RH.eqn=0;
+  for(const e of E2){const fn=e.getAttribute('font')||'';if(fn&&!RH.hasFont(fn))e.setAttribute('font','');/* 한글 수식 글꼴(HyhwpEQ 등)이 없는 컴퓨터에서는 엔진이 쓰는 전용 글자가 깨져 보여 일반 수식 글꼴로 */
+   const sc=e.getElementsByTagNameNS(XNS.hp,'script')[0]?.textContent||'';const sz=e.getElementsByTagNameNS(XNS.hp,'sz')[0];if(!sc||!sz)continue;
+   try{const v=RH.eqd.renderEquationPreview(sc,+e.getAttribute('baseUnit')||1000,0),w=+(/\bwidth="([\d.]+)/.exec(v)||[])[1],h=+(/\bheight="([\d.]+)/.exec(v)||[])[1];
+    if(w>0&&h>0){const W=Math.round(w*75),H=Math.round(h*75);if(Math.abs(W-+sz.getAttribute('width'))>150||Math.abs(H-+sz.getAttribute('height'))>150)RH.eqn++;sz.setAttribute('width',W);sz.setAttribute('height',H)}}catch(x){console.warn('eq',x)}}
+  RH.markFix(r,f,d);f[XB.secPath(f)]=XB.ser(d)},
+ /* 정답 형광펜(markpen)은 엔진이 그리지 않아, 미리보기에서만 그 글자 모양에 노란 음영을 입힘 */
+ markFix(r,f,d){const T=[...d.getElementsByTagNameNS(XNS.hp,'markpenBegin')];if(!T.length)return;const hd=r.hd.cloneNode(true),cps=hd.getElementsByTagNameNS(XNS.hh,'charProperties')[0];if(!cps)return;
+  const byId={};for(const c of cps.getElementsByTagNameNS(XNS.hh,'charPr'))byId[c.getAttribute('id')]=c;let nx=Math.max(...Object.keys(byId).map(Number))+1;const made={};
+  for(const m of T){const run=m.parentNode?.parentNode;if(!run||run.localName!=='run')continue;const id=run.getAttribute('charPrIDRef');if(made[id]==null){const c=byId[id];if(!c)continue;const k=c.cloneNode(true);k.setAttribute('id',String(nx));k.setAttribute('shadeColor','#FFFF00');cps.appendChild(k);made[id]=nx++}run.setAttribute('charPrIDRef',String(made[id]))}
+  cps.setAttribute('itemCnt',String(cps.getElementsByTagNameNS(XNS.hh,'charPr').length));f['Contents/header.xml']=XB.ser(hd)},
+ async open(r){const f={...r.files};delete f['META-INF/manifest.xml'];RH.eqFix(r,f);const blob=await HX.save(f,r.order||Object.keys(f),null);
+  if(RH.doc){try{RH.doc.free()}catch{}RH.doc=null}const d=new RH.m.HwpDocument(new Uint8Array(await blob.arrayBuffer()));RH.doc=d;return d},
+ /* 쪽 SVG: 여러 장을 한 화면에 넣으므로 id를 쪽마다 다르게 */
+ svg(d,pg,vb){const pf='rh'+(++RH.n)+'_';let s=d.renderPageSvg(pg).replace(/\bid="([^"]+)"/g,`id="${pf}$1"`).replace(/url\(#/g,'url(#'+pf).replace(/href="#/g,'href="#'+pf);
+  if(vb)s=s.replace(/<svg([^>]*?)\swidth="[^"]*"\s+height="[^"]*"\s+viewBox="[^"]*"/,`<svg$1 viewBox="${vb.map(v=>v.toFixed(1)).join(' ')}" preserveAspectRatio="xMinYMin meet"`);
+  return s.replace('<svg','<svg class="rhsvg"')},
+ /* 문항(문단 묶음)이 놓인 자리: 쪽·단마다 위아래 범위 */
+ spots(d,r){const P=XB.kids(r.sec,'p'),pos=new Map();P.forEach((p,i)=>pos.set(p,i));const own=new Map();for(const g of r.groups)for(const e of g.els){const i=pos.get(e);if(i!=null)own.set(i,g)}
+  const out=new Map(),N=d.pageCount(),info=[];
+  for(let pg=0;pg<N;pg++){const I=JSON.parse(d.getPageInfo(pg));info.push(I);const C=I.columns?.length?I.columns:[{x:I.bodyLeft,width:I.bodyRight-I.bodyLeft}];
+   const add=(pi,x,y,w,h)=>{const g=own.get(pi);if(!g||!(h>0))return;const cx=x+w/2;let c=C.findIndex(k=>cx>=k.x-4&&cx<=k.x+k.width+4);if(c<0)c=0;const key=pg+':'+c;let L=out.get(g);if(!L)out.set(g,L=new Map());const b=L.get(key)||{pg,c,col:C[c],y0:1e9,y1:-1};b.y0=Math.min(b.y0,y);b.y1=Math.max(b.y1,y+h);L.set(key,b)};
+   for(const u of JSON.parse(d.getPageTextLayout(pg)).runs||[]){if((u.secIdx||0)!==0)continue;if(!String(u.text||'').trim())continue;/* 빈 줄은 자리 계산에서 뺌 */add(u.parentParaIdx??u.paraIdx,u.x,u.y,u.w||1,u.h)}
+   try{for(const c of JSON.parse(d.getPageControlLayout(pg)).controls||[]){if((c.secIdx||0)!==0)continue;add(c.paraIdx,c.x,c.y,c.w,c.h)}}catch{}}
+  const res=new Map();for(const[g,L]of out)res.set(g,[...L.values()].sort((a,b)=>a.pg-b.pg||a.c-b.c));return{res,info,N}},
+ colName(I,c){const n=I.columns?.length||1;return n<2?'':n===2?(c?'오른쪽 단':'왼쪽 단'):`${c+1}단`},
+ /* 한 문항: 그 문항이 들어간 단만 잘라서 */
+ item(d,r,G){const{res,info,N}=RH.spots(d,r),B=res.get(G);if(!B?.length)return null;const pad=6;
+  const parts=B.map(b=>{const x=b.col.x-pad,w=b.col.width+pad*2,y=Math.max(0,b.y0-pad),h=Math.min(info[b.pg].height,b.y1+pad)-y;
+   return`<div class="rhcut"><div class="rhlab">${b.pg+1}쪽${RH.colName(info[b.pg],b.c)?' · '+RH.colName(info[b.pg],b.c):''}</div><div class="rhpic" style="max-width:${Math.round(w*1.35)}px">${RH.svg(d,b.pg,[x,y,w,h])}</div></div>`}).join('');
+  const brk=B.length>1?`<p class="rhwarn">⚠ 이 문항이 ${B[0].pg!==B[B.length-1].pg?'다음 쪽으로':'다음 단으로'} 나뉘어 들어갑니다. 문항 순서나 그림 크기를 바꾸면 한 단에 모을 수 있습니다.</p>`:'';
+  return{html:`<div class="hpwrap rhwrap">${parts}</div>${brk}`,N}},
+ /* 전체: 쪽 그림 + 문항 자리(누르면 그 문항 편집) */
+ pages(d,r){const{res,info,N}=RH.spots(d,r);const by=Array.from({length:N},()=>[]),split=[];
+  for(const[g,B]of res){if(B.length>1)split.push(g.lab);for(const b of B)by[b.pg].push({g,b})}
+  const h=info.map((I,pg)=>`<div class="rhpg" style="max-width:${Math.round(I.width)}px"><div class="rhpgin" style="aspect-ratio:${I.width}/${I.height}">${RH.svg(d,pg)}${by[pg].map(({g,b})=>`<button class="rhhit" title="${esc(g.lab)} 편집하기" style="left:${(b.col.x-3)/I.width*100}%;top:${(b.y0-3)/I.height*100}%;width:${(b.col.width+6)/I.width*100}%;height:${(b.y1-b.y0+6)/I.height*100}%" onclick="RH.goItem('${g.id}')"><span>${esc(g.lab)}</span></button>`).join('')}</div><div class="rhpgn">${pg+1} / ${N}쪽</div></div>`).join('');
+  return{html:h,N,split}},
+ goItem(id){if(!XM.it(id))return;$('#xall')&&($('#xall').innerHTML='');XTAB='items';XSEL=id;XM.render();setTimeout(()=>$('#xpv')?.scrollIntoView({behavior:'smooth',block:'nearest'}),60)},
+ note(){return`한글 엔진(rhwp ${RH.VER})으로 학교 양식에 실제로 조판한 모습입니다. 이 컴퓨터에 양식 글꼴이 없으면 줄 나눔이 한글과 조금 다를 수 있어, 마지막 확인은 한글에서 하세요.`}
+};
 const XDB=dbOpen('essay-grader-exam',1);
 const xtx=(st,mode,f)=>tx(st,mode,f,XDB);
 /* v32: 한글 양식 그대로 미리보기 — 내보낼 hwpx 본문(XB.build가 만든 XML)을 양식의 글자·문단·표 모양대로 화면에 그림.
@@ -4944,8 +5005,8 @@ const XM={
  async backTo(id){try{await save();clearTimeout(wsT);await wsSaveIdx().catch(()=>{})}catch{}WSCUR=null;const w=WS.list.find(x=>x.id===id);if(!w)return homeOpen();await XM.enter(w,false)},
  /* v32: 학교 양식(hwpx)에 실제로 넣은 모양 그대로 — 내보내기와 같은 코드로 만든 뒤 화면에 그림 */
  async build1(teacher=true){const fresh={files:{...XFORM.files},order:[...XFORM.order]};return XB.build(XC,fresh,{teacher,dry:true,stdStu:!!XC.opt?.stdStu})},
- async fpv(){const e=$('#xpv'),it=XM.it(XSEL);if(!e||!it||!XFORM)return;try{const r=await XM.build1(true);if(XM.it(XSEL)!==it)return;const G=r.groups.find(g=>g.id===it.id);if(XM._fM)HPV.done(XM._fM);const M=XM._fM=HPV.prep(r.hd,r.files,r.bin,r.eqSrc);
-   e.dataset.f='1';e.innerHTML=G?`<div class="hpwrap">${HPV.frag(M,G.els,r.colW)}</div><p class="hint" style="margin-top:4px">학교 양식에 넣은 모양 그대로(교사용·정답 형광펜). 줄 나눔은 한글과 조금 다를 수 있습니다. <label><input type="checkbox" onchange="XC.opt.fpv=!this.checked;XM.save();XM.pv()"> 간단히 보기</label></p>`:`<p class="hint">비어 있는 문항은 시험지에 넣지 않습니다.</p>`;HPV.pts(e)}catch(err){console.error(err);e.dataset.f='';e.innerHTML=XM.itemPv(it,true)+`<p class="hint">⚠ 양식 미리보기를 만들지 못했습니다: ${esc(err.message)}</p>`;XM.ptsFix(e)}},
+ async fpv(){const e=$('#xpv'),it=XM.it(XSEL);if(!e||!it||!XFORM)return;try{const r=await XM.build1(true);if(XM.it(XSEL)!==it)return;const G=r.groups.find(g=>g.id===it.id);   if(G&&RH.ready(()=>XM.it(XSEL)===it&&XM.fpv())){try{const d=await RH.open(r);if(XM.it(XSEL)!==it)return;const R=RH.item(d,r,G);if(R){e.dataset.f='1';e.innerHTML=R.html+`<p class="hint" style="margin-top:4px">📄 ${RH.note()} 시험지 전체 ${R.N}쪽. <label><input type="checkbox" onchange="XC.opt.rhwp=!this.checked;XM.save();XM.pv()"> 어림 미리보기로</label></p>`;return}}catch(err){console.warn('rhwp',err);RH.err=err.message}}if(XM._fM)HPV.done(XM._fM);const M=XM._fM=HPV.prep(r.hd,r.files,r.bin,r.eqSrc);
+   e.dataset.f='1';e.innerHTML=G?`<div class="hpwrap">${HPV.frag(M,G.els,r.colW)}</div><p class="hint" style="margin-top:4px">학교 양식에 넣은 모양 그대로(교사용·정답 형광펜). 줄 나눔은 한글과 조금 다를 수 있습니다. <label><input type="checkbox" onchange="XC.opt.fpv=!this.checked;XM.save();XM.pv()"> 간단히 보기</label>${RH.off()?` <button class="btn ghost sm" onclick="XC.opt.rhwp=true;XM.save();XM.pv()">📄 한글 엔진으로 정확히 보기</button>`:RH.err?` <span class="rhwarn">한글 엔진을 쓰지 못해 어림으로 보여 줍니다: ${esc(RH.err)}</span>`:!RH.ok()?' <span class="hint">⏳ 한글 엔진 준비 중(처음 한 번 약 10MB)…</span>':''}</p>`:`<p class="hint">비어 있는 문항은 시험지에 넣지 않습니다.</p>`;HPV.pts(e)}catch(err){console.error(err);e.dataset.f='';e.innerHTML=XM.itemPv(it,true)+`<p class="hint">⚠ 양식 미리보기를 만들지 못했습니다: ${esc(err.message)}</p>`;XM.ptsFix(e)}},
  itemPv(it,teach){const no=XM.no(it);let h='';const stem=it.kind==='mc'?XM.stemBody(it):String(it.stem||'').trim();
   if(it.kind==='sa'){h+=`<p>${XC.items.filter(i=>i.kind==='sa').length>1?`[서술형 ${no}] `:''}${XM.rHtml(stem)}</p>`+XM.imgPv(it)+XM.tblPv(it)+(it.subs||[]).map((s,k)=>`<p>${no}-${k+1}) ${XM.rHtml(s.t)} ${XM.ptsH(s.pts)}</p>${'<p class="xbl"></p>'.repeat(Math.min(6,s.lines??3))}`).join('');return h}
   const head=XM.grpHead(it,no),numStem=!!stem&&!head;
@@ -5047,8 +5108,9 @@ const XM={
    ...SA.flatMap((it,k)=>(it.subs||[]).length?it.subs.map((s,j)=>[`서술형 ${k+1}-${j+1}`,'서술형',XM.plain(s.ans||''),+s.pts||0,it.diff||'',it.area||'',XM.stdCodes(it),who(it.by),XM.plain(s.crit||'')]):[[`서술형 ${k+1}`,'서술형','',+it.pts||0,it.diff||'',it.area||'',XM.stdCodes(it),who(it.by)]]),
    [],['합계','','',Math.round(([...MC.map(i=>+i.pts||0),...SA.map(XM.saPts)].reduce((a,b)=>a+b,0))*10)/10]];
   const ws=XLSX.utils.aoa_to_sheet(R),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'정답·배점');XLSX.writeFile(wb,XM.examName(XC).replace(/[\\/:*?"<>|·]/g,' ').replace(/\s+/g,'_')+'_정답배점표.xlsx')},
- async allPv(){const e=$('#xall');if(!e)return;if(XC.form){try{if(!XFORM&&!(await XM.formLoad()))throw new Error('양식을 열지 않음');const t=!$('#xot')||$('#xot').checked;const r=await XM.build1(t);if(XM._fM)HPV.done(XM._fM);const M=XM._fM=HPV.prep(r.hd,r.files,r.bin,r.eqSrc);
-   e.innerHTML=`<section class="xcard"><h3>전체 미리보기 <small>${t?'교사용(정답 표시)':'학생용'} · 학교 양식 그대로 · 쪽 나눔은 어림</small> <button class="btn ghost sm" onclick="$('#xall').innerHTML=''">닫기</button></h3><div id="xallp" class="hpwrap"></div></section>`;HPV.pages(M,r.sec.documentElement||r.sec,$('#xallp'));HPV.pts($('#xallp'));e.scrollIntoView({behavior:'smooth'});return}catch(err){console.error(err)}}
+ async allPv(){const e=$('#xall');if(!e)return;if(XC.form){try{if(!XFORM&&!(await XM.formLoad()))throw new Error('양식을 열지 않음');const t=!$('#xot')||$('#xot').checked;const r=await XM.build1(t);   if(!RH.off()){try{if(!RH.ok()){e.innerHTML='<section class="xcard"><p class="hint">⏳ 한글 엔진 준비 중(처음 한 번 약 10MB)…</p></section>';await RH.load()}const d=await RH.open(r);const R=RH.pages(d,r);
+    e.innerHTML=`<section class="xcard"><h3>전체 미리보기 <small>${t?'교사용(정답 표시)':'학생용'} · 한글 엔진으로 실제 조판 · 모두 ${R.N}쪽</small> <button class="btn ghost sm" onclick="$('#xall').innerHTML=''">닫기</button></h3>${R.split.length?`<p class="rhwarn">⚠ 단이나 쪽에 걸쳐 나뉜 문항: ${R.split.map(esc).join(', ')}</p>`:''}<p class="hint">문항을 누르면 그 문항 편집으로 갑니다. ${RH.note()}</p><div id="xallp" class="hpwrap rhwrap rhall">${R.html}</div></section>`;e.scrollIntoView({behavior:'smooth'});return}catch(err){console.warn('rhwp',err);RH.err=err.message}}if(XM._fM)HPV.done(XM._fM);const M=XM._fM=HPV.prep(r.hd,r.files,r.bin,r.eqSrc);
+   e.innerHTML=`<section class="xcard"><h3>전체 미리보기 <small>${t?'교사용(정답 표시)':'학생용'} · 학교 양식 그대로 · 쪽 나눔은 어림</small>${RH.err?`<p class="rhwarn">한글 엔진을 쓰지 못해 어림으로 보여 줍니다: ${esc(RH.err)}</p>`:''} <button class="btn ghost sm" onclick="$('#xall').innerHTML=''">닫기</button></h3><div id="xallp" class="hpwrap"></div></section>`;HPV.pages(M,r.sec.documentElement||r.sec,$('#xallp'));HPV.pts($('#xallp'));e.scrollIntoView({behavior:'smooth'});return}catch(err){console.error(err)}}
   const MC=XC.items.filter(i=>i.kind==='mc'&&!XM.isBlank(i)),SA=XC.items.filter(i=>i.kind==='sa'&&!XM.isBlank(i));e.innerHTML=`<section class="xcard"><h3>전체 미리보기 <small>교사용(정답 표시) · 쪽 나눔은 한글과 다릅니다</small> <button class="btn ghost sm" onclick="$('#xall').innerHTML=''">닫기</button></h3><div class="xpaper">${MC.map(it=>`<div class="xpq">${XM.itemPv(it,true)}</div>`).join('')}${SA.length?'<p><b>서술형</b></p>':''}${SA.map(it=>`<div class="xpq">${XM.itemPv(it,true)}</div>`).join('')}</div></section>`;XM.ptsFix(e);e.scrollIntoView({behavior:'smooth'})},
  /* 백업 */
  async backup(){const imgs={};for(const it of XC.items)for(const m of it.imgs||[]){const c=XIMG[m.id];if(c)imgs[m.id]=await urlToData(c.url)}
