@@ -1,9 +1,9 @@
 {
- "app": "43.4",
+ "app": "44.0",
  "exe": "28",
  "exeMin": "28",
  "exeUrl": "https://github.com/aks-sci-lab/exam_manage/raw/main/release/EvalAI.zip",
- "notes": "v43.4 · 프로그램 v28: Google이 2026년 6월부터 개인 계정·Google AI Pro로는 Gemini CLI에 로그인할 수 없게 바꿔서(Antigravity로 옮김), Gemini 쪽 역할을 Google Antigravity가 맡도록 했습니다. 이제 Antigravity로 손글씨(그림)도 읽고, Antigravity의 모델 목록(Gemini Flash·Pro 등)을 고를 수 있습니다. ★ 추천 구성은 'Antigravity(Gemini Flash)가 읽고 Claude가 채점'입니다. Gemini CLI는 '＋ 다른 CLI'로 옮겼습니다(유료 API 키 전용). 화면 위 [지금 업데이트]를 눌러 새 프로그램으로 바꿔 주세요.",
- "sha256": "c0043db4a279478a43d74d58d046b6e6b778acf78219d61bffadadb46293a02b",
+ "notes": "v44.0: 문항 만들기를 한글처럼 바꿨습니다. ① 미리보기가 한글 엔진(rhwp)으로 학교 양식에 실제 조판한 모습을 보여 주고, 전체 미리보기에서 문항을 누르면 그 문항을 고칩니다. ② 도구 막대가 넣기·글자·문단·편집으로 묶였고 편집 화면이 시험지 같은 종이 모양이 됐습니다. ③ 진하게·기울임·밑줄·취소선·형광펜·위/아래첨자, 들여쓰기·내어쓰기(커서 자리 Shift+Tab), 종이 안에서 바로 고치는 자료 표. ④ 한글 단축키: Ctrl+N,M 수식 · Ctrl+N,T 표 · Alt+L 글자 모양 · Alt+T 문단 모양 · Ctrl+F10 기호 (전체는 ⌨ 단추). 한글 파일 내보내기에도 그대로 들어갑니다.",
+ "sha256": "c0ea995712b7bce19976828a8a7219f3f4f2147bfc55902c7ad3b26d0299562d",
  "exeZipSha256": "ecef96b627d48dc3ddb72642d804877757babe5a21b3f3a7e43154c7499223cc"
 }
