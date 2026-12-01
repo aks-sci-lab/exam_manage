@@ -4,6 +4,6 @@
  "exeMin": "25",
  "exeUrl": "https://github.com/aks-sci-lab/exam_manage/raw/main/release/EvalAI.zip",
  "notes": "v43: AI 연결 설정을 새로 정리했습니다. ① 한 팝업에 📝 글자 읽기 · 🔍 한 번 더 읽어 대조 · ✅ 채점 세 줄로 어떤 AI가 무슨 일을 하는지 보여 줍니다(평가 안 ⚙ 설정에도 같은 화면, 채점 모델이 고급 설정에 숨지 않음). ② 맨 위 칩으로 Claude Code·Gemini CLI 연결 상태를 보여 주고, 누르면 설치·로그인·시험을 합니다. ③ 빠른 구성: ★ 추천(Gemini가 읽고 Claude가 채점) / Claude만 / Gemini만. 처음에는 연결된 CLI에 맞게 저절로 정합니다. ④ 모델 목록이 쉬운 이름과 실측 표시로 바뀌었습니다. ⑤ 🔌 모두 시험이 세 모델을 한꺼번에 확인합니다. ⑥ Gemini 3 Flash를 못 쓸 때 1분 넘게 멈추던 문제와 평가 안 설정에서 모델 칸이 옆 칸을 덮던 문제를 고쳤습니다.",
- "sha256": "ba530d13666229e427f112cfaa3125666c2f2f677024bb2a0ffbdd7468cdc643",
+ "sha256": "4912857cf0ae63305f0fe999407d051581d52f6b26ddf8d5c980187cd481f080",
  "exeZipSha256": "c758c0cd8f4838d0ef6d7289261d459eff8ba480ed994548c8df336a4ad59fa0"
 }
