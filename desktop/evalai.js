@@ -46,14 +46,14 @@ function findCli(n){const env=process.env[n.toUpperCase()+'_CMD'];if(env&&(fs.ex
   try{const o=execSync('where '+n,{windowsHide:true,stdio:['ignore','pipe','ignore'],timeout:1500}).toString().split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const pick=o.find(x=>/\.exe$/i.test(x))||o.find(x=>/\.cmd$/i.test(x))||o[0];if(pick)return pick}catch{}
   return null}
  return has(n)?n:(fs.existsSync(path.join(os.homedir(),'.local','bin',n))?path.join(os.homedir(),'.local','bin',n):null)}
-const VER='26';let CLIP={},HAS={},HAST=0;
+const VER='27';let CLIP={},HAS={},HAST=0;
 const recheck=(force)=>{if(force||Date.now()-HAST>(KINDS.some(k=>HAS[k])?60000:15000)){/* v23: 못 찾았을 때도 15초는 기억(where·reg 조회가 프로그램을 잠깐 멈추게 해서 다른 요청이 늦어졌음) */CLIP={};HAS={};for(const k of KINDS){CLIP[k]=findCli(k);HAS[k]=!!CLIP[k]}HAST=Date.now()}};recheck(true);/* 중계를 켠 뒤 CLI를 설치해도 알아챔 */
 const models=()=>{recheck();return[...(HAS.claude?['claude-cli/sonnet','claude-cli/opus','claude-cli/haiku']:[]),...(HAS.gemini?['gemini-cli/gemini-2.5-pro','gemini-cli/gemini-2.5-flash']:[]),...(HAS.codex?['codex-cli/default']:[]),...(HAS.agy?['agy-cli/default']:[])]};
 /* 짝짓기 허용 창: Windows는 맨 위 메시지 상자, macOS는 osascript, 리눅스는 zenity — 없으면 이 창(터미널)에서 y/n */
 
-/* v26: 확인 창이 다른 창 뒤에 숨지 않게 — 보이지 않는 맨 위 창을 먼저 띄워 앞으로 가져온 뒤 그 위에 메시지 상자. ms를 주면 그 시간 안에 답이 없을 때 닫고 'timeout' */
+/* v26·v27: 확인 창이 다른 창 뒤에 숨지 않게 — 화면 가운데에 투명한 맨 위 창을 먼저 띄워 앞으로 가져온 뒤 그 위에 메시지 상자(v26은 그 창을 화면 밖에 둬서 상자도 화면 밖에 떴음). ms를 주면 그 시간 안에 답이 없을 때 닫고 'timeout' */
 function ask(msg,ms){return new Promise(ok=>{let fin=false;const end=v=>{if(fin)return;fin=true;clearTimeout(tm);ok(v)},done=c=>end(c===0);let p,tm=null;
- try{if(WIN){const ps=`Add-Type -AssemblyName System.Windows.Forms;$f=New-Object System.Windows.Forms.Form -Property @{TopMost=$true;ShowInTaskbar=$true;Text='통합 평가 도우미';StartPosition='Manual';Location=New-Object System.Drawing.Point(-3000,-3000);Size=New-Object System.Drawing.Size(1,1)};$f.Show();$f.Activate();$r=[System.Windows.Forms.MessageBox]::Show($f,'${msg.replace(/'/g,"''")}','통합 평가 도우미 CLI 중계','YesNo','Question');if($r -eq 'Yes'){exit 0}else{exit 1}`;
+ try{if(WIN){const ps=`Add-Type -AssemblyName System.Windows.Forms;$f=New-Object System.Windows.Forms.Form -Property @{TopMost=$true;ShowInTaskbar=$true;Text='통합 평가 도우미';StartPosition='CenterScreen';Size=New-Object System.Drawing.Size(1,1);Opacity=0};$f.Show();$f.Activate();$r=[System.Windows.Forms.MessageBox]::Show($f,'${msg.replace(/'/g,"''")}','통합 평가 도우미 CLI 중계','YesNo','Question');if($r -eq 'Yes'){exit 0}else{exit 1}`;
    p=spawn('powershell',['-NoProfile','-STA','-WindowStyle','Hidden','-EncodedCommand',Buffer.from(ps,'utf16le').toString('base64')],{windowsHide:true})}
   else if(process.platform==='darwin')p=spawn('osascript',['-e',`display dialog "${msg.replace(/["\\]/g,'')}" with title "통합 평가 도우미 CLI 중계" buttons {"거부","허용"} default button "허용"`,'-e','if button returned of result is "허용" then return "ok"']);
   else if(has('zenity'))p=spawn('zenity',['--question','--title=통합 평가 도우미 CLI 중계','--text='+msg]);
@@ -151,8 +151,7 @@ const needLogin=m=>/login|log in|auth|api key|credential|unauthori|401|403|인�
 async function cliConnect(n){const S=SET[n],st=(step,msg)=>{S.step=step;S.msg=msg;console.log(`[연결 ${n}] ${step} ${msg}`)};
  try{recheck(true);
   if(!HAS[n]){if(!WIN)return st('fail',`${NAME[n]}가 없습니다. 터미널에서 설치하세요: ${UNIX_INST[n]}`);
-   st('ask',`${NAME[n]}를 이 컴퓨터에서 찾지 못했습니다. 화면에 뜬 설치 확인 창에서 [예]를 누르세요(안 보이면 작업 표시줄의 '통합 평가 도우미').`);
-   const yes=await ask(`${NAME[n]}가 이 컴퓨터에 없습니다.\n공식 방법으로 설치할까요?\n(${INST_SRC[n]})\n\n설치 창이 열리고 몇 분 걸릴 수 있습니다.`,180000);if(yes==='timeout')return st('fail','설치 확인 창에 3분 동안 답이 없었습니다. 작업 표시줄에서 "통합 평가 도우미" 창을 찾아 [예]를 누르거나, 칩을 다시 누르세요.');if(!yes)return st('fail','설치를 취소했습니다.');
+   /* v27: 설치 동의는 앱의 확인창([확인] = 없으면 설치)으로 받음 — 이 프로그램이 따로 띄우던 확인 상자는 화면에 안 보이는 일이 있어 뺌 */
    st('install',`${NAME[n]} 설치 창이 열렸습니다. 끝날 때까지 기다려 주세요.`);await winWindow(`${NAME[n]} 설치`,psEnc(INST[n]));refreshPath();recheck(true);
    if(!HAS[n])return st('fail',`설치 뒤에도 ${NAME[n]}를 찾지 못했습니다. 설치 창의 오류를 확인하거나 경로를 직접 지정하세요.`)}
   st('test','시험 질문을 보내 연결을 확인하는 중…');let r=await probeCli(n);
