@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>통합 평가 도우미</title>
-<meta name="evalai-ver" content="44.5">
+<meta name="evalai-ver" content="44.6">
 <!-- v24 보안: 외부 라이브러리는 무결성 값(integrity)이 맞을 때만 실행, CSP로 허용한 곳에만 연결 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://api.anthropic.com https://generativelanguage.googleapis.com https://*.apigw.ntruss.com https://*.apigw.fin-ntruss.com https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css" integrity="sha384-STKhRt1NV3HXjdmg+AShIj4xPalD60MD7yH6ukZ6j92lz4b5f/7O/FB+LFVBipAU" crossorigin="anonymous">
@@ -909,10 +909,52 @@ const COL=['#2563eb','#059669','#d97706','#7c3aed','#db2777','#0891b2','#65a30d'
    처음부터 쓰던 자료(v2·v3와 같은 곳: DB 'essay-grader', 키 'S') = "기존 자료" 평가 하나로 그대로 둠 → 예전 파일로 열어도 같은 자료
    v4에서 새로 만든 평가는 다른 DB 'essay-grader-ws'(키 'S:평가id')에 따로 둠 → 예전 파일(v2·v3)이 열려도 건드리지 못함(이미지 정리로 지워지지 않음)
    평가 목록은 'essay-grader'의 키 'WS'. API 사용 로그는 평가와 상관없이 'essay-grader'에 하나 */
+/* ===== v44.6: 앱은 한 창에서만 — 같은 앱을 다른 창(탭)에서 또 열면 그 창은 저장하지 않고 안내만 보여 줌.
+   두 창이 같은 자료를 따로 고치면 나중에 저장한 창이 먼저 창의 작업을 덮어쓰기 때문.
+   웹 잠금(navigator.locks, 잠금을 쥔 탭은 브라우저가 재우지 않음)으로 '주인 창'을 정하고, 창끼리는 BroadcastChannel로 말함(잠금이 없으면 물어보고 답 듣기).
+   [이 창에서 쓰기]: 먼저 창이 고치던 것을 저장하고 멈춘 뒤 이 창이 새로 고쳐 최신 자료로 엶. 자료 쓰기(tx readwrite)는 주인 창이 된 뒤에만 함 */
+const ONE=(()=>{const NAME='evalai-one-window',L=navigator.locks;let bc=null;try{bc=new BroadcastChannel(NAME)}catch{}
+ const ID=(()=>{try{return crypto.randomUUID()}catch{return Date.now().toString(36)+Math.random().toString(36).slice(2)}})();
+ let st='check',okR,release=null;const ok=new Promise(r=>okR=r);
+ const gate=()=>st==='own'?Promise.resolve():st==='check'?ok:new Promise(()=>{});/* 멈춘 창·중복 창의 저장은 끝내 하지 않음(덮어쓰기 방지) */
+ const own=()=>{st='own';okR();shut()};
+ async function claim(){if(L){try{await L.request(NAME,{ifAvailable:true},lk=>{if(!lk){dup();return}own();return new Promise(r=>{release=r})})}catch(e){if(st==='check')ask();else if(st==='own'){st='stop';release=null;stopUi()}/* 다른 창이 잠금을 빼앗아 감 */}}else ask()}
+ function ask(){if(!bc){own();return}let heard=false;const f=e=>{if(e.data?.t==='here'&&e.data.to===ID)heard=true};bc.addEventListener('message',f);bc.postMessage({t:'who',id:ID});
+  setTimeout(()=>{bc.removeEventListener('message',f);heard?dup():own()},450)}
+ bc&&bc.addEventListener('message',async e=>{const d=e.data||{};if(st!=='own')return;
+  if(d.t==='who')bc.postMessage({t:'here',to:d.id});
+  else if(d.t==='focus'){try{window.focus()}catch{}flash()}
+  else if(d.t==='yield'){await flush();st='stop';stopUi();bc.postMessage({t:'yielded',to:d.id});if(release){release();release=null}}});
+ async function flush(){const T=p=>Promise.race([Promise.resolve(p).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);
+  try{await T(Promise.all([typeof save==='function'&&save(),typeof XC!=='undefined'&&XC&&XM.save(true),typeof XRC!=='undefined'&&XRC&&XR.save(true),typeof stdSave==='function'&&stdSave(true)]))}catch{}}
+ let box=null;function ui(h){if(!box){box=document.createElement('div');box.id='oneWin';box.setAttribute('role','alertdialog');box.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px';document.body.appendChild(box)}
+  box.innerHTML=`<div style="background:#fff;border-radius:14px;max-width:540px;width:100%;padding:22px 24px;box-shadow:0 20px 50px rgba(0,0,0,.3);font:17px/1.6 Pretendard,system-ui,'Malgun Gothic',sans-serif;color:#1f2937">${h}</div>`;try{document.querySelectorAll('dialog[open]').forEach(x=>x.close())}catch{}}
+ const BT=(t,on,c='')=>`<button class="btn ${c}" style="margin:4px 6px 0 0" onclick="${on}">${t}</button>`;
+ const later=f=>document.body?f():document.addEventListener('DOMContentLoaded',f);
+ function dupUi(){ui(`<div style="font-size:20px;font-weight:700;margin-bottom:6px">⚠ 앱이 이미 다른 창에서 열려 있습니다</div>
+  <p style="margin:0 0 6px">통합 평가 도우미는 한 창에서만 쓸 수 있습니다. 두 창에서 같은 자료를 고치면 한쪽 작업이 다른 쪽 저장에 덮어써질 수 있어서, 이 창에서는 저장하지 않습니다.</p>
+  <p style="margin:0 0 12px;color:#5b6472;font-size:15px">먼저 연 창을 쓰고 이 창은 닫아 주세요. 이 창에서 쓰고 싶으면 [이 창에서 쓰기]를 누르세요. 먼저 연 창이 고치던 것을 저장하고 멈춘 뒤, 이 창이 최신 자료로 다시 열립니다.</p>
+  <div>${BT('먼저 연 창으로 가기','ONE.goOther()')}${BT('이 창에서 쓰기','ONE.take()','ghost')}${BT('이 창 닫기','ONE.close()','ghost')}</div><div id="oneMsg" style="margin-top:8px;color:#5b6472;font-size:14px"></div>`)}
+ function stopUi(){ui(`<div style="font-size:20px;font-weight:700;margin-bottom:6px">이 창은 멈췄습니다</div>
+  <p style="margin:0 0 12px">다른 창에서 통합 평가 도우미를 쓰기 시작해서, 이 창에서 고치던 것은 저장해 두고 멈췄습니다. 자료가 덮어써지지 않도록 이 창에서는 더 저장하지 않습니다.</p>
+  <div>${BT('이 창 닫기','ONE.close()')}${BT('여기서 다시 쓰기','ONE.take()','ghost')}</div><div id="oneMsg" style="margin-top:8px;color:#5b6472;font-size:14px"></div>`)}
+ const say=t=>{const m=document.getElementById('oneMsg');if(m)m.textContent=t};
+ function shut(){if(box){box.remove();box=null}}
+ function flash(){const t=document.title;let k=0;const i=setInterval(()=>{document.title=k++%2?t:'👋 여기 열려 있습니다';if(k>7){clearInterval(i);document.title=t}},600)}
+ function dup(){st='dup';later(dupUi)}
+ return{gate,claim,get state(){return st},
+  goOther(){bc&&bc.postMessage({t:'focus'});say('먼저 연 창의 제목이 깜박입니다. 작업 표시줄에서 그 창을 고르고, 이 창은 닫아 주세요.');setTimeout(()=>{try{window.close()}catch{}},1500)},
+  close(){try{window.close()}catch{}setTimeout(()=>say('창이 저절로 닫히지 않으면 창 오른쪽 위 ✕를 눌러 닫아 주세요.'),300)},
+  async take(){if(st==='stop'){location.reload();return}say('먼저 연 창의 작업을 저장하는 중…');
+   let done=false;const f=e=>{if(e.data?.t==='yielded'&&e.data.to===ID)done=true};bc&&bc.addEventListener('message',f);bc&&bc.postMessage({t:'yield',id:ID});
+   if(L){try{await L.request(NAME,{signal:AbortSignal.timeout(5000)},()=>{})}catch{try{await L.request(NAME,{steal:true},()=>{})}catch{}}}/* 먼저 창이 잠금을 놓을 때까지(최대 5초) 기다렸다가, 답이 없으면 빼앗음 */
+   else for(let k=0;k<25&&!done;k++)await new Promise(r=>setTimeout(r,200));
+   location.reload()}}})();
+ONE.claim();
 const dbOpen=(n,v)=>new Promise((r,no)=>{const q=indexedDB.open(n,v);q.onupgradeneeded=()=>{const d=q.result;for(const s of['k','img'])if(!d.objectStoreNames.contains(s))d.createObjectStore(s)};q.onsuccess=()=>r(q.result);q.onerror=()=>no(q.error)});
 const DBM=dbOpen('essay-grader',2);let DBW=null;const dbWs=()=>DBW||(DBW=dbOpen('essay-grader-ws',1));
 let db=DBM,SK='S',WS={list:[],last:''},WSCUR=null;
-const tx=(st,mode,f,D)=>(D||db).then(d=>new Promise((ok,no)=>{const t=d.transaction(st,mode),q=f(t.objectStore(st));t.oncomplete=()=>ok(q?.result);t.onerror=t.onabort=()=>no(t.error||new Error('저장 실패'))}));
+const tx=(st,mode,f,D)=>(mode==='readwrite'?ONE.gate():Promise.resolve()).then(()=>D||db).then(d=>new Promise((ok,no)=>{const t=d.transaction(st,mode),q=f(t.objectStore(st));t.oncomplete=()=>ok(q?.result);t.onerror=t.onabort=()=>no(t.error||new Error('저장 실패'))}));
 const uid=()=>crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
 const toBlob=(c,q=.92)=>new Promise(r=>c.toBlob(r,'image/jpeg',q));
 const dataToBlob=async u=>(await fetch(u)).blob();
