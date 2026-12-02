@@ -461,7 +461,7 @@ details.xsub{display:block}details.xsub>*{margin-top:6px}
 #xtpages{display:flex;flex-direction:column;gap:18px}.xtpp{position:relative;background:#fff;box-shadow:0 2px 14px rgba(20,25,50,.22);overflow:hidden}
 .xtpg:not(.pend){background:none!important;box-shadow:none!important;overflow:visible!important}
 .xtm{position:absolute;background:#fff;z-index:1}.xtmc{background:repeating-linear-gradient(135deg,#f6f4ff 0 8px,#fff 8px 16px);border:1px dashed #b9b0ef;display:flex;align-items:center;justify-content:center}.xtmc span{font:12px/1.4 system-ui,sans-serif;color:#5146b8;background:#fff;padding:2px 8px;border-radius:10px}
-.xtfm{position:absolute;background:#fff;z-index:1}.xtft{position:absolute;z-index:1}.xtft svg{display:block}
+.xtfm{position:absolute;background:#fff;z-index:1}.xtbl{position:absolute;z-index:2}.xtbl svg{display:block;width:100%;height:auto}.xtpg:not(.pend) .xdoc{background:transparent!important}.xtpg:not(.pend) .xdoc>*{will-change:auto}.xtft{position:absolute;z-index:1}.xtft svg{display:block}
 .xtpn{position:absolute;right:6px;bottom:4px;font:10px system-ui,sans-serif;color:#9aa0b0;font-style:normal;z-index:2}
 .xtpg:not(.pend) .xtflow{z-index:3}.xthb{z-index:2}.xzm{display:inline-flex;align-items:center;gap:2px}.xzm .btn{padding:0 8px;min-width:0;line-height:22px}
 
@@ -5273,21 +5273,38 @@ const XM={
   /* v44.8: 모든 쪽을 이어 붙여 스크롤로 넘김. 지금 문항 자리는 가리고 그 단에 편집 칸 + 그 아래 내용(잘라 붙임). 넘치면 그 쪽을 늘리고 쪽 아래(꼬리말)는 늘린 끝으로 옮김 → 아무것도 겹치지 않음 */
   const N=S.info.length,mw=Math.max(...S.info.map(J=>J.width)),pm=new Map();for(const[g2,P]of S.res)for(const x of P){if(!pm.has(x.pg))pm.set(x.pg,[]);pm.get(x.pg).push([g2,x])}
   let h='';for(let p=0;p<N;p++){const J=S.info[p],L=pm.get(p)||[];let k='';
-   for(const[g2,x]of L){if(g2===G){const first=x===b;k+=`<div class="xtm${first?' xtm0':' xtmc'}" style="left:${x.col.x-6}px;top:${first?top-2:x.y0-4}px;width:${x.col.width+12}px;height:${first?bot-top+2:x.y1-x.y0+8}px">${first?'':'<span>↑ 이 문항의 이어지는 부분 — 위 편집 칸에서 고칩니다</span>'}</div>`;continue}
-    if(p===b.pg&&x.c===b.c&&x.y0>b.y0&&B.length===1)continue;k+=`<button class="xthb" style="left:${x.col.x-3}px;top:${x.y0-3}px;width:${x.col.width+6}px;height:${x.y1-x.y0+6}px" title="${esc(g2.lab)} 편집하기" onclick="XM.sel('${g2.id}')"><span>${esc(g2.lab)} 편집</span></button>`}
-   h+=`<div class="xtpp" data-pg="${p}" style="width:${J.width}px;height:${J.height}px"><div class="xtbg">${RH.svg(d,p)}</div>${k}${p===b.pg?'<div class="xtfm"></div><div class="xtft"></div>':''}<i class="xtpn">${p+1} / ${N}</i></div>`}
+   for(const[g2,x]of L){if(g2===G){const i=B.indexOf(x);k+=`<div class="xtm${i?'':' xtm0'}" data-si="${i}" style="left:${x.col.x-6}px;top:${i?x.y0-4:top-2}px;width:${x.col.width+12}px;height:${i?x.y1-x.y0+8:bot-top+2}px"></div>`;continue}
+    const lst=B[B.length-1];if(p===lst.pg&&x.c===lst.c&&x.y0>lst.y0)continue;k+=`<button class="xthb" style="left:${x.col.x-3}px;top:${x.y0-3}px;width:${x.col.width+6}px;height:${x.y1-x.y0+6}px" title="${esc(g2.lab)} 편집하기" onclick="XM.sel('${g2.id}')"><span>${esc(g2.lab)} 편집</span></button>`}
+   h+=`<div class="xtpp" data-pg="${p}" style="width:${J.width}px;height:${J.height}px"><div class="xtbg">${RH.svg(d,p)}</div>${k}${B.some(x=>x.pg===p)?'<div class="xtfm"></div><div class="xtft"></div>':''}${B.length>1&&p===B[B.length-1].pg?'<div class="xtbl"></div>':''}<i class="xtpn">${p+1} / ${N}</i></div>`}
   PG.innerHTML=h;W.style.width=mw+'px';W.style.height='';
   const y1=b.y1+2,hb=bot-y1;$('#xtbel').innerHTML=B.length===1&&hb>4?RH.svg(d,b.pg,[col.x-6,y1,col.width+12,hb]):'';
-  W.classList.remove('pend');XM._tpG={pg:b.pg,top,bot,H:I.height,PW:I.width,cb,foot:I.height-cb>2?RH.svg(d,b.pg,[0,cb,I.width,I.height-cb]):'',multi:B.length>1?(B[0].pg!==B[1].pg?'다음 쪽':'다음 단'):''};
+  /* v44.7: 다음 단·쪽으로 이어지는 문항 = 자리(slot)마다 편집 줄을 옮겨 놓음. 마지막 자리 아래 내용은 잘라서 글 끝 뒤에 붙임 */
+  const cbOf=p=>{const J=S.info[p];return J.footerArea?.y||(J.height-(J.marginBottom||0)-(J.marginFooter||0))};
+  const lst=B[B.length-1];let lb=lst.y1;for(const P of S.res.values())for(const x of P)if(x.pg===lst.pg&&x.c===lst.c&&x.y0>=lst.y0)lb=Math.max(lb,x.y1);lb=Math.min(S.info[lst.pg].height,lb+4);
+  const slots=B.map((x,i)=>({pg:x.pg,x:x.col.x,top:i?Math.max(0,x.y0-(lh-fs)/2-1):top,bot:i<B.length-1?Math.max(x.y1,cbOf(x.pg)-lh*0.3):cbOf(x.pg)}));
+  const tb=B.length>1&&lb-lst.y1>6?RH.svg(d,lst.pg,[lst.col.x-6,lst.y1+2,lst.col.width+12,lb-lst.y1-2]):'',bl=$(`#xtpages .xtpp[data-pg="${lst.pg}"] .xtbl`);if(bl){bl.innerHTML=tb;bl.dataset.h=tb?lb-lst.y1-2:0;bl.style.cssText=`left:${lst.col.x-6}px;width:${lst.col.width+12}px`}
+  const foot={};for(const x of B)if(!(x.pg in foot)){const J=S.info[x.pg],c=cbOf(x.pg);foot[x.pg]={H:J.height,PW:J.width,cb:c,svg:J.height-c>2?RH.svg(d,x.pg,[0,c,J.width,J.height-c]):''}}
+  W.classList.remove('pend');XM._tpG={pg:b.pg,top,bot,H:I.height,PW:I.width,cb,slots,lb,foot,multi:B.length>1?(B[0].pg!==B[1].pg?'다음 쪽':'다음 단'):''};
   XM.chGrid();XM.tpLay();XM.tpFit();if(!XM._tpRO){XM._tpRO=new ResizeObserver(()=>{if(XM._tpRf)return;XM._tpRf=requestAnimationFrame(()=>{XM._tpRf=0;XM.tpFit()})})}XM._tpRO.disconnect();XM._tpRO.observe(fl);
   if(XM._tpScr!==G.id){XM._tpScr=G.id;const rc=fl.getBoundingClientRect();if(rc.top<90||rc.top>innerHeight-160)fl.scrollIntoView({block:'center'})}},
  /* 편집 글이 양식 자리보다 길어지면: 가림을 늘리고, 단 끝을 넘으면 그 쪽을 늘려 꼬리말을 아래로 옮김 */
- tpFit(){const g=XM._tpG,W=$('#xtpg'),fl=$('#xtflow');if(!g||!W||!fl||W.classList.contains('pend'))return;const pd=$(`#xtpages .xtpp[data-pg="${g.pg}"]`);if(!pd)return;
-  const m=pd.querySelector('.xtm0'),fm=pd.querySelector('.xtfm'),ft=pd.querySelector('.xtft');fl.style.top=(pd.offsetTop+g.top)+'px';
-  const end=g.top+fl.offsetHeight,need=Math.max(g.bot,end+3);if(m)m.style.height=(need-g.top+2)+'px';const ex=Math.max(0,Math.ceil(need-g.cb+4));pd.style.height=(g.H+ex)+'px';
-  if(fm&&ft){fm.style.cssText=ex?`left:0;top:${g.cb}px;width:${g.PW}px;height:${g.H-g.cb}px`:'display:none';ft.style.cssText=ex?`left:0;top:${g.cb+ex}px;width:${g.PW}px;height:${g.H-g.cb}px`:'display:none';if(ex&&!ft.innerHTML)ft.innerHTML=g.foot;}
-  const wt=$('#xtwait');if(!wt)return;const over=!g.multi&&g.top+($('#xdoc')?.offsetHeight||0)>g.cb+2;wt.hidden=!g.multi&&!over;wt.classList.toggle('over',over);
-  wt.innerHTML=g.multi?`이 문항은 시험지에서 ${g.multi}으로 이어집니다. 첫 자리에서 한꺼번에 편집하고, 이어지는 자리는 옅게 가려 둡니다.`:over?'⚠ 고친 글이 이 단 아래 끝을 넘었습니다. 시험지에서는 넘친 부분이 다음 단(쪽)으로 넘어가고, 잠시 뒤 새로 그립니다.':''},
+ tpFit(){const g=XM._tpG,W=$('#xtpg'),fl=$('#xtflow'),doc=$('#xdoc');if(!g||!W||!fl||!doc||W.classList.contains('pend'))return;const pdOf=p=>$(`#xtpages .xtpp[data-pg="${p}"]`),pd=pdOf(g.pg);if(!pd)return;
+  /* 쪽을 늘렸던 것을 되돌린 뒤 다시 잼 */
+  for(const p of Object.keys(g.foot)){const e=pdOf(p);if(e){e.style.height=g.foot[p].H+'px';const fm=e.querySelector('.xtfm'),ft=e.querySelector('.xtft');if(fm)fm.style.display='none';if(ft)ft.style.display='none'}}
+  fl.style.top=(pd.offsetTop+g.top)+'px';const S=g.slots,base=pd.offsetTop+g.top,K=[...doc.children];for(const k of K)k.style.transform='';
+  let si=0,dx=0,dy=0,endAbs=base,lastTop=-1;const tol=2;
+  for(const k of K){const t=k.offsetTop,h=k.offsetHeight;if(!h&&!k.textContent)continue;
+   const sb=pdOf(S[si].pg).offsetTop+S[si].bot;if(si<S.length-1&&base+t+dy+h>sb+tol&&t!==lastTop){si++;const z=pdOf(S[si].pg);dx=S[si].x-S[0].x;dy=z.offsetTop+S[si].top-(base+t);endAbs=z.offsetTop+S[si].top}
+   if(dx||dy)k.style.transform=`translate(${dx}px,${dy}px)`;endAbs=Math.max(endAbs,base+t+dy+h);if(t!==lastTop)lastTop=t}
+  const belH=S.length===1?($('#xtbel')?.offsetHeight||0):0;endAbs+=belH;
+  /* 마지막에 쓴 자리의 쪽·단에서 가림 늘리기, 아래 내용 붙이기, 쪽 늘리기 */
+  const used=S[si],pu=pdOf(used.pg),endY=endAbs-pu.offsetTop;
+  const m0=pd.querySelector('.xtm0');if(m0)m0.style.height=(si===0?Math.max(g.bot,endY+3)-g.top+2:Math.max(g.bot-g.top+2,S[0].bot-g.top+4))+'px';
+  for(let i=1;i<S.length;i++){const e=pdOf(S[i].pg)?.querySelector(`.xtm[data-si="${i}"]`);if(!e)continue;const lim=i===S.length-1?Math.max(g.lb,(i===si?endY:S[i].top)+(+(pdOf(S[i].pg).querySelector('.xtbl')?.dataset.h)||0)+4):S[i].bot;e.style.top=(S[i].top-2)+'px';e.style.height=Math.max(0,lim-S[i].top+4)+'px'}
+  const bl=pdOf(S[S.length-1].pg)?.querySelector('.xtbl');let need=endY;if(bl){const y=si===S.length-1?endY+3:S[S.length-1].top;bl.style.top=y+'px';need=Math.max(need,y+(+bl.dataset.h||0))}
+  const F=g.foot[used.pg],ex=Math.max(0,Math.ceil(need-F.cb+4));if(ex){pu.style.height=(F.H+ex)+'px';const fm=pu.querySelector('.xtfm'),ft=pu.querySelector('.xtft');if(fm&&ft){fm.style.cssText=`display:block;left:0;top:${F.cb}px;width:${F.PW}px;height:${F.H-F.cb}px`;ft.style.cssText=`display:block;left:0;top:${F.cb+ex}px;width:${F.PW}px;height:${F.H-F.cb}px`;if(!ft.innerHTML)ft.innerHTML=F.svg}}
+  const wt=$('#xtwait');if(!wt)return;const over=ex>0;wt.hidden=!over;wt.classList.toggle('over',over);
+  wt.innerHTML=over?'⚠ 고친 글이 이 단(쪽) 끝을 넘었습니다. 잠시 뒤 시험지를 새로 그리면서 넘친 부분을 다음 단·쪽으로 넘깁니다.':''},
  zoomWheel(e){if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();XM.zoomStep(e.deltaY<0?1:-1)},
  ZST:[0.5,0.6,0.7,0.8,0.9,1,1.1,1.25,1.5,1.75,2],
  zoomStep(d){const z=XM.zk(),L=XM.ZST;let i=d>0?L.findIndex(v=>v>z+0.001):L.length-1-[...L].reverse().findIndex(v=>v<z-0.001);if(i<0||i>=L.length)i=d>0?L.length-1:0;XM.zoomSet(String(L[i]))},
