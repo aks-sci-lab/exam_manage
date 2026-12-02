@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>통합 평가 도우미</title>
-<meta name="evalai-ver" content="44.1">
+<meta name="evalai-ver" content="44.3">
 <!-- v24 보안: 외부 라이브러리는 무결성 값(integrity)이 맞을 때만 실행, CSP로 허용한 곳에만 연결 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://api.anthropic.com https://generativelanguage.googleapis.com https://*.apigw.ntruss.com https://*.apigw.fin-ntruss.com https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css" integrity="sha384-STKhRt1NV3HXjdmg+AShIj4xPalD60MD7yH6ukZ6j92lz4b5f/7O/FB+LFVBipAU" crossorigin="anonymous">
@@ -4240,7 +4240,7 @@ const XB={
   const smp=k=>A.S[k]!=null?P[A.S[k]]:null;
   const op=X.opt||{};ctx.hangOn=op.hang!==false;ctx.keepOn=op.keep!==false;ctx.hangPct=(+op.hangPct||100)/100;ctx.groups=[];ctx.secPr0=XB.desc(sec,'secPr')[0]?.cloneNode(true)||null;XB.learn(ctx,sec);ctx.eqSrc=new Map();ctx.colW=XB.colW(sec);
   const S={num:smp('num')||smp('ask'),ask:smp('ask')||smp('num'),box:smp('box'),choice:smp('choice'),pic:smp('pic'),empty:smp('empty'),text:smp('text')||smp('num')||smp('ask'),
-   satitle:smp('satitle'),sastem:smp('sastem')||smp('text')||smp('num'),sasub:smp('sasub')||smp('ask'),saempty:smp('saempty')||smp('empty'),stdtitle:smp('stdtitle'),stdtbl:smp('stdtbl'),anytbl:A.S.anytbl!=null?P[A.S.anytbl]:null};
+   satitle:smp('satitle'),sastem:smp('sastem')||smp('text')||smp('num'),sasub:smp('sasub')||smp('ask')||smp('num'),saempty:smp('saempty')||smp('empty'),stdtitle:smp('stdtitle'),stdtbl:smp('stdtbl'),anytbl:A.S.anytbl!=null?P[A.S.anytbl]:null};
   if(!S.num)throw new Error('양식에서 문항 본보기(발문 문단)를 찾지 못했습니다. 양식 확인 화면에서 문단 종류를 지정하세요.');
   const NB=new Set();for(const i of[...A.head,...A.tail])for(const im of P[i].getElementsByTagNameNS(XNS.hc,'img'))NB.add(im.getAttribute('binaryItemIDRef'));
   for(const im of hd.getElementsByTagNameNS(XNS.hc,'img'))NB.add(im.getAttribute('binaryItemIDRef'));
@@ -4325,9 +4325,8 @@ const XB={
   const ci=e.getElementsByTagNameNS(XNS.hc,'img')[0];ci.setAttribute('binaryItemIDRef',id);
   const pos=XB.kids(e,'pos')[0];if(pos){pos.setAttribute('treatAsChar','1')}
   const sc=XB.kids(e,'shapeComment')[0];if(sc)sc.textContent='그림입니다.';return e},
- colW(ctx){return 23500},
  picPara(S,ctx,imgs){/* 그림 1장 = 문단, 여러 장 = 표(그림 + 아래 (가)(나)) */
-  const sample=S.pic||S.num,b=XB.baseChar(sample),cw=XB.colW(ctx);
+  const sample=S.pic||S.num,b=XB.baseChar(sample),cw=ctx.colW||23500;/* v44.3: 예전엔 XB.colW(ctx)를 불렀는데 colW(sec)가 같은 이름으로 덮어써 그림이 있으면 내보내기가 멈췄음(e.getElementsByTagNameNS is not a function) */
   if(imgs.length===1){const im=imgs[0],pe=XB.pic(ctx,im,cw*(im.pct||70)/100);if(!pe)return[];const p=XB.strip(sample.cloneNode(false));const r=XB.el(ctx.d,'run',{charPrIDRef:b});r.appendChild(pe);r.appendChild(XB.el(ctx.d,'t'));p.appendChild(r);return[p]}
   const tp=S.choice||S.anytbl;if(!tp){return imgs.flatMap(im=>XB.picPara(S,ctx,[im]))}
   const n=imgs.length,cell=cw/n;const grid=[imgs.map(im=>({obj:XB.pic(ctx,im,cell*0.92*(im.pct||100)/100)})),imgs.map((im,k)=>({t:im.cap||`(${'가나다라마바'[k]})`}))];
