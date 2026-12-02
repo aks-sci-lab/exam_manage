@@ -4337,6 +4337,10 @@ const XB={
   /* 서술형 */
   let saEl=null;if(SA.length){out.push(saEl=XB.pvar(ctx,S.satitle?XB.strip(S.satitle.cloneNode(true)):XB.para(S.num,'서술형',ctx),{keep:true}));
    SA.forEach((it,k)=>{const E=XB.saItem(it,k+1,SA.length,S,ctx);ctx.groups.push({lab:'서술형 '+(k+1),els:E,sa:true,id:it.id});for(const e of E)out.push(e)})}
+  /* v44.7: 자동 배치(문항이 단·쪽에서 잘리지 않게) — brk: 이 문항 앞에서 다음 단으로, sh: 문항 뒤 빈 줄 높이 %, gr: 문항 뒤 여백 더하기 */
+  const LY=o.lay;if(LY){const fs=ctx.groups.find(g=>g.sa);for(const g of ctx.groups){const E=g.els.filter(e=>e&&e.localName==='p');if(!E.length)continue;
+   if(LY.brk?.has(g.id)){const f=g===fs&&saEl?saEl:E[0];f.setAttribute('columnBreak','1')}
+   const t=E[E.length-1],sh=LY.sh?.get(g.id),gr=LY.gr?.get(g.id);if((sh||gr)&&!XB.desc(t,'t').some(x=>x.textContent.trim())&&!XB.desc(t,'tbl').length&&!XB.desc(t,'pic').length)XB.pvar(ctx,t,{hang:null,ls:sh,nx:gr})}}
   /* 꼬리: 성취기준 표 다시 만들기(학생용은 기본으로 뺌) */
   const keepStd=o.teacher||o.stdStu;
   for(const i of A.tail){const p=P[i],k=A.L[i].kind;if(k==='stdtitle'||k==='stdtbl'){if(!keepStd)continue;if(k==='stdtbl'){out.push(XB.stdTable(p,X,ctx));continue}XB.pvar(ctx,p,{keep:true})}out.push(p)}
@@ -4508,11 +4512,14 @@ const XB={
   if(tooLong.length)L.push(`한 단 높이에 가까운 긴 문항(묶어도 갈라질 수 있음 — 그림·자료를 줄이거나 나누세요): ${tooLong.join(', ')}`);
   ctx.lintOk=ok;return L},
  /* 문단 모양 변형: 내어쓰기(hang, HWPUNIT)·다음 문단과 함께(keep). 원래 왼쪽 여백·줄 간격은 그대로 */
- pvar(ctx,p,opt){if(!p||p.localName!=='p')return p;const pid=p.getAttribute('paraPrIDRef')||'0',hang=Math.max(0,Math.round(opt.hang||0)),keep=!!opt.keep,key=`${pid}|${opt.hang==null?'n':hang}|${keep?1:0}|${opt.align||''}|${opt.ind?opt.ind.L+','+opt.ind.F+','+(opt.ind.R||0)+','+opt.ind.em:''}`;ctx.pp=ctx.pp||{};
+ pvar(ctx,p,opt){if(!p||p.localName!=='p')return p;const pid=p.getAttribute('paraPrIDRef')||'0',hang=Math.max(0,Math.round(opt.hang||0)),keep=!!opt.keep,key=`${pid}|${opt.hang==null?'n':hang}|${keep?1:0}|${opt.align||''}|${opt.ind?opt.ind.L+','+opt.ind.F+','+(opt.ind.R||0)+','+opt.ind.em:''}|${opt.ls||''}|${opt.nx||''}`;ctx.pp=ctx.pp||{};
   if(!ctx.pp[key]){const hd=ctx.hd,pps=hd.getElementsByTagNameNS(XNS.hh,'paraProperties')[0],src=[...pps.children].find(c=>c.getAttribute('id')==pid);if(!src)return p;
    const c=src.cloneNode(true),id=Math.max(...[...pps.children].map(x=>+x.getAttribute('id')||0))+1;c.setAttribute('id',String(id));
    if(opt.hang!=null)for(const m of c.getElementsByTagNameNS('*','margin')){const it=[...m.children].find(x=>x.localName==='intent');if(it){const dflt=m.parentNode&&m.parentNode.localName==='default';it.setAttribute('value',String(-(dflt?2:1)*hang))}}
    if(opt.ind)for(const m of c.getElementsByTagNameNS('*','margin')){const k=m.parentNode&&m.parentNode.localName==='default'?2:1,ch=n=>[...m.children].find(x=>x.localName===n),l=ch('left'),it=ch('intent'),rt=ch('right');if(l)l.setAttribute('value',String((+l.getAttribute('value')||0)+Math.round(k*opt.ind.L*opt.ind.em)));if(rt&&opt.ind.R)rt.setAttribute('value',String((+rt.getAttribute('value')||0)+Math.round(k*opt.ind.R*opt.ind.em)));if(it)it.setAttribute('value',String(Math.round(k*opt.ind.F*opt.ind.em)))}
+   /* v44.7 자동 배치: ls = 줄 간격 %(빈 줄 높이 줄이기), nx = 문단 아래 여백 더하기(HWPUNIT) */
+   if(opt.ls)for(const l of c.getElementsByTagNameNS('*','lineSpacing'))l.setAttribute('value',String(Math.max(10,Math.round((+l.getAttribute('value')||160)*opt.ls/100))));
+   if(opt.nx)for(const m of c.getElementsByTagNameNS('*','margin')){const k=m.parentNode&&m.parentNode.localName==='default'?2:1,nx=[...m.children].find(x=>x.localName==='next');if(nx)nx.setAttribute('value',String((+nx.getAttribute('value')||0)+Math.round(k*opt.nx)))}
    const bs=[...c.children].find(x=>x.localName==='breakSetting');if(bs&&keep){bs.setAttribute('keepWithNext','1')}if(opt.align)for(const a of c.getElementsByTagNameNS('*','align'))a.setAttribute('horizontal',opt.align);
    pps.appendChild(c);pps.setAttribute('itemCnt',String(pps.children.length));ctx.pp[key]=String(id)}
   p.setAttribute('paraPrIDRef',ctx.pp[key]);return p},
@@ -5399,8 +5406,31 @@ const XM={
   for(const[o,q,d]of ch)for(const k of d)o[k]=q[k];S.qs.push(...add);await save();render();msg('시험지 내용으로 채점 문항을 고쳤습니다.')},
  async backTo(id){try{await save();clearTimeout(wsT);await wsSaveIdx().catch(()=>{})}catch{}WSCUR=null;const w=WS.list.find(x=>x.id===id);if(!w)return homeOpen();await XM.enter(w,false)},
  /* v32: 학교 양식(hwpx)에 실제로 넣은 모양 그대로 — 내보내기와 같은 코드로 만든 뒤 화면에 그림 */
- async build1(teacher=true){const fresh={files:{...XFORM.files},order:[...XFORM.order]};return XB.build(XC,fresh,{teacher,dry:true,stdStu:!!XC.opt?.stdStu})},
- async fpv(){const e=$('#xpv'),it=XM.it(XSEL);if(!e||!it||!XFORM)return;try{const r=await XM.build1(true);if(XM.it(XSEL)!==it)return;const G=r.groups.find(g=>g.id===it.id);   if(G&&RH.ready(()=>XM.it(XSEL)===it&&XM.fpv())){try{const d=await RH.open(r);if(XM.it(XSEL)!==it)return;const S=RH.spots(d,r);try{XM.tpPaint(d,r,G,S)}catch(x){console.warn('tp',x)}const R=RH.item(d,r,G,S);if(R){e.dataset.f='1';e.innerHTML=R.html+`<p class="hint" style="margin-top:4px">📄 ${RH.note()} 시험지 전체 ${R.N}쪽. <label><input type="checkbox" onchange="XC.opt.rhwp=!this.checked;XM.save();XM.pv()"> 어림 미리보기로</label></p>`;return}}catch(err){console.warn('rhwp',err);RH.err=err.message}}if(XM._fM)HPV.done(XM._fM);const M=XM._fM=HPV.prep(r.hd,r.files,r.bin,r.eqSrc);
+ async build1(teacher=true,lay){const fresh={files:{...XFORM.files},order:[...XFORM.order]};return XB.build(XC,fresh,{teacher,dry:true,stdStu:!!XC.opt?.stdStu,lay})},
+ /* v44.7: 자동 배치 — 한글 엔진으로 그려 보고, 단·쪽에서 갈라진 문항이 있으면 그 단의 문항 사이 빈 줄을 줄여 맞추거나(조금 넘칠 때) 그 문항을 다음 단으로 넘김. 다 되면 일찍 끝난 단은 문항 사이를 고르게 늘림 */
+ layOn(){return XC.opt?.relay!==false},
+ async layRun(teacher=true,r0){let lay={brk:new Set(),sh:new Map(),gr:new Map(),tr:new Set()};let r=r0||await XM.build1(teacher);let d=await RH.open(r),S=RH.spots(d,r);if(!XM.layOn())return{r,d,S,lay:null};
+  const key=JSON.stringify([teacher,XC.items,XC.opt,XC.form?.at]);const C=XM._layC?.[key];if(C){lay=C;r=await XM.build1(teacher,lay);d=await RH.open(r);return{r,d,S:RH.spots(d,r),lay}}
+  /* 고친 문항 앞쪽 결정은 그대로 이어 씀(앞 문항 자리는 안 바뀜) → 다시 그리는 횟수 줄임 */
+  const sig=XC.items.map(i=>i.id+JSON.stringify(i)),P0=XM._layP?.[teacher?1:0];if(P0&&P0.opt===JSON.stringify([XC.opt,XC.form?.at])){const ord=r.groups.map(g=>g.id);let k=0;while(k<ord.length){const i=sig.findIndex(x=>x.startsWith(ord[k]));if(i<0||P0.sig[i]!==sig[i]||sig.length!==P0.sig.length)break;k++}
+   const keep=new Set(ord.slice(0,k));if(k>0){for(const id of P0.lay.brk)if(keep.has(id))lay.brk.add(id);for(const[id,v]of P0.lay.sh)if(keep.has(id))lay.sh.set(id,v);for(const id of P0.lay.tr)if(keep.has(id))lay.tr.add(id);if(lay.brk.size||lay.sh.size){r=await XM.build1(teacher,lay);d=await RH.open(r);S=RH.spots(d,r)}}}
+  for(let n=0;n<14&&XM.layStep(r,S,lay);n++){r=await XM.build1(teacher,lay);d=await RH.open(r);S=RH.spots(d,r)}
+  if(XM.layGrow(r,S,lay)){r=await XM.build1(teacher,lay);d=await RH.open(r);S=RH.spots(d,r)}
+  XM._layC={[key]:lay};(XM._layP=XM._layP||{})[teacher?1:0]={lay,sig,opt:JSON.stringify([XC.opt,XC.form?.at])};return{r,d,S,lay}},
+ layGeo(S){const cb=p=>{const J=S.info[p];return J.footerArea?.y||(J.height-(J.marginBottom||0)-(J.marginFooter||0))},top=new Map();for(const P of S.res.values())for(const x of P){const k=x.pg+':'+x.c;top.set(k,Math.min(top.get(k)??1e9,x.y0))}return{cb,top}},
+ layStep(r,S,lay){const G=r.groups,{cb,top}=XM.layGeo(S);
+  for(let i=0;i<G.length;i++){const g=G[i],P=S.res.get(g);if(!P||P.length<2)continue;const f=P[0],h=P.reduce((a,x)=>a+(x.y1-x.y0),0),cap=cb(f.pg)-(top.get(f.pg+':'+f.c)??0);
+   if(h>cap*0.96||lay.brk.has(g.id))continue;/* 한 단보다 긴 문항은 어쩔 수 없음 */
+   const over=P.slice(1).reduce((a,x)=>a+(x.y1-x.y0),0)+6;
+   if(!lay.tr.has(g.id)){lay.tr.add(g.id);const gaps=[];for(let j=0;j<i;j++){const Q=S.res.get(G[j]),N=S.res.get(G[j+1]);if(!Q||!N)continue;const a=Q[Q.length-1],b=N[0];if(a.pg===f.pg&&a.c===f.c&&b.pg===f.pg&&b.c===f.c&&b.y0>a.y1)gaps.push([G[j].id,b.y0-a.y1])}
+    const sum=gaps.reduce((a,x)=>a+x[1],0);if(gaps.length&&over<=sum*0.6){for(const[id,gp]of gaps){const pc=Math.max(30,Math.floor(100*(gp-over*gp/sum*1.15)/gp));lay.sh.set(id,Math.min(lay.sh.get(id)||100,pc))}return true}}
+   lay.brk.add(g.id);return true}
+  return false},
+ layGrow(r,S,lay){const G=r.groups,{cb}=XM.layGeo(S);let ch=false;
+  for(let i=1;i<G.length;i++){if(!lay.brk.has(G[i].id))continue;const Q=S.res.get(G[i-1]);if(!Q)continue;const L=Q[Q.length-1],col=[];for(let j=i-1;j>=0;j--){const R=S.res.get(G[j]);if(!R||R.length!==1||R[0].pg!==L.pg||R[0].c!==L.c)break;col.unshift([G[j],R[0]])}
+   if(col.length<2)continue;const free=cb(L.pg)-L.y1-24;if(free<12)continue;const per=Math.min(free/(col.length-1),48);for(const[g]of col.slice(0,-1)){if(lay.sh.has(g.id))continue;lay.gr.set(g.id,Math.round(per*75));ch=true}}
+  return ch},
+ async fpv(){const e=$('#xpv'),it=XM.it(XSEL);if(!e||!it||!XFORM)return;try{let r=await XM.build1(true);if(XM.it(XSEL)!==it)return;const G=r.groups.find(g=>g.id===it.id);   if(G&&RH.ready(()=>XM.it(XSEL)===it&&XM.fpv())){try{const L=await XM.layRun(true,r);if(XM.it(XSEL)!==it)return;const d=L.d,S=L.S;r=L.r;const G2=r.groups.find(g=>g.id===it.id)||G;try{XM.tpPaint(d,r,G2,S)}catch(x){console.warn('tp',x)}const R=RH.item(d,r,G2,S);if(R){e.dataset.f='1';e.innerHTML=R.html+`<p class="hint" style="margin-top:4px">📄 ${RH.note()} 시험지 전체 ${R.N}쪽. <label><input type="checkbox" onchange="XC.opt.rhwp=!this.checked;XM.save();XM.pv()"> 어림 미리보기로</label></p>`;return}}catch(err){console.warn('rhwp',err);RH.err=err.message}}if(XM._fM)HPV.done(XM._fM);const M=XM._fM=HPV.prep(r.hd,r.files,r.bin,r.eqSrc);
    e.dataset.f='1';e.innerHTML=G?`<div class="hpwrap">${HPV.frag(M,G.els,r.colW)}</div><p class="hint" style="margin-top:4px">학교 양식에 넣은 모양 그대로(교사용·정답 형광펜). 줄 나눔은 한글과 조금 다를 수 있습니다. <label><input type="checkbox" onchange="XC.opt.fpv=!this.checked;XM.save();XM.pv()"> 간단히 보기</label>${RH.off()?` <button class="btn ghost sm" onclick="XC.opt.rhwp=true;XM.save();XM.pv()">📄 한글 엔진으로 정확히 보기</button>`:RH.err?` <span class="rhwarn">한글 엔진을 쓰지 못해 어림으로 보여 줍니다: ${esc(RH.err)}</span>`:!RH.ok()?' <span class="hint">⏳ 한글 엔진 준비 중(처음 한 번 약 10MB)…</span>':''}</p>`:`<p class="hint">비어 있는 문항은 시험지에 넣지 않습니다.</p>`;HPV.pts(e)}catch(err){console.error(err);e.dataset.f='';e.innerHTML=XM.itemPv(it,true)+`<p class="hint">⚠ 양식 미리보기를 만들지 못했습니다: ${esc(err.message)}</p>`;XM.ptsFix(e)}},
  itemPv(it,teach){const no=XM.no(it);let h='';const stem=it.kind==='mc'?XM.stemBody(it):String(it.stem||'').trim();
   const at=XM.imgAt(it,stem),Lk=at[0]==='L'?+at.slice(1):0;let imD=0;const IM=()=>{if(imD)return'';imD=1;return XM.imgPv(it)};
@@ -5475,7 +5505,7 @@ const XM={
    <div class="f">🔒 파일 암호 <input type="password" id="xopw" value="${esc(XPW)}" placeholder="내보낼 파일에 걸 암호" autocomplete="new-password" style="width:200px"><label><input type="checkbox" onchange="$('#xopw').type=this.checked?'text':'password'"> 보이기</label></div>
    <p class="hint">내보내는 한글 파일에는 항상 암호가 걸립니다(선생님 결정). 처음에는 양식을 열 때 쓴 암호가 들어가 있고, 바꿀 수 있습니다. 암호는 이 창을 닫으면 잊습니다.</p>
    <div class="f"><button class="btn grn" onclick="XM.exportGo()">📤 한글 파일(.hwpx) 만들기</button><button class="btn ghost" onclick="XM.xlsxGo()">📊 정답·배점표 엑셀</button><button class="btn ghost" onclick="XM.allPv()">🖨 전체 미리보기</button><button class="btn ghost" onclick="XM.lintGo()">🔍 양식 검사만</button></div>
-   <div class="f"><b>모양</b> <label><input type="checkbox" ${o.hang!==false?'checked':''} onchange="XC.opt.hang=this.checked;XM.save()"> 내어쓰기(둘째 줄을 번호 뒤에 맞춤)</label> <label><input type="checkbox" ${o.keep!==false?'checked':''} onchange="XC.opt.keep=this.checked;XM.save()"> 문항을 단·쪽에서 안 갈라지게 묶기</label></div><div class="f">화학식 한글 표기 <select onchange="XC.opt.chemEq=this.value;XM.save()">${[['auto','자동: 개수·전하가 겹치거나 동위원소·반응 조건이 있으면 한글 수식'],['all','모든 화학식을 한글 수식으로'],['none','모두 글자(위·아래첨자)로']].map(([v,n])=>`<option value="${v}"${(o.chemEq||'auto')===v?' selected':''}>${n}</option>`).join('')}</select></div><div class="f">내어쓰기 폭 보정 <input type="number" step="5" min="50" max="200" value="${+o.hangPct||100}" style="width:70px" onchange="XC.opt.hangPct=+this.value||100;XM.save()">% <small class="hint">한글에서 둘째 줄이 번호 뒤 글자보다 왼쪽이면 올리고, 오른쪽이면 내리세요.</small></div>
+   <div class="f"><b>모양</b> <label><input type="checkbox" ${o.hang!==false?'checked':''} onchange="XC.opt.hang=this.checked;XM.save()"> 내어쓰기(둘째 줄을 번호 뒤에 맞춤)</label> <label><input type="checkbox" ${o.keep!==false?'checked':''} onchange="XC.opt.keep=this.checked;XM.save()"> 문항을 단·쪽에서 안 갈라지게 묶기</label> <label title="한글 엔진으로 그려 보고, 단·쪽 끝에서 갈라지는 문항은 그 단의 문항 사이를 줄여 맞추거나 다음 단으로 넘깁니다. 일찍 끝난 단은 문항 사이를 고르게 늘립니다."><input type="checkbox" ${o.relay!==false?'checked':''} onchange="XC.opt.relay=this.checked;XM.save();XM.pv()"> 문항이 잘리지 않게 자동 배치(문항 사이 간격 조절)</label></div><div class="f">화학식 한글 표기 <select onchange="XC.opt.chemEq=this.value;XM.save()">${[['auto','자동: 개수·전하가 겹치거나 동위원소·반응 조건이 있으면 한글 수식'],['all','모든 화학식을 한글 수식으로'],['none','모두 글자(위·아래첨자)로']].map(([v,n])=>`<option value="${v}"${(o.chemEq||'auto')===v?' selected':''}>${n}</option>`).join('')}</select></div><div class="f">내어쓰기 폭 보정 <input type="number" step="5" min="50" max="200" value="${+o.hangPct||100}" style="width:70px" onchange="XC.opt.hangPct=+this.value||100;XM.save()">% <small class="hint">한글에서 둘째 줄이 번호 뒤 글자보다 왼쪽이면 올리고, 오른쪽이면 내리세요.</small></div>
    <div id="xexw">${XWARN.length?`<ul class="xwarn">${XWARN.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}</div>
    <p class="hint">한글에서 열어 쪽 나눔·그림 크기·수식을 꼭 확인하세요. 수식 크기가 어긋나면 수식을 두 번 눌러 열었다 닫으면 맞춰집니다. .hwp가 필요하면 한글에서 [다른 이름으로 저장]하세요.</p></section></div><div id="xall"></div>`},
  role(i,k){XC.form.roles=XC.form.roles||{};XC.form.roles[i]=k;XM.save();if(XFORM)XFORM.A=XB.analyze(XFORM.files,XC.form.roles);XM.body()},
@@ -5491,7 +5521,8 @@ const XM={
   XPW=pw;const MC=XC.items.filter(i=>i.kind==='mc');const nb=XC.items.filter(i=>XM.isBlank(i)),nd=XC.items.filter(i=>!XM.done(i)&&!XM.isBlank(i));if(nd.length&&!confirm(`덜 채운 문항이 ${nd.length}개 있습니다(${nd.map(i=>i.kind==='mc'?XM.no(i)+'번':'서술형'+XM.no(i)).join(', ')}). 그래도 만들까요?`))return;
   XWARN=nb.length?[`비어 있는 문항 ${nb.length}개(${nb.map(i=>i.kind==='mc'?XM.no(i)+'번':'서술형 '+XM.no(i)).join(', ')})는 시험지에 넣지 않았습니다.${nb.some(i=>XC.items.filter(x=>x.kind===i.kind).slice(XC.items.filter(x=>x.kind===i.kind).indexOf(i)+1).some(x=>!XM.isBlank(x)))?' 중간에 빈 문항이 있어 그 뒤 번호가 앞으로 당겨졌습니다.':''}`]:[];const nm=XM.examName(XC).replace(/[\\/:*?"<>|·]/g,' ').replace(/\s+/g,'_');
   try{for(const[t,lab]of[[true,'교사용'],[false,'학생용']]){if(t?!T:!Sv)continue;const fresh={files:{...XFORM.files},order:[...XFORM.order]};
-    const r=await XB.build(XC,fresh,{teacher:t,pw,stdStu:!!XC.opt?.stdStu});XWARN.push(...r.warn.filter(w=>!XWARN.includes(w)),...r.lint.map(w=>`[양식 검사·${lab}] ${w}`));if(r.cal&&!XWARN.includes(r.cal))XWARN.push(r.cal);XM.dl(r.blob,`${nm}_${lab}.hwpx`)}
+    /* v44.7: 편집 화면과 같은 자동 배치(문항이 단·쪽에서 잘리지 않게)를 내보낼 때도 적용 */let lay=null;if(XM.layOn()&&!RH.off()){try{if(!RH.m)await RH.load();lay=(await XM.layRun(t)).lay}catch(e){console.warn('lay',e);XWARN.push('자동 배치를 하지 못해 문항 배치는 한글에 맡겼습니다: '+e.message)}}
+    const r=await XB.build(XC,fresh,{teacher:t,pw,stdStu:!!XC.opt?.stdStu,lay});XWARN.push(...r.warn.filter(w=>!XWARN.includes(w)),...r.lint.map(w=>`[양식 검사·${lab}] ${w}`));if(r.cal&&!XWARN.includes(r.cal))XWARN.push(r.cal);XM.dl(r.blob,`${nm}_${lab}.hwpx`)}
    XWARN.unshift('✓ 만들었습니다. 한글에서 암호를 넣고 열어 확인하세요.'+(XWARN.some(w=>/^\[양식 검사/.test(w))?' 아래 양식 검사 경고를 먼저 보세요.':' 양식 검사에서 걸린 것이 없습니다.'));}catch(e){console.error(e);XWARN=['⚠ 만들지 못했습니다: '+e.message]}
   const w=$('#xexw');if(w)w.innerHTML=`<ul class="xwarn">${XWARN.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`},
  async lintGo(){if(!XC.form)return alert('먼저 학교 시험지 양식(.hwpx)을 올리세요.');if(!XFORM){try{if(!(await XM.formLoad()))return}catch(e){return alert('양식을 열지 못했습니다: '+e.message)}}
