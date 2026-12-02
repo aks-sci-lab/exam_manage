@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>통합 평가 도우미</title>
-<meta name="evalai-ver" content="44.4">
+<meta name="evalai-ver" content="44.5">
 <!-- v24 보안: 외부 라이브러리는 무결성 값(integrity)이 맞을 때만 실행, CSP로 허용한 곳에만 연결 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://api.anthropic.com https://generativelanguage.googleapis.com https://*.apigw.ntruss.com https://*.apigw.fin-ntruss.com https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css" integrity="sha384-STKhRt1NV3HXjdmg+AShIj4xPalD60MD7yH6ukZ6j92lz4b5f/7O/FB+LFVBipAU" crossorigin="anonymous">
@@ -426,6 +426,65 @@ details.xsub{display:block}details.xsub>*{margin-top:6px}
 .xdesk .xdoc{max-width:800px;margin:0 auto;min-height:420px;padding:44px 40px 48px 6px;border:1px solid #cdd0d8;border-radius:2px;box-shadow:0 2px 10px rgba(30,35,60,.13);font-family:"HCR Batang","함초롬바탕","Batang","바탕","Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;font-size:16px;line-height:1.8;color:#111}
 .xdesk .xdoc .xb::before{font-family:system-ui,"Pretendard","Malgun Gothic",sans-serif}
 .xdesk .xdoc .xb:hover{background:#f7f6fd}.xdesk .xdoc .xb:focus-within{background:none}
+/* v44.5: 눈금자 · 학교 양식 모양 편집 */
+.xdesk{overflow:visible}
+.xrul{position:relative;flex-basis:100%;height:25px;margin:0;background:#e9ebf0;border-top:1px solid #d3d6de;border-radius:0 0 10px 10px;user-select:none;overflow:hidden;touch-action:none;cursor:default}.xrul[hidden]{display:none}
+.xrin{position:absolute;inset:0}
+.xrband{position:absolute;top:4px;bottom:4px;background:#fff;border:1px solid #d6d9e1;border-radius:2px}
+.xrt{position:absolute;bottom:4px;width:1px;height:3px;background:#a3a8b5}.xrt.w{height:6px}.xrt b{position:absolute;bottom:6px;left:-10px;width:20px;text-align:center;font:500 9.5px/1 system-ui,sans-serif;color:#6b7080}
+.xmk{position:absolute;width:0;height:0;margin-left:-6px;cursor:ew-resize;z-index:2}
+.xmk::before{content:"";position:absolute;left:-3px;right:-3px;top:-4px;bottom:-4px;width:18px;height:12px}
+.xmk.f{top:1px;border:6px solid transparent;border-top:8px solid #5146b8;border-bottom:0}
+.xmk.l,.xmk.r{top:12px;border:6px solid transparent;border-bottom:8px solid #5146b8;border-top:0}
+.xmk.b{top:20px;width:10px;height:4px;margin-left:-5px;background:#5146b8;border-radius:1px}
+.xmk:hover{filter:brightness(1.35)}
+.xrmk.off .xmk{opacity:.3;cursor:not-allowed}
+.xrguide{position:fixed;bottom:0;width:0;border-left:1px dashed #5146b8;z-index:60;pointer-events:none}
+.xrtip{position:fixed;z-index:61;background:#2d2a4a;color:#fff;font:12px/1.5 system-ui,sans-serif;padding:2px 8px;border-radius:4px;pointer-events:none;white-space:nowrap;transform:translateX(-50%)}
+.xdoc .xb[data-ind]{padding-right:calc(var(--prb,20px) + var(--ir,0em))}
+.xpdg{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:8px 10px;align-items:center}.xpdg label{white-space:nowrap}
+.xstat .xsto{font-size:12px;margin-left:6px;white-space:nowrap}.xstat select.xsto{padding:1px 4px;min-height:0;height:24px}
+.xdesk.xtpl{padding:14px 0 16px;background:#d5d8df}
+.xtwait{text-align:center;color:#4a4f60;font-size:13px;padding:0 10px 10px}.xtwait[hidden]{display:none}
+.xtpw{overflow-x:auto;overflow-y:hidden;padding:0 6px 4px;width:0;min-width:100%;box-sizing:border-box}
+.xtpg{position:relative;margin:0 auto;background:#fff;box-shadow:0 2px 14px rgba(20,25,50,.22);overflow:hidden}
+.xtpg.pend{max-width:800px;padding:40px 36px 44px 6px}.xtpg.pend .xtbel,.xtpg.pend #xtmask,.xtpg.pend #xthit{display:none}
+.xtbg{position:absolute;left:0;top:0}.xtbg>svg{display:block}
+.xtm{position:absolute;background:#fff}
+.xtpg:not(.pend) .xtflow{position:absolute}
+.xtbel svg{display:block;width:calc(100% + 12px);height:auto;margin-left:-6px}
+.xthb{position:absolute;background:transparent;border:1.5px dashed transparent;border-radius:4px;cursor:pointer;padding:0;min-height:0}.xthb:hover{border-color:#7b6fd6;background:rgba(123,111,214,.05)}.xthb span{display:none;position:absolute;top:-10px;right:4px;font:11px/1.6 system-ui,sans-serif;background:#7b6fd6;color:#fff;padding:0 6px;border-radius:3px}.xthb:hover span{display:block}
+.xtpg.pend .xdoc{box-shadow:none;border:0;padding:0 0 0 0;min-height:300px}
+.xtpg:not(.pend) .xdoc{max-width:none;margin:0;min-height:0;padding:0;border:0;border-radius:0;box-shadow:none;background:#fff;font-family:var(--ff),"HCR Batang","함초롬바탕","Batang","바탕","Noto Serif KR","Noto Serif CJK KR",serif;font-size:var(--fs);line-height:var(--lh);color:#000;outline:none}
+.xtpg:not(.pend) .xdoc .xb{padding:0 0 0 var(--g);min-height:var(--lh);border-radius:0;--prb:0px;margin-top:0}
+.xtpg:not(.pend) .xdoc .xb::before{left:0;top:0;width:calc(var(--g) - .3em);text-align:right;font:inherit;color:#000;line-height:inherit;font-weight:400}
+.xtpg:not(.pend) .xdoc .xb.e::after{left:var(--g);top:0}
+.xtpg:not(.pend) .xdoc .xb[data-r=ask]::before,.xtpg:not(.pend) .xdoc .xb[data-r=exp]::before{content:none}
+.xtpg:not(.pend) .xdoc .xb[data-r=ask]{margin-top:2px}.xtpg:not(.pend) .xdoc .xb[data-r=ask]::after{font-size:inherit;color:#000}
+.xtpg:not(.pend) .xdoc .xb[data-r=ask].e{display:flow-root}.xtpg:not(.pend) .xdoc .xb[data-r=ask].e::after{content:none}.xtpg:not(.pend) .xdoc .xb[data-r=ask].e::before{content:attr(data-ph) " " attr(data-pts);position:static;float:left;width:100%;margin-right:-100%;color:#9a9aae;white-space:normal;text-align:left;pointer-events:none}
+.xtpg:not(.pend) .xdoc :is(.xb[data-r=box],.xb[data-r=dia],.xb[data-r=exp]){margin-left:var(--g);margin-right:2px;padding-left:2em;border-color:#333;border-left-width:1px;border-right-width:1px}
+.xtpg:not(.pend) .xdoc :not([data-r=box])+[data-r=box],.xtpg:not(.pend) .xdoc :not([data-r=dia])+[data-r=dia],.xtpg:not(.pend) .xdoc :not([data-r=exp])+[data-r=exp]{border-top:1px solid #333;padding-top:4px;margin-top:3px}
+.xtpg:not(.pend) .xdoc [data-r=box]:has(+:not([data-r=box])),.xtpg:not(.pend) .xdoc [data-r=dia]:has(+:not([data-r=dia])),.xtpg:not(.pend) .xdoc [data-r=exp]:has(+:not([data-r=exp])){border-bottom:1px solid #333;padding-bottom:4px;margin-bottom:3px}
+.xtpg:not(.pend) .xdoc :is(.xb[data-r=box],.xb[data-r=dia])::before{left:.25em;width:1.5em;text-align:center;border-radius:4px}
+.xtpg:not(.pend) .xdoc .xb[data-r=ch]{padding-left:calc(var(--g) + 1.6em)}
+.xtpg:not(.pend) .xdoc .xb[data-r=ch]::before{left:var(--g);width:1.4em;text-align:center;border-radius:4px}
+.xtpg:not(.pend) .xdoc :not([data-r=ch])+[data-r=ch]{margin-top:3px}
+.xtpg:not(.pend) [data-chc] .xdoc .xb[data-r=ch]{display:inline-block;box-sizing:border-box;vertical-align:top;padding-left:1.6em;width:calc((100% - var(--g)) / var(--chn,3))}
+.xtpg:not(.pend) [data-chc] .xdoc .xb[data-r=ch]::before{left:0}
+.xtpg:not(.pend) [data-chc] .xdoc .xb[data-r=ch].cr0{margin-left:var(--g)}
+.xtpg:not(.pend) [data-chc="2"]{--chn:2}.xtpg:not(.pend) [data-chc="3"]{--chn:3}.xtpg:not(.pend) [data-chc="4"]{--chn:4}.xtpg:not(.pend) [data-chc="5"]{--chn:5}
+.xtpg:not(.pend) .xdoc .xfix{padding-left:var(--g);margin-top:2px}
+.xtpg:not(.pend) [data-chc] .xdoc .xfix:is([data-r=auto],[data-r=num]){display:grid;grid-template-columns:repeat(var(--chn,3),1fr);gap:0}.xtpg:not(.pend) [data-chc] .xdoc .xfix:is([data-r=auto],[data-r=num]) span{margin-right:0;justify-self:start}
+.xtpg:not(.pend) .xdoc .xb[data-r=sub]{margin-top:4px}.xtpg:not(.pend) .xdoc .xb[data-r=sub]::before{font-weight:400}
+.xtpg:not(.pend) .xdoc .xb[data-r=sans],.xtpg:not(.pend) .xdoc .xb[data-r=scrit]{font-size:.92em}
+.xtpg:not(.pend) .xdoc .xb[data-ind]{padding-left:calc(var(--g) + var(--il,0em) + max(0em,calc(-1 * var(--if,0em))))}
+.xtpg:not(.pend) .xdoc .xb[data-ind]:is([data-r=box],[data-r=exp]){padding-left:calc(2em + var(--il,0em) + max(0em,calc(-1 * var(--if,0em))))}
+.xtpg:not(.pend) .xdoc .xb:hover{background:rgba(123,111,214,.05)}
+.xtpg:not(.pend) .xdoc .xfix[data-r=tbl]{padding:2px 0 2px var(--g)}.xtpg:not(.pend) .xdoc .xfix[data-r=tbl]::before{content:none}
+.xtpg:not(.pend) .xtgw.pg .xtg td{font-size:inherit;padding:0 4px;line-height:1.4;border-color:#000;min-width:0}
+.xtpg:not(.pend) .xdoc :is(.xb[data-r=sub],.xb[data-r=sans],.xb[data-r=scrit],.xb[data-lab^="서술"]){padding-left:calc(var(--il,0em) + max(0em,calc(-1 * var(--if,0em))))}
+.xtpg:not(.pend) .xdoc :is(.xb[data-r=sub],.xb[data-r=sans],.xb[data-r=scrit],.xb[data-lab^="서술"])::before{position:static;display:inline;width:auto;margin-right:.35em;text-align:left}
+.xtpg:not(.pend) .xdoc :is(.xb[data-r=sub],.xb[data-r=sans],.xb[data-r=scrit]).e::after{left:5em}
 .xstat{display:flex;gap:14px;align-items:center;background:#f2f3f7;border:1px solid #d5d8df;border-top:0;border-radius:0 0 8px 8px;padding:4px 12px;font-size:12.5px;color:#555;min-height:26px}
 .xstat #xstR{font-weight:600;color:#3b3f6b}.xstat #xstF{color:#6a5bd0}.xstat .xstH{margin-left:auto;color:#8a8fa0;font-size:12px}
 .xdoc .xfix[data-r=tbl]{padding:4px 20px 6px 56px;cursor:default;user-select:auto}.xdoc .xfix[data-r=tbl]::before{content:"표";position:absolute;left:0;top:10px;width:50px;text-align:right;font-size:12px;color:#8a86a8;font-family:system-ui,sans-serif}
@@ -563,14 +622,16 @@ body.spc #autoPanel{margin-top:6px}
 <dialog id="xfd" style="width:min(460px,94vw)"><h3 style="margin:0 0 6px">글자 모양 <small class="hint">고른 글자에 켜고 끕니다 (Alt+L)</small></h3>
  <div class="f" style="gap:6px;flex-wrap:wrap"><button class="btn ghost" onclick="XM.chrDo('b')"><b>진하게</b> <small>Ctrl+B</small></button><button class="btn ghost" onclick="XM.chrDo('i')"><i>기울임</i> <small>Ctrl+I</small></button><button class="btn ghost" onclick="XM.chrDo('u')"><u>밑줄</u> <small>Ctrl+U</small></button><button class="btn ghost" onclick="XM.chrDo('s')"><s>취소선</s> <small>Alt+Shift+D</small></button><button class="btn ghost" onclick="XM.chrDo('h')"><span style="background:#fff36b">형광펜</span> <small>Ctrl+N,H</small></button><button class="btn ghost" onclick="XM.chrDo('^')">위첨자 x<sup>2</sup> <small>Alt+Shift+P</small></button><button class="btn ghost" onclick="XM.chrDo('_')">아래첨자 x<sub>2</sub> <small>Alt+Shift+S</small></button><button class="btn ghost" onclick="XM.chrDo('')">보통 모양 <small>Alt+Shift+C</small></button></div>
  <p class="hint" style="margin:8px 0 0">글꼴·크기는 학교 양식의 본문 모양을 그대로 씁니다.</p><div class="f" style="justify-content:flex-end;margin-top:8px"><button class="btn" onclick="this.closest('dialog').close()">닫기</button></div></dialog>
-<dialog id="xpd" style="width:min(440px,94vw)"><h3 style="margin:0 0 6px">문단 모양 <small class="hint">(Alt+T)</small></h3>
- <div class="f" style="gap:8px;flex-wrap:wrap"><label>왼쪽 여백 <input id="xpL" type="number" min="0" max="20" step="0.5" style="width:70px"> 글자</label>
- <label>첫 줄 <select id="xpK"><option value="n">보통</option><option value="in">들여쓰기</option><option value="out">내어쓰기</option></select></label><label><input id="xpF" type="number" min="0" max="20" step="0.5" style="width:70px" placeholder="2"> 글자</label></div>
- <p class="hint" style="margin:8px 0 0">글자 수는 본문 글자 크기 기준입니다. 커서 자리에서 <b>Shift+Tab</b>을 누르면 그 자리에 맞춰 내어쓰기가 됩니다. 왼쪽 여백 Ctrl+F5 줄이기·Ctrl+F6 늘리기, 첫 줄 Ctrl+F7 들여쓰기·Ctrl+F8 내어쓰기.</p>
+<dialog id="xpd" style="width:min(460px,94vw)"><h3 style="margin:0 0 6px">문단 모양 <small class="hint">(Alt+T)</small></h3>
+ <div class="xpdg"><span>왼쪽 여백</span><label><input id="xpL" type="number" min="0" max="20" step="0.5" style="width:70px"> 글자</label><span>오른쪽 여백</span><label><input id="xpR" type="number" min="0" max="20" step="0.5" style="width:70px"> 글자</label>
+ <span>첫 줄</span><label><select id="xpK"><option value="n">보통</option><option value="in">들여쓰기</option><option value="out">내어쓰기</option></select> <input id="xpF" type="number" min="0" max="20" step="0.5" style="width:70px" placeholder="2"> 글자</label>
+ <span>정렬</span><label><select id="xpA"><option value="">양식 그대로</option><option value="j">양쪽</option><option value="l">왼쪽</option><option value="c">가운데</option><option value="r">오른쪽</option></select></label></div>
+ <p class="hint" style="margin:8px 0 0">글자 수는 본문 글자 크기 기준입니다. 편집 화면 위 <b>눈금자</b>의 표시를 끌어도 바뀝니다(▽ 첫 줄 · △ 왼쪽 여백 · ▭ 둘 다 · 오른쪽 △ 오른쪽 여백). 커서 자리에서 <b>Shift+Tab</b>을 누르면 그 자리에 맞춰 내어쓰기가 됩니다. 왼쪽 여백 Ctrl+F5 줄이기·Ctrl+F6 늘리기, 첫 줄 Ctrl+F7 들여쓰기·Ctrl+F8 내어쓰기.</p>
  <div class="f" style="justify-content:flex-end;margin-top:8px;gap:6px"><button class="btn ghost" onclick="this.closest('dialog').close()">취소</button><button class="btn" onclick="XM.parOk()">설정</button></div></dialog>
 <dialog id="xkd" style="width:min(560px,94vw)"><h3 style="margin:0 0 6px">⌨ 한글 단축키 <small class="hint">문항 편집 칸에서 씁니다</small></h3>
  <table class="xkt"><tr><td>Ctrl+N, M</td><td>수식 넣기</td></tr><tr><td>Ctrl+N, C</td><td>화학식 넣기 (이 앱 전용)</td></tr><tr><td>Ctrl+N, T</td><td>자료 표 만들기 · 표로 가기</td></tr><tr><td>Ctrl+N, H</td><td>형광펜 (이 앱 전용)</td></tr><tr><td>Ctrl+F10</td><td>기호(문자표)</td></tr><tr><td>$x^2+1$</td><td>글 속에서 $로 감싸 쓰면 바로 수식</td></tr>
  <tr><td>Ctrl+B · Alt+Shift+B</td><td>진하게</td></tr><tr><td>Ctrl+I · Alt+Shift+I</td><td>기울임</td></tr><tr><td>Ctrl+U · Alt+Shift+U</td><td>밑줄</td></tr><tr><td>Alt+Shift+D</td><td>취소선 (이 앱 전용)</td></tr><tr><td>Alt+Shift+P · Alt+Shift+S</td><td>위첨자 · 아래첨자</td></tr><tr><td>Alt+Shift+C</td><td>보통 모양</td></tr><tr><td>Alt+L · Alt+T</td><td>글자 모양 · 문단 모양</td></tr>
+ <tr><td>Ctrl+Shift+M · L · C · R</td><td>양쪽 · 왼쪽 · 가운데 · 오른쪽 정렬</td></tr><tr><td>눈금자 끌기 · 두 번 누르기</td><td>여백·들여쓰기 바꾸기 · 문단 모양 창</td></tr><tr><td>Ctrl+S</td><td>저장(저절로 저장되지만 눌러도 됨)</td></tr>
  <tr><td>Shift+Tab</td><td>커서 자리에서 내어쓰기</td></tr><tr><td>Ctrl+F5 · Ctrl+F6</td><td>왼쪽 여백 줄이기 · 늘리기</td></tr><tr><td>Ctrl+F7 · Ctrl+F8</td><td>첫 줄 들여쓰기 · 내어쓰기</td></tr><tr><td>Ctrl+Z · Ctrl+Shift+Z</td><td>되돌리기 · 다시 실행</td></tr>
  <tr><td>표 칸에서 Tab · Shift+Tab</td><td>다음 칸 · 앞 칸 (마지막 칸에서 Tab은 줄 추가)</td></tr><tr><td>Alt+O · Ctrl+Enter</td><td>옳음·정답 표시 · 다음 문항</td></tr></table>
  <p class="hint">브라우저가 Ctrl+N을 먼저 가져가 새 창이 열리면 도구 막대 단추를 쓰세요.</p><div class="f" style="justify-content:flex-end"><button class="btn" onclick="this.closest('dialog').close()">닫기</button></div></dialog>
@@ -4252,12 +4313,18 @@ const XB={
   /* v32: 비어 있는 문항은 빈 양식을 넣지 않고 아예 뺌(번호는 앞으로 당겨짐) */const MC=X.items.filter(it=>it.kind==='mc'&&!XM.isBlank(it)),SA=X.items.filter(it=>it.kind==='sa'&&!XM.isBlank(it));
   MC.forEach((it,k)=>{const E=XB.mcItem(it,k+1,S,ctx);ctx.groups.push({lab:(k+1)+'번',els:E,id:it.id});for(const e of E)out.push(e)});
   /* 서술형 */
-  if(SA.length){out.push(XB.pvar(ctx,S.satitle?XB.strip(S.satitle.cloneNode(true)):XB.para(S.num,'서술형',ctx),{keep:true}));
+  let saEl=null;if(SA.length){out.push(saEl=XB.pvar(ctx,S.satitle?XB.strip(S.satitle.cloneNode(true)):XB.para(S.num,'서술형',ctx),{keep:true}));
    SA.forEach((it,k)=>{const E=XB.saItem(it,k+1,SA.length,S,ctx);ctx.groups.push({lab:'서술형 '+(k+1),els:E,sa:true,id:it.id});for(const e of E)out.push(e)})}
   /* 꼬리: 성취기준 표 다시 만들기(학생용은 기본으로 뺌) */
   const keepStd=o.teacher||o.stdStu;
   for(const i of A.tail){const p=P[i],k=A.L[i].kind;if(k==='stdtitle'||k==='stdtbl'){if(!keepStd)continue;if(k==='stdtbl'){out.push(XB.stdTable(p,X,ctx));continue}XB.pvar(ctx,p,{keep:true})}out.push(p)}
   if(!out.length||out[out.length-1]!==P[P.length-1]&&!A.tail.includes(P.length-1)){/* 끝 문단은 남김(한글이 마지막 문단을 기대) */}
+  /* v44.5: 문항 자리 문단에 들어 있던 단 정의(예: 머리는 1단, 문항부터 2단)는 본보기를 복제하면 빠지거나 겹치므로 첫 문항(서술형 쪽 정의는 서술형 제목)에 한 번만 다시 넣음 */
+  {const hs=new Set(A.head.map(i=>P[i])),ts=new Set(A.tail.map(i=>P[i])),own=(e,c)=>c.parentNode?.localName==='run'&&c.parentNode.parentNode===e,isCol=c=>XB.kids(c,'colPr').length>0;
+   const CP=[];P.forEach((p,i)=>{if(hs.has(p)||ts.has(p))return;for(const c of XB.desc(p,'ctrl'))if(isCol(c)&&own(p,c))CP.push({sa:A.sa0>=0&&i>=A.sa0,c:c.cloneNode(true)})});
+   if(CP.length){const body=out.filter(e=>!hs.has(e)&&!ts.has(e)&&e.localName==='p');for(const e of body)for(const c of XB.desc(e,'ctrl'))if(isCol(c)&&own(e,c)){const r=c.parentNode;c.remove();if(!r.children.length)r.remove()}
+    const put=(e,c)=>{if(!e)return;const r=d.createElementNS(XNS.hp,'hp:run');r.setAttribute('charPrIDRef',XB.kids(e,'run')[0]?.getAttribute('charPrIDRef')||'0');r.appendChild(c);e.insertBefore(r,e.firstChild)};
+    const m=CP.find(x=>!x.sa),sv=CP.find(x=>x.sa);put(body[0],(m||sv).c);if(m&&sv&&saEl)put(saEl,sv.c)}}
   for(const p of P)p.remove();for(const e of out)sec.appendChild(e);
   try{ctx.lint=XB.lint(ctx,sec,hd)}catch(e){console.error(e);ctx.lint=['양식 검사 중 오류: '+e.message]}
   /* 그림 파일 정리: 남은 본문·머리에서 쓰는 것만 */
@@ -4308,7 +4375,8 @@ const XB={
   const sz=XB.kids(e,'sz')[0],big=raw?/atop/.test(raw):/\\(frac|dfrac|int|iint|oint|sum|prod|lim|begin)/.test(tex),rows=raw?1:(tex.match(/\\\\/g)||[]).length+1,len=raw?String(raw).replace(/\b(rm|rarrow|rlharpoons|atop|cdot|uparrow|downarrow)\b/g,'x').replace(/[{}^_ ~"]/g,'').length:String(tex).replace(/\\[A-Za-z]+/g,'x').replace(/[{}^_ ]/g,'').length;
   if(sz){sz.setAttribute('width',String(Math.max(600,Math.min(24000,len*560))));sz.setAttribute('height',String(!raw&&/\\begin/.test(tex)?1100*rows+400:big?2600:1180))}
   if(raw&&/atop/.test(raw))e.setAttribute('baseLine','72');XB.kids(e,'script')[0].textContent=sc;return e},
- para(sample,rich,ctx,mark,base){const q=XM.pind(rich),p=XB.strip(sample.cloneNode(false));const b=base||XB.baseChar(sample);for(const r of XB.runs(ctx,q.s,b,mark))p.appendChild(r);if(q.L||q.F)XB.pvar(ctx,p,{ind:{L:q.L,F:q.F,em:XB.chH(ctx,b)}});return p},
+ para(sample,rich,ctx,mark,base){const q=XM.pind(rich),p=XB.strip(sample.cloneNode(false));const b=base||XB.baseChar(sample);for(const r of XB.runs(ctx,q.s,b,mark))p.appendChild(r);if(q.L||q.F||q.R||q.A)XB.pvar(ctx,p,{ind:q.L||q.F||q.R?{L:q.L,F:q.F,R:q.R,em:XB.chH(ctx,b)}:null,align:q.A?XB.AL[q.A]:undefined});return p},
+ AL:{j:'JUSTIFY',l:'LEFT',c:'CENTER',r:'RIGHT'},
  chH(ctx,id){const cps=ctx.hd.getElementsByTagNameNS(XNS.hh,'charProperties')[0];const c=[...(cps?.children||[])].find(x=>x.getAttribute('id')==id);return+(c?.getAttribute('height'))||1000},
  lines(sample,rich,ctx,mark){return String(rich||'').split('\n').map(l=>XB.para(sample,l,ctx,mark))},
  emptyP(S,ctx){const s=S.empty||S.num;const p=XB.strip(s.cloneNode(false));p.appendChild(XB.el(ctx.d,'run',{charPrIDRef:XB.baseChar(s)}));return p},
@@ -4409,11 +4477,11 @@ const XB={
   if(tooLong.length)L.push(`한 단 높이에 가까운 긴 문항(묶어도 갈라질 수 있음 — 그림·자료를 줄이거나 나누세요): ${tooLong.join(', ')}`);
   ctx.lintOk=ok;return L},
  /* 문단 모양 변형: 내어쓰기(hang, HWPUNIT)·다음 문단과 함께(keep). 원래 왼쪽 여백·줄 간격은 그대로 */
- pvar(ctx,p,opt){if(!p||p.localName!=='p')return p;const pid=p.getAttribute('paraPrIDRef')||'0',hang=Math.max(0,Math.round(opt.hang||0)),keep=!!opt.keep,key=`${pid}|${opt.hang==null?'n':hang}|${keep?1:0}|${opt.align||''}|${opt.ind?opt.ind.L+','+opt.ind.F+','+opt.ind.em:''}`;ctx.pp=ctx.pp||{};
+ pvar(ctx,p,opt){if(!p||p.localName!=='p')return p;const pid=p.getAttribute('paraPrIDRef')||'0',hang=Math.max(0,Math.round(opt.hang||0)),keep=!!opt.keep,key=`${pid}|${opt.hang==null?'n':hang}|${keep?1:0}|${opt.align||''}|${opt.ind?opt.ind.L+','+opt.ind.F+','+(opt.ind.R||0)+','+opt.ind.em:''}`;ctx.pp=ctx.pp||{};
   if(!ctx.pp[key]){const hd=ctx.hd,pps=hd.getElementsByTagNameNS(XNS.hh,'paraProperties')[0],src=[...pps.children].find(c=>c.getAttribute('id')==pid);if(!src)return p;
    const c=src.cloneNode(true),id=Math.max(...[...pps.children].map(x=>+x.getAttribute('id')||0))+1;c.setAttribute('id',String(id));
    if(opt.hang!=null)for(const m of c.getElementsByTagNameNS('*','margin')){const it=[...m.children].find(x=>x.localName==='intent');if(it){const dflt=m.parentNode&&m.parentNode.localName==='default';it.setAttribute('value',String(-(dflt?2:1)*hang))}}
-   if(opt.ind)for(const m of c.getElementsByTagNameNS('*','margin')){const k=m.parentNode&&m.parentNode.localName==='default'?2:1,ch=n=>[...m.children].find(x=>x.localName===n),l=ch('left'),it=ch('intent');if(l)l.setAttribute('value',String((+l.getAttribute('value')||0)+Math.round(k*opt.ind.L*opt.ind.em)));if(it)it.setAttribute('value',String(Math.round(k*opt.ind.F*opt.ind.em)))}
+   if(opt.ind)for(const m of c.getElementsByTagNameNS('*','margin')){const k=m.parentNode&&m.parentNode.localName==='default'?2:1,ch=n=>[...m.children].find(x=>x.localName===n),l=ch('left'),it=ch('intent'),rt=ch('right');if(l)l.setAttribute('value',String((+l.getAttribute('value')||0)+Math.round(k*opt.ind.L*opt.ind.em)));if(rt&&opt.ind.R)rt.setAttribute('value',String((+rt.getAttribute('value')||0)+Math.round(k*opt.ind.R*opt.ind.em)));if(it)it.setAttribute('value',String(Math.round(k*opt.ind.F*opt.ind.em)))}
    const bs=[...c.children].find(x=>x.localName==='breakSetting');if(bs&&keep){bs.setAttribute('keepWithNext','1')}if(opt.align)for(const a of c.getElementsByTagNameNS('*','align'))a.setAttribute('horizontal',opt.align);
    pps.appendChild(c);pps.setAttribute('itemCnt',String(pps.children.length));ctx.pp[key]=String(id)}
   p.setAttribute('paraPrIDRef',ctx.pp[key]);return p},
@@ -4548,15 +4616,20 @@ const RH={VER:'0.9.1',BASE:'https://cdn.jsdelivr.net/npm/@rhwp/core@0.9.1/',
   return s.replace('<svg','<svg class="rhsvg"')},
  /* 문항(문단 묶음)이 놓인 자리: 쪽·단마다 위아래 범위 */
  spots(d,r){const P=XB.kids(r.sec,'p'),pos=new Map();P.forEach((p,i)=>pos.set(p,i));const own=new Map();for(const g of r.groups)for(const e of g.els){const i=pos.get(e);if(i!=null)own.set(i,g)}
-  const out=new Map(),N=d.pageCount(),info=[];
-  for(let pg=0;pg<N;pg++){const I=JSON.parse(d.getPageInfo(pg));info.push(I);const C=I.columns?.length?I.columns:[{x:I.bodyLeft,width:I.bodyRight-I.bodyLeft}];
-   const add=(pi,x,y,w,h)=>{const g=own.get(pi);if(!g||!(h>0))return;const cx=x+w/2;let c=C.findIndex(k=>cx>=k.x-4&&cx<=k.x+k.width+4);if(c<0)c=0;const key=pg+':'+c;let L=out.get(g);if(!L)out.set(g,L=new Map());const b=L.get(key)||{pg,c,col:C[c],y0:1e9,y1:-1};b.y0=Math.min(b.y0,y);b.y1=Math.max(b.y1,y+h);L.set(key,b)};
+  const out=new Map(),N=d.pageCount(),info=[],sets=RH.colSets(r);
+  for(let pg=0;pg<N;pg++){const I=JSON.parse(d.getPageInfo(pg));info.push(I);const C0=I.columns?.length?I.columns:[{x:I.bodyLeft,width:I.bodyRight-I.bodyLeft}];
+   const add=(pi,x,y,w,h)=>{const g=own.get(pi);if(!g||!(h>0))return;const C=RH.colsAt(I,sets,pi)||C0;const cx=x+w/2;let c=C.findIndex(k=>cx>=k.x-4&&cx<=k.x+k.width+4);if(c<0)c=0;const key=pg+':'+c;let L=out.get(g);if(!L)out.set(g,L=new Map());const b=L.get(key)||{pg,c,col:C[c],y0:1e9,y1:-1};b.y0=Math.min(b.y0,y);b.y1=Math.max(b.y1,y+h);L.set(key,b)};
    for(const u of JSON.parse(d.getPageTextLayout(pg)).runs||[]){if((u.secIdx||0)!==0)continue;if(!String(u.text||'').trim())continue;/* 빈 줄은 자리 계산에서 뺌 */add(u.parentParaIdx??u.paraIdx,u.x,u.y,u.w||1,u.h)}
    try{for(const c of JSON.parse(d.getPageControlLayout(pg)).controls||[]){if((c.secIdx||0)!==0)continue;add(c.paraIdx,c.x,c.y,c.w,c.h)}}catch{}}
   const res=new Map();for(const[g,L]of out)res.set(g,[...L.values()].sort((a,b)=>a.pg-b.pg||a.c-b.c));return{res,info,N}},
+ /* v44.5: 단 정의(hp:colPr)가 문단마다 바뀔 수 있음(머리 표는 1단, 문항은 2단). 엔진의 getPageInfo는 첫 정의만 알려 줌 */
+ colSets(r){const S=[];XB.kids(r.sec,'p').forEach((p,i)=>{for(const run of XB.kids(p,'run'))for(const c of XB.kids(run,'ctrl'))for(const cp of XB.kids(c,'colPr'))S.push({pi:i,n:+cp.getAttribute('colCount')||1,gap:(+cp.getAttribute('sameGap')||0)/75,same:cp.getAttribute('sameSz')!=='0',sz:XB.kids(cp,'colSz').map(z=>({w:(+z.getAttribute('width')||0)/75,g:(+z.getAttribute('gap')||0)/75}))})});return S},
+ colsAt(I,S,pi){let s=null;for(const x of S){if(x.pi<=pi)s=x;else break}if(!s||!(I.bodyRight>I.bodyLeft))return null;const L=I.bodyLeft,W=I.bodyRight-I.bodyLeft;if(s.n<2)return[{x:L,width:W}];
+  if(!s.same&&s.sz.length===s.n){const tot=s.sz.reduce((a,z,k)=>a+z.w+(k<s.n-1?z.g:0),0)||W,f=W/tot;let x=L;return s.sz.map(z=>{const c={x,width:z.w*f};x+=(z.w+z.g)*f;return c})}
+  const w=(W-(s.n-1)*s.gap)/s.n;return[...Array(s.n)].map((_,k)=>({x:L+k*(w+s.gap),width:w}))},
  colName(I,c){const n=I.columns?.length||1;return n<2?'':n===2?(c?'오른쪽 단':'왼쪽 단'):`${c+1}단`},
  /* 한 문항: 그 문항이 들어간 단만 잘라서 */
- item(d,r,G){const{res,info,N}=RH.spots(d,r),B=res.get(G);if(!B?.length)return null;const pad=6;
+ item(d,r,G,S){const{res,info,N}=S||RH.spots(d,r),B=res.get(G);if(!B?.length)return null;const pad=6;
   const parts=B.map(b=>{const x=b.col.x-pad,w=b.col.width+pad*2,y=Math.max(0,b.y0-pad),h=Math.min(info[b.pg].height,b.y1+pad)-y;
    return`<div class="rhcut"><div class="rhlab">${b.pg+1}쪽${RH.colName(info[b.pg],b.c)?' · '+RH.colName(info[b.pg],b.c):''}</div><div class="rhpic" style="max-width:${Math.round(w*1.35)}px">${RH.svg(d,b.pg,[x,y,w,h])}</div></div>`}).join('');
   const brk=B.length>1?`<p class="rhwarn">⚠ 이 문항이 ${B[0].pg!==B[B.length-1].pg?'다음 쪽으로':'다음 단으로'} 나뉘어 들어갑니다. 문항 순서나 그림 크기를 바꾸면 한 단에 모을 수 있습니다.</p>`:'';
@@ -4655,7 +4728,11 @@ const XM={
  plain(s){return XM.tokens(s).map(g=>g.k==='s'||g.k==='u'?g.t:g.k==='r'?g.t.split('|')[0]:g.k==='f'?XM.ftx(g.t):g.k==='p'?'':g.k==='c'?g.t:'[식]').join('')},
  /* v44: 글자 모양 ⟦f:모양|글⟧ (b 진하게 i 기울임 u 밑줄 s 취소선 h 형광펜 ^ 위첨자 _ 아래첨자), 문단 모양 ⟦p:왼쪽여백,첫줄⟧ (글자 크기 배수, 첫줄 −는 내어쓰기) */
  FL:'biush^_',ftx:t=>{const i=t.indexOf('|');return i<0?t:t.slice(i+1)},ffl:t=>{const i=t.indexOf('|');return i<0?'':t.slice(0,i)},fnorm:f=>[...new Set(String(f||''))].filter(c=>XM.FL.includes(c)).sort((a,b)=>XM.FL.indexOf(a)-XM.FL.indexOf(b)).join(''),
- pind(s){const m=/⟦p:(-?[\d.]+),(-?[\d.]+)⟧/.exec(String(s||''));return m?{L:+m[1]||0,F:+m[2]||0,s:String(s).replace(/⟦p:[^⟧]*⟧/g,'')}:{L:0,F:0,s:String(s??'').replace(/⟦p:[^⟧]*⟧/g,'')}},
+ pind(s){s=String(s??'');const m=/⟦p:([^⟧]*)⟧/.exec(s),a=m?m[1].split(','):[],n=k=>+a[k]||0;return{L:n(0),F:n(1),R:n(2),A:/^[jlcr]$/.test(a[3]||'')?a[3]:'',s:s.replace(/⟦p:[^⟧]*⟧/g,'')}},
+ /* v44.5: 문단 모양 표기 ⟦p:왼쪽,첫줄[,오른쪽[,정렬]]⟧ (글자 크기 배수, 정렬 j·l·c·r = 양쪽·왼쪽·가운데·오른쪽) */
+ pstr(v){const L=+v.L||0,F=+v.F||0,R=+v.R||0,A=v.A||'';return!L&&!F&&!R&&!A?'':A?`${L},${F},${R},${A}`:R?`${L},${F},${R}`:`${L},${F}`},
+ AL:{j:'justify',l:'left',c:'center',r:'right'},
+ indSty(ind){const v=XM.pind(`⟦p:${ind}⟧`);return` style="--il:${v.L}em;--if:${v.F}em;--ir:${v.R}em${v.A?';text-align:'+XM.AL[v.A]:''}"`},
  fspan(f,t){return`<span class="xfm" data-f="${esc(f)}">${esc(t)}</span>`},
  chip(g){const t=`⟦${g.k}:${g.t}⟧`;let h;
   if(g.k==='m'){try{h=window.katex?katex.renderToString(g.t,{throwOnError:false}):esc(g.t)}catch{h=esc(g.t)}}
@@ -4842,7 +4919,7 @@ const XM={
    else chs=`<div class="xsub"><b>선지</b>${it.type!=='blank'&&!XM.isCombo(it)?` <label title="어법·무관한 문장·문장 넣기처럼 지문 속 ①~⑤를 고르는 문항"><input type="checkbox" onchange="XM.setv('${it.id}','chNum',this.checked,true)"> 선지 글 없이 번호만</label>`:''}${XM.isCombo(it)?` <button class="btn ghost sm" onclick="XM.auto('${it.id}')">↺ 자동 조합으로</button>`:''}${[0,1,2,3,4].map(k=>`<div class="xrow"><label><input type="radio" name="xa${it.id}" ${it.ans===k+1?'checked':''} onchange="XM.setv('${it.id}','ans',${k+1},true)"> ${'①②③④⑤'[k]}</label>${XM.rf(it,`ch.${k}`,'선지 '+(k+1))}</div>`).join('')}<small class="hint">○ = 정답</small></div>`}
   const sa=!isMc?`<div class="xsub"><b>소문항</b> <small class="hint">학생 답안지에 1-1), 1-2)처럼 나갑니다</small>${(it.subs||[]).map((s,k)=>`<div class="xsa"><div class="xrow"><b>${no}-${k+1})</b>${XM.rf(it,`subs.${k}.t`,'물음')}<label>배점 <input type="number" step="0.5" min="0" value="${s.pts||0}" style="width:64px" onchange="XM.subSet('${it.id}',${k},'pts',+this.value)"></label><label>빈 줄 <input type="number" min="0" max="20" value="${s.lines??3}" style="width:50px" onchange="XM.subSet('${it.id}',${k},'lines',+this.value)"></label><button class="btn ghost sm" onclick="XM.subDel('${it.id}',${k})">✕</button></div>
    <details><summary>모범답안·채점기준 <small>(채점으로 넘길 때 씀)</small></summary>${XM.rf(it,`subs.${k}.ans`,'모범답안')}<textarea rows="2" style="width:100%" placeholder="채점 기준" onchange="XM.subSet('${it.id}',${k},'crit',this.value)">${esc(s.crit||'')}</textarea></details></div>`).join('')}<button class="btn ghost sm" onclick="XM.subAdd('${it.id}')">+ 소문항 추가</button></div>`:'';
-  return`<div class="xtool xribw" id="xtool">${XM.toolHtml()}</div>
+  return`<div class="xtool xribw" id="xtool">${XM.toolHtml()}${XM.rulHtml()}</div>
    <div class="xhd"><h3>${isMc?no+'번 (객관식)':'서술형 '+no}</h3>${tsel}${isMc?`<label>배점 <input type="number" step="0.1" min="0" value="${it.pts||0}" style="width:70px" onchange="XM.setv('${it.id}','pts',+this.value,true)"></label>`:`<span>배점 ${XM.fmt(XM.saPts(it))}점</span>`}
     <label>난이도 <select onchange="XM.setv('${it.id}','diff',this.value,true)">${['상','중','하'].map(d=>`<option${it.diff===d?' selected':''}>${d}</option>`).join('')}</select></label>${by}
     <button class="btn vio sm" onclick="QC.open('${it.id}')" title="이 문항의 난이도·발문·성취기준 부합·정답 모호성·선지(서술형은 모범답안·채점기준)를 AI가 보고 고쳐 쓸 글을 제안합니다">🧑‍🏫 문제 코치</button><span class="xseg" title="문서처럼: 한 장에 이어서 쓰기 · 칸으로: 예전처럼 칸마다 쓰기"><button class="${dm?'on':''}" onclick="XM.docMode(true)">📄 문서처럼</button><button class="${dm?'':'on'}" onclick="XM.docMode(false)">▦ 칸으로</button></span><span class="xsp"></span><button class="btn ghost sm" onclick="XM.move('${it.id}',-1)" title="앞으로">▲</button><button class="btn ghost sm" onclick="XM.move('${it.id}',1)" title="뒤로">▼</button><button class="btn ghost sm" onclick="XM.dup('${it.id}')">⧉ 복제</button><button class="btn ghost sm" style="color:var(--red)" onclick="XM.rm('${it.id}')">🗑</button></div>
@@ -4859,7 +4936,7 @@ const XM={
   <div class="xg"><div class="xgb">${big('XM.mathOpen()','<i class="xri" style="color:#5b45c9">∑</i>','수식','수식 넣기 (Ctrl+N, M) · 글 속에 $x^2+1$처럼 써도 수식이 됩니다')}${big('XM.chemOpen()','<i class="xri" style="color:#18794e">⚗</i>','화학식','화학식 넣기 (Ctrl+N, C) · H2O, Cu2+, 2H2 + O2 -> 2H2O 처럼 입력')}${big('XM.tgGo()',I.tbl,'표','자료 표 만들기·표로 가기 (Ctrl+N, T)')}
    <details class="menu xsym"><summary class="xrbig" title="기호 넣기 (Ctrl+F10)"><i class="xri">Ω</i><span>기호 ▾</span></summary><div class="xsyms"><b>보기·번호</b>${sp(['ㄱ. ','ㄴ. ','ㄷ. ','ㄹ. ','㉠','㉡','㉢','㉣','(가)','(나)','(다)','(라)','①','②','③','④','⑤'])}<b>과학·수학</b>${sp(['→','⇌','↑','↓','°','℃','Ω','μ','Δ','λ','∝','≒','×','÷','±','≤','≥','≠','∞','√','π','θ','·'])}<b>병음(중국어)</b>${sp(['ā','á','ǎ','à','ē','é','ě','è','ī','í','ǐ','ì','ō','ó','ǒ','ò','ū','ú','ǔ','ù','ǖ','ǘ','ǚ','ǜ','ü'])}<b>일본어</b>${sp(['「','」','『','』','・','ー','。','、','〜'])}</div></details>${big('XM.ruby()','<i class="xri"><ruby style="font-size:15px">漢<rt style="font-size:8px">한</rt></ruby></i>','덧말','한자·일본어 위에 읽는 법(후리가나·병음)')}</div><div class="xgc">넣기</div></div>
   <div class="xg"><div class="xgb xg2"><div>${sm("XM.cfmt('b')",'<b>가</b>','진하게 (Ctrl+B · Alt+Shift+B)','b')}${sm("XM.cfmt('i')",'<i style="font-family:serif">가</i>','기울임 (Ctrl+I · Alt+Shift+I)','i')}${sm("XM.cfmt('u')",'<u>가</u>','밑줄 (Ctrl+U · Alt+Shift+U)','u')}${sm("XM.cfmt('s')",'<s>가</s>','취소선 (Alt+Shift+D)','s')}</div><div>${sm("XM.cfmt('h')",'<span class="xhl">가</span>','형광펜 (Ctrl+N, H)','h')}${sm("XM.cfmt('^')",'x<sup>2</sup>','위첨자 (Alt+Shift+P)','^')}${sm("XM.cfmt('_')",'x<sub>2</sub>','아래첨자 (Alt+Shift+S)','_')}${sm("XM.cfmt('')",I.clr,'보통 모양으로 (Alt+Shift+C)')}</div></div>${big('XM.chrDlg()','<i class="xri" style="font-family:serif">가<small style="font-size:11px">가</small></i>','글자 모양','글자 모양 (Alt+L)')}<div class="xgc">글자</div></div>
-  <div class="xg"><div class="xgb xg2"><div>${sm('XM.indDo(v=>({L:v.L,F:v.F+1}))',I.ind,'첫 줄 들여쓰기 (Ctrl+F7)')}${sm('XM.indDo(v=>({L:v.L,F:v.F-1}))',I.out,'첫 줄 내어쓰기 (Ctrl+F8) · 커서 자리에 맞추려면 Shift+Tab')}</div><div>${sm('XM.indDo(v=>({L:v.L-1,F:v.F}))',I.ml,'왼쪽 여백 줄이기 (Ctrl+F5)')}${sm('XM.indDo(v=>({L:v.L+1,F:v.F}))',I.mr,'왼쪽 여백 늘리기 (Ctrl+F6)')}</div></div>${big('XM.parDlg()',I.par,'문단 모양','문단 모양: 왼쪽 여백·들여쓰기·내어쓰기 (Alt+T)')}<div class="xgc">문단</div></div>
+  <div class="xg"><div class="xgb xg2"><div>${sm('XM.indDo(v=>({L:v.L,F:v.F+1}))',I.ind,'첫 줄 들여쓰기 (Ctrl+F7)')}${sm('XM.indDo(v=>({L:v.L,F:v.F-1}))',I.out,'첫 줄 내어쓰기 (Ctrl+F8) · 커서 자리에 맞추려면 Shift+Tab')}</div><div>${sm('XM.indDo(v=>({L:v.L-1,F:v.F}))',I.ml,'왼쪽 여백 줄이기 (Ctrl+F5)')}${sm('XM.indDo(v=>({L:v.L+1,F:v.F}))',I.mr,'왼쪽 여백 늘리기 (Ctrl+F6)')}</div></div><div class="xgb xg2"><div>${XM.alBtn('j',I.aj,'양쪽 정렬 (Ctrl+Shift+M)')}${XM.alBtn('l',I.al,'왼쪽 정렬 (Ctrl+Shift+L)')}</div><div>${XM.alBtn('c',I.ac,'가운데 정렬 (Ctrl+Shift+C)')}${XM.alBtn('r',I.ar,'오른쪽 정렬 (Ctrl+Shift+R)')}</div></div>${big('XM.parDlg()',I.par,'문단 모양','문단 모양: 여백·들여쓰기·내어쓰기·정렬 (Alt+T) · 눈금자를 두 번 눌러도 열림')}<div class="xgc">문단</div></div>
   <div class="xg"><div class="xgb xg2"><div>${sm('XM.undo()',I.und,'되돌리기 (Ctrl+Z)')}</div><div>${sm('XM.undo(true)',I.red,'다시 실행 (Ctrl+Shift+Z)')}</div></div>${big('XM.keyHelp()','<i class="xri">⌨</i>','단축키','한글 단축키 모두 보기 (Ctrl+/)')}<div class="xgc">편집</div></div>
   </div>`},
  ICO:(()=>{const v=(p,w=18)=>`<svg class="xsv" width="${w}" height="${w}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;const L=(y,a,b)=>`<path d="M${a} ${y}H${b}"/>`;
@@ -4867,6 +4944,7 @@ const XM={
    ind:v(L(4,7,18)+L(8,3,18)+L(12,3,18)+L(16,3,18)+'<path d="M2 2.5l2.5 1.5L2 5.5" fill="currentColor"/>'),
    out:v(L(4,3,18)+L(8,7,18)+L(12,7,18)+L(16,7,18)+'<path d="M5 9.5L2.5 11 5 12.5" fill="currentColor"/>'),
    ml:v(L(4,9,18)+L(8,9,18)+L(12,9,18)+L(16,9,18)+'<path d="M6.5 10H2M4 8l-2 2 2 2"/>'),
+   aj:v(L(4,3,17)+L(8,3,17)+L(12,3,17)+L(16,3,17)),al:v(L(4,3,17)+L(8,3,12)+L(12,3,17)+L(16,3,11)),ac:v(L(4,3,17)+L(8,6,14)+L(12,3,17)+L(16,7,13)),ar:v(L(4,3,17)+L(8,8,17)+L(12,3,17)+L(16,9,17)),
    mr:v(L(4,9,18)+L(8,9,18)+L(12,9,18)+L(16,9,18)+'<path d="M2 10h4.5M4.5 8l2 2-2 2"/>'),
    par:v(L(4,3,17)+L(8,6,17)+L(12,6,17)+L(16,3,12)+'<path d="M17 13.5v4"/>',24),
    clr:v('<path d="M4 15h7M7.5 4.5L4.5 15M10 4.5h-5M13 12l4 4M17 12l-4 4"/>'),
@@ -4909,7 +4987,7 @@ const XM={
  docOn(){try{return localStorage.getItem('xedMode')!=='box'}catch{return true}},
  docMode(on){try{localStorage.setItem('xedMode',on?'doc':'box')}catch{}XM.body();XM.foc()},
  DMULTI:{stem:1,exp:1,box:1,dia:1,scrit:1},GUT:56,
- docBlocks(it){const B=[],mc=it.kind==='mc',no=XM.no(it),T=it.type;const P=(r,v,a={})=>{if(XM.IND.test(r)){const q=XM.pind(v);if(q.L||q.F)a={...a,ind:q.L+','+q.F};v=q.s}B.push({r,h:XM.rEdit(v),a})};const lines=s=>String(s??'').split('\n');
+ docBlocks(it){const B=[],mc=it.kind==='mc',no=XM.no(it),T=it.type;const P=(r,v,a={})=>{if(XM.IND.test(r)){const q=XM.pind(v),ps=XM.pstr(q);if(ps)a={...a,ind:ps};v=q.s}B.push({r,h:XM.rEdit(v),a})};const lines=s=>String(s??'').split('\n');
   lines(it.stem).forEach((l,k)=>P('stem',l,k?{}:{ph:mc?'발문·자료 설명 (예: 다음은 … 나타낸 것이다.)':'공통 자료 (없으면 비워 두세요)'}));
   const IB=(it.imgs||[]).length?{r:'img',fix:1,h:XM.docImgs(it)}:null,iat=XM.imgAt(it);if(IB&&iat==='')B.push(IB);
   if(XM.tgRows(it).length)B.push({r:'tbl',fix:1,h:XM.tgHtml(it,1)});
@@ -4928,8 +5006,8 @@ const XM={
  docImgs(it){return`<div class="xdimc">${XM.imgCtl(it,1)}</div><div style="text-align:${{C:'center',R:'right'}[it.imgAl]||'left'}">`+(it.imgs||[]).map((m,k)=>`<span class="xdimg" title="그림 ${k+1} · 크기·설명은 아래 '그림'에서"><img src="${XIMG[m.id]?.url||''}" alt=""><button class="btn ghost sm" onmousedown="event.preventDefault()" onclick="XM.imgDel('${it.id}',${k})" title="이 그림 빼기">✕</button></span>`).join('')+'</div>'},
  autoChs(it){return XM.choiceList(it).map((c,k)=>`<span class="${it.ans===k+1?'xa':''}">${'①②③④⑤'[k]} ${esc(c)}</span>`).join('')||'<span class="hint">옳은 진술(또는 옳게 말한 학생)을 왼쪽 표시로 고르면 선지가 저절로 만들어집니다.</span>'},
  numChs(it){return[0,1,2,3,4].map(k=>`<span class="xnum${it.ans===k+1?' xa':''}" onmousedown="event.preventDefault();XM.docAns(${k+1})" title="정답으로">${'①②③④⑤'[k]}</span>`).join('')+'<small class="hint"> (지문 속 ①~⑤ · 눌러서 정답)</small>'},
- docHtml(it){return`<div class="xf xdoc" id="xdoc" contenteditable="true" spellcheck="false" data-i="${it.id}" onfocus="XM.ff(this)" oninput="XM.fin(this)" onpaste="XM.docPaste(event)" onclick="XM.chipClick(event)" onmousedown="XM.docDown(event)" onkeydown="XM.docKey(event)" onbeforeinput="XM.docBI(event)" oncompositionstart="XM._comp=1" oncompositionend="XM._comp=0;XM.docCE()">${XM.docBlocks(it).map(b=>b.fix?`<div class="xb xfix" data-r="${b.r}" contenteditable="false">${b.h}</div>`:`<div class="xb" data-r="${b.r}"${Object.entries(b.a).map(([k,v])=>` data-${k}="${esc(String(v))}"`).join('')}${b.a.ind?` style="--il:${b.a.ind.split(',')[0]}em;--if:${b.a.ind.split(',')[1]}em"`:''}>${b.h||'<br>'}</div>`).join('')}</div>`},
- docPart(it,chs,imgs,tbl){const isMc=it.kind==='mc';return`<div class="xsub xdocw"><div class="f xdopt"><b>문항</b>${XM.docOpts(it)}</div><div class="xdesk">${XM.docHtml(it)}</div><div class="xstat" id="xstat"><span id="xstR"></span><span id="xstF"></span><span class="xstH">Enter 다음 줄 · 빈 줄에서 Enter 다음 부분 · Alt+O 옳음·정답 · Ctrl+/ 단축키</span></div></div>${it.type==='blank'?chs:''}${isMc?'':XM.saCtl(it)}${imgs}${tbl}`},
+ docHtml(it){return`<div class="xf xdoc" id="xdoc" contenteditable="true" spellcheck="false" data-i="${it.id}" onfocus="XM.ff(this)" oninput="XM.fin(this)" onpaste="XM.docPaste(event)" onclick="XM.chipClick(event)" onmousedown="XM.docDown(event)" onkeydown="XM.docKey(event)" onbeforeinput="XM.docBI(event)" oncompositionstart="XM._comp=1" oncompositionend="XM._comp=0;XM.docCE()">${XM.docBlocks(it).map(b=>b.fix?`<div class="xb xfix" data-r="${b.r}" contenteditable="false">${b.h}</div>`:`<div class="xb" data-r="${b.r}"${Object.entries(b.a).map(([k,v])=>` data-${k}="${esc(String(v))}"`).join('')}${b.a.ind?XM.indSty(b.a.ind):''}>${b.h||'<br>'}</div>`).join('')}</div>`},
+ docPart(it,chs,imgs,tbl){const isMc=it.kind==='mc';return`<div class="xsub xdocw"><div class="f xdopt"><b>문항</b>${XM.docOpts(it)}</div>${XM.deskHtml(it)}<div class="xstat" id="xstat"><span id="xstR"></span><span id="xstF"></span><span class="xstH">Enter 다음 줄 · Alt+O 옳음·정답 · Ctrl+/ 단축키</span>${XM.statOpts()}</div></div>${it.type==='blank'?chs:''}${isMc?'':XM.saCtl(it)}${imgs}${tbl}`},
  docOpts(it){const id=it.id,T=it.type,o=[];
   if(T==='exp')o.push(`<label>탐구 상자 제목 <input value="${esc(it.expT||'실험 과정')}" style="width:110px" onchange="XM.setv('${id}','expT',this.value,true)"></label>`);
   if(T==='box'||T==='exp'||T==='data')o.push(`<label>보기 제목 <input value="${esc(it.boxT||'보기')}" style="width:64px" onchange="XM.setv('${id}','boxT',this.value,true)"></label><label>물음은 <select onchange="XM.setv('${id}','askPos',this.value,true)"><option value="before"${it.askPos!=='after'?' selected':''}>&lt;보기&gt; 위에</option><option value="after"${it.askPos==='after'?' selected':''}>&lt;보기&gt; 아래에</option></select></label>`);
@@ -4949,7 +5027,7 @@ const XM={
    if(!b.classList.contains('xfix'))b.classList.toggle('e',XM.bEmpty(b));prev=r}},
  bEmpty(b){return!b.querySelector('.xc')&&!b.textContent.replace(/[​\s]/g,'')},
  whoOnly(b){return/^\s*[^:：\s⟦][^:：]{0,7}?\s*[:：]\s*$/.test(XM.ser(b))},
- docInit(){const d=$('#xdoc');if(!d)return;const it=XM.it(d.dataset.i);if(!it)return;XM.docFix(d);if(XM._uid!==it.id){XM._uid=it.id;XM._uh=[];XM._ur=[]}XM._ls=XM.snap(it);XM._subN=(it.subs||[]).length},
+ docInit(){setTimeout(()=>XM.rulUpd(),0);const d=$('#xdoc');if(!d)return;const it=XM.it(d.dataset.i);if(!it)return;XM.docFix(d);if(XM._uid!==it.id){XM._uid=it.id;XM._uh=[];XM._ur=[]}XM._ls=XM.snap(it);XM._subN=(it.subs||[]).length},
  /* 줄들 → 문항 칸 */
  docNorm(doc){let prev=null;for(const n of[...doc.childNodes]){if(n.nodeType===1&&n.dataset?.r){prev=n;continue}
    if(n.nodeType===3&&!n.nodeValue.replace(/[​\s]/g,'')||n.nodeName==='BR'){n.remove();continue}
@@ -4998,7 +5076,7 @@ const XM={
  tidyB(b){if(XM.bEmpty(b))b.innerHTML='<br>'},
  nextEd(b){let n=b.nextElementSibling;while(n&&n.classList.contains('xfix'))n=n.nextElementSibling;return n},
  prevEd(b){let n=b.previousElementSibling;while(n&&n.classList.contains('xfix'))n=n.previousElementSibling;return n},
- split(b,r,a){const s=getSelection(),g=s.getRangeAt(0);g.deleteContents();const t=document.createRange();t.selectNodeContents(b);t.setStart(g.startContainer,g.startOffset);const f=t.extractContents();const nb=XM.mkB(r,a);nb.appendChild(f);if(b.dataset.ind&&r===b.dataset.r&&!(a&&a.ind)){const v=XM.indGet(b);XM.indSet(nb,v.L,v.F)}b.after(nb);XM.tidyB(b);XM.tidyB(nb);XM.caretIn(nb,0);return nb},
+ split(b,r,a){const s=getSelection(),g=s.getRangeAt(0);g.deleteContents();const t=document.createRange();t.selectNodeContents(b);t.setStart(g.startContainer,g.startOffset);const f=t.extractContents();const nb=XM.mkB(r,a);nb.appendChild(f);if(b.dataset.ind&&r===b.dataset.r&&!(a&&a.ind)){const v=XM.indGet(b);XM.indSet(nb,v.L,v.F,v.R,v.A)}b.after(nb);XM.tidyB(b);XM.tidyB(nb);XM.caretIn(nb,0);return nb},
  merge(p,b){const o=XM.offIn(p,p,p.childNodes.length);if(p.lastChild?.nodeName==='BR')p.lastChild.remove();while(b.firstChild){const c=b.firstChild;if(c.nodeName==='BR'&&!c.nextSibling){c.remove();break}p.appendChild(c)}b.remove();XM.tidyB(p);XM.caretIn(p,o)},
  nextWho(doc){const U=new Set([...doc.querySelectorAll('[data-r=dia]')].map(b=>(/^\s*([^:：\s]+)\s*[:：]/.exec(XM.ser(b))||[])[1]));return[...'ABCDEFGH'].find(c=>!U.has(c))||'?'},
  /* Enter */
@@ -5056,7 +5134,7 @@ const XM={
  docEdge(doc,down){const s=getSelection();if(!s.rangeCount||!s.isCollapsed)return false;const b=XM.blkAt(s.anchorNode,s.anchorOffset,doc);if(!b)return false;const E=[...doc.children].filter(x=>!x.classList.contains('xfix'));if(b!==(down?E[E.length-1]:E[0]))return false;
   const br=b.getBoundingClientRect(),lh=parseFloat(getComputedStyle(b).lineHeight)||26;const rc=s.getRangeAt(0).getClientRects()[0];if(!rc)return true;return down?rc.bottom>br.bottom-lh*0.9:rc.top<br.top+lh*0.9},
  /* 왼쪽 표시: ㄱ·○ = 옳음 바꾸기, ①~⑤ = 정답 */
- docDown(e){const b=e.target;if(!b.dataset?.r||b.parentNode!==e.currentTarget||e.offsetX>XM.GUT)return;if(!/^(box|dia|ch)$/.test(b.dataset.r))return;e.preventDefault();XM.docToggle(b)},
+ docDown(e){const b=e.target;if(!b.dataset?.r||b.parentNode!==e.currentTarget||e.offsetX>XM.gutW(b))return;if(!/^(box|dia|ch)$/.test(b.dataset.r))return;e.preventDefault();XM.docToggle(b)},
  docToggle(b){const doc=b.parentNode,r=b.dataset.r;if(r==='box'||r==='dia'){XM._uforce=1;b.dataset.ok=b.dataset.ok==='1'?'0':'1';XM.docSync(doc)}else if(r==='ch')XM.docAns([...doc.querySelectorAll('[data-r=ch]')].indexOf(b)+1)},
  docAns(k){const it=XM.it(XSEL),doc=$('#xdoc');if(!it||!doc)return;XM._uforce=1;XM.uPush(it,XM.snap(it));it.ans=k;XM._ls=XM.snap(it);doc.querySelectorAll('[data-r=ch]').forEach((b,j)=>b.dataset.ans=j+1===k?1:0);const nm=doc.querySelector('[data-r=num]');if(nm)nm.innerHTML=XM.numChs(it);XM.save();XM.pv()},
  /* 붙여넣기: 여러 줄이면 줄마다 나눠 넣음(보기 ㄱ.·선지 ① 번호는 떼어 냄) */
@@ -5108,23 +5186,87 @@ const XM={
  RN:{stem:'발문',exp:'탐구 상자',box:'〈보기〉',dia:'대화',ask:'물음',ch:'선지',sub:'소문항',sans:'모범답안',scrit:'채점 기준',tbl:'자료 표'},
  fmtBar(){const s=getSelection();if(!s.rangeCount)return;const n=s.anchorNode,e=n&&(n.nodeType===1?n:n.parentElement);if(!e||!XM.fRoot(n))return;const f=XM.fnorm(e.closest('.xfm')?.dataset.f||'');document.querySelectorAll('.xrib [data-fl]').forEach(b=>b.classList.toggle('on',!!b.dataset.fl&&f.includes(b.dataset.fl)));
   const doc=$('#xdoc'),R=$('#xstR'),F=$('#xstF');if(!doc||!R||!doc.contains(n))return;const b=XM.blkAt(n,s.anchorOffset,doc);const it=XM.it(doc.dataset.i);let r=b?.dataset.r||'';if(e.closest('.xtc'))r='tbl';const v=b&&b.dataset.ind?XM.indGet(b):null;
-  R.textContent=`${it?(it.kind==='mc'?XM.no(it)+'번':'서술형 '+XM.no(it)):''} · ${XM.RN[r]||''}${b?.dataset.lab&&/^(box|ch|sub)$/.test(r)?' '+b.dataset.lab:''}${v?` · 여백 ${v.L} · ${v.F>0?'들여쓰기 '+v.F:v.F<0?'내어쓰기 '+(-v.F):''}`:''}`;
-  const nm={b:'진하게',i:'기울임',u:'밑줄',s:'취소선',h:'형광펜','^':'위첨자',_:'아래첨자'};F.textContent=f?[...f].map(c=>nm[c]).join('·'):'보통 글자'},
+  R.textContent=`${it?(it.kind==='mc'?XM.no(it)+'번':'서술형 '+XM.no(it)):''} · ${XM.RN[r]||''}${b?.dataset.lab&&/^(box|ch|sub)$/.test(r)?' '+b.dataset.lab:''}${v?` · 여백 ${v.L}${v.R?'/'+v.R:''}${v.F>0?' · 들여쓰기 '+v.F:v.F<0?' · 내어쓰기 '+(-v.F):''}${v.A?' · '+({j:'양쪽',l:'왼쪽',c:'가운데',r:'오른쪽'})[v.A]+' 정렬':''}`:''}`;
+  const nm={b:'진하게',i:'기울임',u:'밑줄',s:'취소선',h:'형광펜','^':'위첨자',_:'아래첨자'};F.textContent=f?[...f].map(c=>nm[c]).join('·'):'보통 글자';const A=v?.A||'';document.querySelectorAll('.xrib [data-al]').forEach(x=>x.classList.toggle('on',x.dataset.al===A));XM.rulUpd(b)},
  /* 문단 모양(문서처럼 편집의 줄 단위): data-ind="왼쪽여백,첫줄"(글자 크기 배수) */
  IND:/^(stem|exp|box|sub|sans|scrit)$/,
- indGet(b){const[L,F]=String(b.dataset.ind||'0,0').split(',').map(Number);return{L:L||0,F:F||0}},
- indSet(b,L,F){L=Math.max(0,Math.min(20,Math.round(L*2)/2));F=Math.max(-20,Math.min(20,Math.round(F*2)/2));if(!L&&!F){delete b.dataset.ind;b.style.removeProperty('--il');b.style.removeProperty('--if')}else{b.dataset.ind=L+','+F;b.style.setProperty('--il',L+'em');b.style.setProperty('--if',F+'em')}},
+ indGet(b){const v=XM.pind(`⟦p:${b.dataset.ind||''}⟧`);delete v.s;return v},
+ indSet(b,L,F,R=0,A=''){L=Math.max(0,Math.min(20,Math.round(L*2)/2));F=Math.max(-20,Math.min(20,Math.round(F*2)/2));R=Math.max(0,Math.min(20,Math.round((+R||0)*2)/2));
+  const ps=XM.pstr({L,F,R,A});if(!ps){delete b.dataset.ind;for(const k of['--il','--if','--ir','text-align'])b.style.removeProperty(k)}else{b.dataset.ind=ps;b.style.setProperty('--il',L+'em');b.style.setProperty('--if',F+'em');b.style.setProperty('--ir',R+'em');if(A)b.style.textAlign=XM.AL[A];else b.style.removeProperty('text-align')}},
  bser(b){return(b.dataset.ind&&XM.IND.test(b.dataset.r)?`⟦p:${b.dataset.ind}⟧`:'')+XM.ser(b)},
  indBlocks(){const doc=$('#xdoc'),s=getSelection();if(!doc)return null;let g=s.rangeCount&&doc.contains(s.anchorNode)?s.getRangeAt(0):(XRNG&&doc.contains(XRNG.startContainer)?XRNG:null);if(!g)return null;const B=[...doc.children],a=XM.blkAt(g.startContainer,g.startOffset,doc),b=XM.blkAt(g.endContainer,g.endOffset,doc,1);return B.slice(B.indexOf(a),B.indexOf(b)+1).filter(x=>x.dataset?.r&&!x.classList.contains('xfix'))},
  indDo(fn){const B=XM.indBlocks();if(!B){msg('문단 모양은 ‘문서처럼 편집’에서 문단 안을 누른 뒤 바꿉니다.');return}const ok=B.filter(b=>XM.IND.test(b.dataset.r));if(!ok.length){msg('물음·선지·대화 줄은 문단 모양을 바꾸지 않습니다(번호 내어쓰기가 저절로 맞춰짐).');return}
-  ok.forEach(b=>{const v=XM.indGet(b),r=fn(v,b);XM.indSet(b,r.L,r.F)});XM._uforce=1;XM.docSync($('#xdoc'))},
+  ok.forEach(b=>{const v=XM.indGet(b),r={...v,...fn(v,b)};XM.indSet(b,r.L,r.F,r.R,r.A)});XM._uforce=1;XM.docSync($('#xdoc'));XM.rulUpd()},
  /* 한글 Shift+Tab: 커서 자리에서 내어쓰기(둘째 줄부터 커서 자리에 맞춤) */
  hangHere(){const s=getSelection();if(!s.rangeCount)return;const rc=s.getRangeAt(0).getClientRects()[0];XM.indDo((v,b)=>{if(!rc)return v;const cs=getComputedStyle(b),em=parseFloat(cs.fontSize)||15.5,left=b.getBoundingClientRect().left+parseFloat(cs.paddingLeft)-Math.max(0,-v.F)*em;const x=(rc.left-left)/em;return{L:v.L,F:x>0.25?-x:0}})},
  parDlg(){const B=XM.indBlocks();if(!B){msg('문단 모양은 ‘문서처럼 편집’에서 문단 안을 누른 뒤 바꿉니다.');return}XM.saveRng();const b=B.find(x=>XM.IND.test(x.dataset.r));const v=b?XM.indGet(b):{L:0,F:0};
-  $('#xpL').value=v.L;$('#xpK').value=v.F>0?'in':v.F<0?'out':'n';$('#xpF').value=Math.abs(v.F)||'';$('#xpd').showModal();setTimeout(()=>$('#xpL').select(),30)},
- parOk(){const L=+$('#xpL').value||0,k=$('#xpK').value,F=k==='n'?0:(+$('#xpF').value||2)*(k==='in'?1:-1);$('#xpd').close();XM.rngBack();XM.indDo(()=>({L,F}))},
+  $('#xpL').value=v.L;$('#xpK').value=v.F>0?'in':v.F<0?'out':'n';$('#xpF').value=Math.abs(v.F)||'';$('#xpR').value=v.R||0;$('#xpA').value=v.A||'';$('#xpd').showModal();setTimeout(()=>$('#xpL').select(),30)},
+ parOk(){const L=+$('#xpL').value||0,k=$('#xpK').value,F=k==='n'?0:(+$('#xpF').value||2)*(k==='in'?1:-1),R=+$('#xpR').value||0,A=$('#xpA').value;$('#xpd').close();XM.rngBack();XM.indDo(()=>({L,F,R,A}))},
  chrDlg(){XM.saveRng();$('#xfd').showModal()},
  chrDo(fl){XM.rngBack();XM.cfmt(fl);XM.saveRng()},
+ /* ---------- v44.5: 학교 양식 모양으로 편집 · 눈금자 · 문단 정렬 · 확대 ----------
+    양식 모양: 한글 엔진으로 그린 시험지 쪽(머리·표·단·쪽 번호)을 배경으로 깔고, 지금 문항이 놓인 단 자리에
+    편집 영역을 그 단 너비·양식 글꼴·글자 크기·줄 간격으로 겹쳐 놓는다. 그 단에서 문항 아래 내용은 잘라서 편집 영역 밑에
+    이어 붙여(글이 길어지면 아래로 밀림) 실제 쪽처럼 보인다. 미리보기(fpv)를 만들 때 같은 엔진 결과로 다시 그린다. */
+ alBtn(A,ic,ti){return`<button class="xrs" data-al="${A}" onmousedown="event.preventDefault()" onclick="XM.alDo('${A}')" title="${ti}">${ic}</button>`},
+ alDo(A){const B=XM.indBlocks(),ok=(B||[]).filter(b=>XM.IND.test(b.dataset.r));const all=ok.length&&ok.every(b=>XM.indGet(b).A===A);XM.indDo(()=>({A:all?'':A}));if(ok.length)msg(all?'정렬을 양식 그대로로 되돌렸습니다.':({j:'양쪽',l:'왼쪽',c:'가운데',r:'오른쪽'})[A]+' 정렬했습니다.');XM.fmtBar()},
+ gutW(b){try{const p=getComputedStyle(b,'::before'),w=parseFloat(p.left)+parseFloat(p.width);return isFinite(w)&&w>0?w+4:XM.GUT}catch{return XM.GUT}},
+ tplOn(){try{return localStorage.getItem('xedTpl')!=='0'}catch{return true}},
+ tplSet(on){try{localStorage.setItem('xedTpl',on?'1':'0')}catch{}XM.body();XM.foc();if(on&&XC.form&&!XFORM)XM.formLoad().then(ok=>ok&&XM.pv());else XM.pv()},
+ zoomGet(){try{return localStorage.getItem('xedZoom')||'fit'}catch{return'fit'}},
+ zoomSet(z){try{localStorage.setItem('xedZoom',z)}catch{}XM.tpLay()},
+ statOpts(){if(!XC.form)return'';const on=XM.tplOn(),z=XM.zoomGet();return`<label class="xsto" title="학교 시험지 양식의 쪽·머리·단·글꼴 그대로 놓고 편집합니다"><input type="checkbox" ${on?'checked':''} onchange="XM.tplSet(this.checked)"> 양식 모양</label>${on?`<select class="xsto" onchange="XM.zoomSet(this.value)" title="화면 확대">${[['fit','쪽 폭에 맞춤'],['0.8','80%'],['1','100%'],['1.25','125%'],['1.5','150%']].map(([v,t])=>`<option value="${v}"${v===z?' selected':''}>${t}</option>`).join('')}</select>`:''}`},
+ deskHtml(it){const tp=XM.tplOn()&&!!XC.form;
+  if(!tp)return`<div class="xdesk" id="xdesk">${XM.docHtml(it)}</div>`;
+  const w=!XFORM?`학교 양식을 열면 시험지 모양 그대로 편집합니다. <button class="btn ghost sm" onclick="XM.formLoad().then(ok=>ok&&XM.pv())">📄 양식 열기</button>`:RH.off()?`한글 엔진을 꺼 두어 양식 모양으로 그리지 못합니다. <button class="btn ghost sm" onclick="XC.opt.rhwp=true;XM.save();XM.pv()">한글 엔진 켜기</button>`:XC.opt?.fpv===false?`미리보기가 '간단히 보기'라 양식 모양으로 그리지 못합니다. <button class="btn ghost sm" onclick="XC.opt.fpv=true;XM.save();XM.pv()">양식 그대로 보기</button>`:'⏳ 학교 양식 쪽을 그리는 중… (처음 한 번은 한글 엔진 약 10MB를 받습니다)';
+  return`<div class="xdesk xtpl" id="xdesk"><div class="xtwait" id="xtwait">${w}</div><div class="xtpw" id="xtpw" onscroll="XM.rulUpd()"><div class="xtpg pend" id="xtpg"><div class="xtbg" id="xtbg"></div><div id="xtmask"></div><div class="xtflow" id="xtflow">${XM.docHtml(it)}<div class="xtbel" id="xtbel"></div></div><div id="xthit"></div></div></div></div>`},
+ /* 양식 선지 표가 한 줄에 몇 개씩인지(선지 칸 = 번호 칸 + 글 칸) */
+ rulHtml(){return`<div class="xrul" id="xrul" hidden onmousedown="event.preventDefault()" onpointerdown="XM.rulDown(event)" ondblclick="XM.parDlg()" title="눈금자 — ▽ 첫 줄 · △ 왼쪽 여백 · ▭ 둘 다 · 오른쪽 △ 오른쪽 여백을 끌어 바꿉니다. 두 번 누르면 문단 모양"><div class="xrin" id="xrin"></div></div>`},
+ chPer(){if(!XFORM)return 1;if(XM._chp&&XM._chp[0]===XFORM)return XM._chp[1];let n=1;try{const A=XFORM.A,i=A.S.choice;if(i!=null){const p=XB.kids(XB.parse(XFORM.files[A.sp]).documentElement,'p')[i],tr=XB.kids(XB.desc(p,'tbl')[0],'tr')[0];n=Math.max(1,Math.min(5,Math.floor(XB.kids(tr,'tc').length/2)))}}catch{}XM._chp=[XFORM,n];return n},
+ chGrid(){const fl=$('#xtflow'),doc=$('#xdoc');if(!fl||!doc)return;const it=XM.it(doc.dataset.i),per=it&&it.kind==='mc'&&!$('#xtpg')?.classList.contains('pend')&&XM.choiceList(it).every(c=>XM.plain(String(c||'')).length<=12)?XM.chPer():1;
+  if(per>1)fl.dataset.chc=per;else delete fl.dataset.chc;[...doc.querySelectorAll('[data-r=ch]')].forEach((b,i)=>b.classList.toggle('cr0',per>1&&i%per===0))},
+ tpPaint(d,r,G,S){const W=$('#xtpg'),doc=$('#xdoc'),fl=$('#xtflow');if(!W||!doc||!fl||doc.dataset.i!==G.id)return;const B=S.res.get(G);if(!B?.length)return;
+  const b=B[0],I=S.info[b.pg],col=b.col;let bot=b.y1;for(const P of S.res.values())for(const x of P)if(x.pg===b.pg&&x.c===b.c)bot=Math.max(bot,x.y1);bot=Math.min(I.height,bot+4);
+  /* 글꼴·글자 크기·줄 간격·번호 너비: 이 문항이 실제로 놓인 글 조각에서 잼 */
+  const R=(JSON.parse(d.getPageTextLayout(b.pg)).runs||[]).filter(u=>(u.secIdx||0)===0&&u.parentParaIdx==null&&u.charStart!=null&&String(u.text||'').trim()&&u.x>=col.x-6&&u.x<col.x+col.width&&u.y>=b.y0-1&&u.y<=b.y1);
+  const mode=a=>{const m=new Map();for(const x of a)m.set(x,(m.get(x)||0)+1);return[...m].sort((p,q)=>q[1]-p[1])[0]?.[0]};
+  const fs=+mode(R.map(u=>Math.round((+u.fontSize||14)*10)/10))||14,ff=String(mode(R.map(u=>u.fontFamily).filter(Boolean))||'').replace(/["\\]/g,'');
+  const ys=[...new Set(R.map(u=>Math.round(u.y)))].sort((a,c)=>a-c),dy=ys.slice(1).map((y,k)=>y-ys[k]).filter(v=>v>fs*1.05&&v<fs*2.6).sort((a,c)=>a-c),lh=dy.length?dy[dy.length>>1]:Math.round(fs*1.6);
+  const r0=R.filter(u=>Math.round(u.y)===ys[0]).sort((a,c)=>a.x-c.x)[0];let g=0;
+  if(r0){const m=/^\s*\d+\s*\.\s*/.exec(r0.text||'');const cv=XM._cv||(XM._cv=document.createElement('canvas').getContext('2d'));cv.font=`${fs}px "${ff}",serif`;g=r0.x-col.x+(m?cv.measureText(m[0]).width:0)}g=Math.round(Math.max(fs*1.2,Math.min(fs*5,g||fs*1.8)));
+  const top=Math.max(0,b.y0-(lh-fs)/2-1);
+  W.style.width=I.width+'px';W.style.height=I.height+'px';
+  fl.style.cssText=`left:${col.x}px;top:${top}px;width:${col.width}px;--fs:${fs}px;--lh:${lh}px;--g:${g}px;--ff:"${ff}"`;
+  $('#xtbg').innerHTML=RH.svg(d,b.pg);
+  /* 지금 문항이 그려진 자리(그리고 그 단 아래쪽)를 가림 → 편집 영역 + 아래 내용 잘라 붙이기 */
+  $('#xtmask').innerHTML=B.filter(x=>x.pg===b.pg).map((x,i)=>`<div class="xtm" style="left:${x.col.x-6}px;top:${(i?x.y0-4:top-2)}px;width:${x.col.width+12}px;height:${i?x.y1-x.y0+8:bot-top+2}px"></div>`).join('');
+  const y1=b.y1+2,h=bot-y1;$('#xtbel').innerHTML=B.length===1&&h>4?RH.svg(d,b.pg,[col.x-6,y1,col.width+12,h]):'';
+  /* 같은 쪽 다른 문항: 누르면 그 문항 편집 */
+  const hit=[];for(const[g2,P]of S.res){if(g2===G)continue;for(const x of P){if(x.pg!==b.pg||x.c===b.c&&x.y0>b.y0)continue;hit.push(`<button class="xthb" style="left:${x.col.x-3}px;top:${x.y0-3}px;width:${x.col.width+6}px;height:${x.y1-x.y0+6}px" title="${esc(g2.lab)} 편집하기" onclick="XM.sel('${g2.id}')"><span>${esc(g2.lab)} 편집</span></button>`)}}$('#xthit').innerHTML=hit.join('');
+  W.classList.remove('pend');const wt=$('#xtwait');if(wt){wt.hidden=B.length<2;if(B.length>1)wt.innerHTML=`⚠ 이 문항은 ${B[0].pg!==B[1].pg?'다음 쪽':'다음 단'}으로 이어집니다. 여기서는 첫 부분 자리에 놓고 편집합니다.`}
+  XM.chGrid();XM.tpLay();
+  if(XM._tpScr!==G.id){XM._tpScr=G.id;const rc=doc.getBoundingClientRect();if(rc.top<60||rc.top>innerHeight-120)doc.scrollIntoView({block:'center'})}},
+ tpLay(){const W=$('#xtpg'),w=$('#xtpw');if(W&&w&&!W.classList.contains('pend')){const z=XM.zoomGet(),pw=parseFloat(W.style.width)||794;W.style.zoom=z==='fit'?Math.max(0.5,Math.min(1.2,(w.clientWidth-10)/pw)).toFixed(3):(+z||1)}XM.rulUpd()},
+ /* 눈금자 */
+ zk(){const W=$('#xtpg');return W&&!W.classList.contains('pend')?(parseFloat(W.style.zoom)||1):1},
+ rulBlk(){const doc=$('#xdoc');if(!doc)return null;const s=getSelection();let b=null;if(s.rangeCount&&doc.contains(s.anchorNode))b=XM.blkAt(s.anchorNode,s.anchorOffset,doc);else if(XRNG&&doc.contains(XRNG.startContainer))b=XM.blkAt(XRNG.startContainer,XRNG.startOffset,doc);
+  return b&&b.dataset?.r&&!b.classList.contains('xfix')?b:[...doc.children].find(x=>x.dataset?.r&&!x.classList.contains('xfix'))||null},
+ rulUpd(b){const I=$('#xrin'),R=$('#xrul');if(!I||!R)return;R.hidden=!$('#xdoc');b=b&&b.dataset?.r&&document.body.contains(b)?b:XM.rulBlk();if(!b){I.innerHTML='';XM._rg=null;return}
+  const rr=R.getBoundingClientRect(),br=b.getBoundingClientRect(),cs=getComputedStyle(b),k=XM.zk(),em=(parseFloat(cs.fontSize)||15)*k,v=XM.indGet(b);if(!(br.width>0)){I.innerHTML='';return}
+  const o=br.left-rr.left+parseFloat(cs.paddingLeft)*k-(v.L+Math.max(0,-v.F))*em,e=br.right-rr.left-parseFloat(cs.paddingRight)*k+v.R*em,ok=XM.IND.test(b.dataset.r);XM._rg={o,e,em,v,b,ok};
+  const W=rr.width,lab=em>=12?2:4;let t='';for(let n=Math.ceil(-o/em*2)/2;o+n*em<=W;n+=0.5){const x=o+n*em;if(x<0)continue;const whole=n%1===0;t+=`<i class="xrt${whole?' w':''}" style="left:${x.toFixed(1)}px">${whole&&n>0&&n%lab===0?`<b>${n}</b>`:''}</i>`}
+  const xF=o+(v.L+v.F)*em,xL=o+v.L*em,xR=e-v.R*em,dis=ok?'':' title="물음·선지·대화 줄은 여백을 바꾸지 않습니다"';
+  I.innerHTML=`<div class="xrband" style="left:${o.toFixed(1)}px;width:${Math.max(0,e-o).toFixed(1)}px"></div>${t}<div class="xrmk${ok?'':' off'}"${dis}><i class="xmk f" data-m="f" style="left:${xF}px" title="첫 줄 시작 — 끌어서 들여쓰기·내어쓰기"></i><i class="xmk l" data-m="l" style="left:${xL}px" title="왼쪽 여백(둘째 줄부터) — 끌기"></i><i class="xmk b" data-m="b" style="left:${xL}px" title="왼쪽 여백과 첫 줄을 함께 옮기기"></i><i class="xmk r" data-m="r" style="left:${xR}px" title="오른쪽 여백 — 끌기"></i></div>`},
+ rulDown(e){const m=e.target.closest?.('.xmk'),G=XM._rg;if(!m||!G)return;e.preventDefault();if(!G.ok){msg('물음·선지·대화 줄은 여백을 바꾸지 않습니다(번호 내어쓰기가 저절로 맞춰짐). 발문·<보기>·소문항 줄을 누른 뒤 끄세요.');return}
+  const B=(XM.indBlocks()||[G.b]).filter(b=>XM.IND.test(b.dataset.r));if(!B.length)return;const rr=$('#xrul').getBoundingClientRect(),k=m.dataset.m,v0={...G.v};
+  const ln=document.createElement('div');ln.className='xrguide';ln.style.top=rr.bottom+'px';const tip=document.createElement('div');tip.className='xrtip';tip.style.top=(rr.top-26)+'px';document.body.append(ln,tip);
+  const h2=x=>Math.round(x*2)/2;
+  const val=ev=>{const x=ev.clientX-rr.left,u=(x-G.o)/G.em,v={...v0};if(k==='f')v.F=h2(u)-v0.L;else if(k==='l'){v.L=Math.max(0,h2(u));v.F=v0.L+v0.F-v.L}else if(k==='b')v.L=Math.max(0,h2(u));else v.R=Math.max(0,h2((G.e-x)/G.em));
+   v.L=Math.min(20,v.L);v.F=Math.max(-20,Math.min(20,v.F));v.R=Math.min(20,v.R);return v};
+  const show=(ev,v)=>{ln.style.left=ev.clientX+'px';tip.style.left=ev.clientX+'px';tip.textContent=k==='r'?`오른쪽 여백 ${v.R}글자`:`왼쪽 여백 ${v.L}글자 · 첫 줄 ${v.F>0?'들여쓰기 '+v.F+'글자':v.F<0?'내어쓰기 '+(-v.F)+'글자':'그대로'}`};
+  const mv=ev=>{const v=val(ev);for(const b of B)XM.indSet(b,v.L,v.F,v.R,XM.indGet(b).A);show(ev,v);XM.rulUpd(G.b)};
+  const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);ln.remove();tip.remove();mv(ev);XM._uforce=1;XM.docSync($('#xdoc'));XM.rulUpd(G.b)};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);show(e,v0)},
  keyHelp(){$('#xkd').showModal()},
  /* 한글 단축키(문서 편집·글자 칸·표 칸 공통). 처리했으면 true */
  hkey(e){if(e.isComposing||e.keyCode===229)return false;const c=e.ctrlKey||e.metaKey,a=e.altKey,sh=e.shiftKey,K=e.code;const stop=()=>{e.preventDefault();e.stopPropagation();return true};
@@ -5139,6 +5281,8 @@ const XM={
   if(c&&!a&&!sh&&/^F[5-8]$/.test(e.key)){stop();const k=e.key;XM.indDo(v=>k==='F5'?{L:v.L-1,F:v.F}:k==='F6'?{L:v.L+1,F:v.F}:k==='F7'?{L:v.L,F:v.F>=0?v.F+1:v.F+1}:{L:v.L,F:v.F<=0?v.F-1:v.F-1});return true}
   if(sh&&!c&&!a&&e.key==='Tab'&&e.currentTarget?.id==='xdoc'){stop();XM.hangHere();return true}
   if(c&&!a&&e.key==='/'){stop();XM.keyHelp();return true}
+  if(c&&sh&&!a){const G={KeyM:'j',KeyL:'l',KeyC:'c',KeyR:'r'};if(K in G){stop();XM.alDo(G[K]);return true}}
+  if(c&&!a&&!sh&&K==='KeyS'){stop();XM.save();msg('저장했습니다. (이 앱은 고칠 때마다 저절로 저장합니다)');return true}
   return false},
  /* 자료 표: 칸을 바로 고치는 표(줄 Enter·Tab 이동, 엑셀·한글 표 붙여넣기) */
  tgRows(it){const raw=String(it.tbl||'').replace(/\r/g,'');return raw===''?[]:raw.split('\n').map(l=>l.split('\t'))},
@@ -5194,7 +5338,7 @@ const XM={
  async backTo(id){try{await save();clearTimeout(wsT);await wsSaveIdx().catch(()=>{})}catch{}WSCUR=null;const w=WS.list.find(x=>x.id===id);if(!w)return homeOpen();await XM.enter(w,false)},
  /* v32: 학교 양식(hwpx)에 실제로 넣은 모양 그대로 — 내보내기와 같은 코드로 만든 뒤 화면에 그림 */
  async build1(teacher=true){const fresh={files:{...XFORM.files},order:[...XFORM.order]};return XB.build(XC,fresh,{teacher,dry:true,stdStu:!!XC.opt?.stdStu})},
- async fpv(){const e=$('#xpv'),it=XM.it(XSEL);if(!e||!it||!XFORM)return;try{const r=await XM.build1(true);if(XM.it(XSEL)!==it)return;const G=r.groups.find(g=>g.id===it.id);   if(G&&RH.ready(()=>XM.it(XSEL)===it&&XM.fpv())){try{const d=await RH.open(r);if(XM.it(XSEL)!==it)return;const R=RH.item(d,r,G);if(R){e.dataset.f='1';e.innerHTML=R.html+`<p class="hint" style="margin-top:4px">📄 ${RH.note()} 시험지 전체 ${R.N}쪽. <label><input type="checkbox" onchange="XC.opt.rhwp=!this.checked;XM.save();XM.pv()"> 어림 미리보기로</label></p>`;return}}catch(err){console.warn('rhwp',err);RH.err=err.message}}if(XM._fM)HPV.done(XM._fM);const M=XM._fM=HPV.prep(r.hd,r.files,r.bin,r.eqSrc);
+ async fpv(){const e=$('#xpv'),it=XM.it(XSEL);if(!e||!it||!XFORM)return;try{const r=await XM.build1(true);if(XM.it(XSEL)!==it)return;const G=r.groups.find(g=>g.id===it.id);   if(G&&RH.ready(()=>XM.it(XSEL)===it&&XM.fpv())){try{const d=await RH.open(r);if(XM.it(XSEL)!==it)return;const S=RH.spots(d,r);try{XM.tpPaint(d,r,G,S)}catch(x){console.warn('tp',x)}const R=RH.item(d,r,G,S);if(R){e.dataset.f='1';e.innerHTML=R.html+`<p class="hint" style="margin-top:4px">📄 ${RH.note()} 시험지 전체 ${R.N}쪽. <label><input type="checkbox" onchange="XC.opt.rhwp=!this.checked;XM.save();XM.pv()"> 어림 미리보기로</label></p>`;return}}catch(err){console.warn('rhwp',err);RH.err=err.message}}if(XM._fM)HPV.done(XM._fM);const M=XM._fM=HPV.prep(r.hd,r.files,r.bin,r.eqSrc);
    e.dataset.f='1';e.innerHTML=G?`<div class="hpwrap">${HPV.frag(M,G.els,r.colW)}</div><p class="hint" style="margin-top:4px">학교 양식에 넣은 모양 그대로(교사용·정답 형광펜). 줄 나눔은 한글과 조금 다를 수 있습니다. <label><input type="checkbox" onchange="XC.opt.fpv=!this.checked;XM.save();XM.pv()"> 간단히 보기</label>${RH.off()?` <button class="btn ghost sm" onclick="XC.opt.rhwp=true;XM.save();XM.pv()">📄 한글 엔진으로 정확히 보기</button>`:RH.err?` <span class="rhwarn">한글 엔진을 쓰지 못해 어림으로 보여 줍니다: ${esc(RH.err)}</span>`:!RH.ok()?' <span class="hint">⏳ 한글 엔진 준비 중(처음 한 번 약 10MB)…</span>':''}</p>`:`<p class="hint">비어 있는 문항은 시험지에 넣지 않습니다.</p>`;HPV.pts(e)}catch(err){console.error(err);e.dataset.f='';e.innerHTML=XM.itemPv(it,true)+`<p class="hint">⚠ 양식 미리보기를 만들지 못했습니다: ${esc(err.message)}</p>`;XM.ptsFix(e)}},
  itemPv(it,teach){const no=XM.no(it);let h='';const stem=it.kind==='mc'?XM.stemBody(it):String(it.stem||'').trim();
   const at=XM.imgAt(it,stem),Lk=at[0]==='L'?+at.slice(1):0;let imD=0;const IM=()=>{if(imD)return'';imD=1;return XM.imgPv(it)};
@@ -6302,6 +6446,7 @@ JSON 하나만 출력하세요:
 XA.init();document.addEventListener('paste',e=>{if(!XC||$('#exam').hidden||XTAB!=='items'||document.querySelector('dialog[open]'))return;const cd=e.clipboardData;if(!cd||String(cd.getData('text/plain')||'').trim())return;const F=[...(cd.files||[])].filter(f=>/^image\//.test(f.type));if(!F.length)return;e.preventDefault();if(e.target.closest&&e.target.closest('#xchat'))XA.attach(F);else{const it=XM.it(XSEL);if(!it)return alert('그림을 넣을 문항을 왼쪽에서 고르세요.');XM.imgAdd(it.id,F).then(()=>msg(QC.label(it)+'에 붙여넣은 그림을 넣었습니다.'))}});/* v42.2 수행평가: 학생 한 명만 보는 중 Shift+Enter = ✔ 확인 · 다음 (글 칸에서는 안 됨) */
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.shiftKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]')||/^(TEXTAREA|INPUT|SELECT)$/.test(e.target?.tagName||'')||e.target?.isContentEditable)return;try{if(!WSCUR||!pfOn())return;const v=$('#pf')?.value;if(!v)return;const i=+v-1;if(!S.pages[i])return;e.preventDefault();PF.flags(S.pages[i]).length?PF.okNext(i):(PF.nextI(i)>=0&&PF.goStu(PF.nextI(i)))}catch(x){}});
 document.addEventListener('selectionchange',()=>{if(XC&&XTAB==='items')XM.fmtBar()});
+window.addEventListener('resize',()=>{if(XC&&XTAB==='items'&&$('#xdesk'))XM.tpLay()});
 document.addEventListener('keydown',e=>{if(!XC||$('#exam').hidden||XTAB!=='items'||!e.altKey||document.querySelector('dialog[open]'))return;if(e.key==='ArrowDown'){e.preventDefault();XM.go(1)}else if(e.key==='ArrowUp'){e.preventDefault();XM.go(-1)}});
 </script>
 </body></html>
