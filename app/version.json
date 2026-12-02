@@ -1,9 +1,9 @@
 {
- "app": "44.3",
+ "app": "44.4",
  "exe": "29",
  "exeMin": "29",
  "exeUrl": "https://github.com/aks-sci-lab/exam_manage/raw/main/release/EvalAI.zip",
- "notes": "v44.3: 출제 문항에 그림(AI 그림 포함)이 있으면 [한글 파일(.hwpx) 만들기]가 'e.getElementsByTagNameNS is not a function' 오류로 멈추던 것을 고쳤습니다. 그림이 든 문항의 양식 미리보기도 다시 학교 양식 모양으로 나옵니다.",
- "sha256": "a48360f8e47d7cd0d40e5728bde4de03feb312fefd6d671cd05c481a349aa788",
+ "notes": "v44.4: 출제 문항의 그림 자리(발문 몇째 줄 뒤·발문 뒤·물음 뒤·<보기> 뒤·선지 뒤)와 정렬(양식대로·왼쪽·가운데·오른쪽)을 고를 수 있습니다. 문서처럼 편집에서는 그림 위 ▲▼로 옮깁니다. 한 단보다 긴 그림은 한글 파일에서 단 높이에 맞게 자동으로 줄이고 알려 줍니다.",
+ "sha256": "f047986fbb2496f3f7c82ea1a6cc9e2416b237aefecf4699c6a97684df6f5475",
  "exeZipSha256": "95b3221d56150c6d51fdb85a0a4948e64cc469e68c32ff9f1730731ca0b62694"
 }
