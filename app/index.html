@@ -388,6 +388,7 @@ details.xsub{display:block}details.xsub>*{margin-top:6px}
 .xdoc .xb[data-r=sans],.xdoc .xb[data-r=scrit]{background:#fffbe6;font-size:14px}
 .xdoc .xfix{margin-top:6px;padding:2px 10px 2px 56px;user-select:none;cursor:default}.xdoc .xfix span{margin-right:18px;display:inline-block;padding:0 3px;border-radius:4px}.xdoc .xfix .xa{background:#ffe94d;font-weight:700}
 .xdoc .xnum{cursor:pointer;font-size:16px}
+.xdimc{display:block;margin:0 0 5px;font-size:12.5px}.ximc{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}.ximl{padding:0 8px;align-self:center;font-size:12.5px;color:#4b3fa8;white-space:nowrap}
 .xdoc .xfix[data-r=img]{padding:6px 10px 6px 56px}.xdimg{position:relative;display:inline-block;margin:0 8px 4px 0;vertical-align:top}.xdimg img{max-height:150px;max-width:300px;border:1px solid #ddd;border-radius:4px;display:block}.xdimg button{position:absolute;top:2px;right:2px;padding:0 5px;background:#fff}
 .xsac{white-space:nowrap;font-size:13.5px;margin-right:6px}
 .xf{min-height:34px;border:1px solid var(--line2);border-radius:8px;padding:6px 9px;background:#fff;line-height:1.7;outline:none;word-break:break-word}
@@ -4299,7 +4300,7 @@ const XB={
   const hd=XB.parse(files['Contents/header.xml']);const W=[];
   const ctx={d,hd,cp:{},W,o,X,bin:[],eqT:XB.desc(sec,'equation')[0],picT:XB.desc(sec,'pic')[0],files};
   const smp=k=>A.S[k]!=null?P[A.S[k]]:null;
-  const op=X.opt||{};ctx.hangOn=op.hang!==false;ctx.keepOn=op.keep!==false;ctx.hangPct=(+op.hangPct||100)/100;ctx.groups=[];ctx.secPr0=XB.desc(sec,'secPr')[0]?.cloneNode(true)||null;XB.learn(ctx,sec);ctx.eqSrc=new Map();ctx.colW=XB.colW(sec);
+  const op=X.opt||{};ctx.hangOn=op.hang!==false;ctx.keepOn=op.keep!==false;ctx.hangPct=(+op.hangPct||100)/100;ctx.groups=[];ctx.secPr0=XB.desc(sec,'secPr')[0]?.cloneNode(true)||null;XB.learn(ctx,sec);ctx.eqSrc=new Map();ctx.colW=XB.colW(sec);ctx.colH=XB.colH(sec);
   const S={num:smp('num')||smp('ask'),ask:smp('ask')||smp('num'),box:smp('box'),choice:smp('choice'),pic:smp('pic'),empty:smp('empty'),text:smp('text')||smp('num')||smp('ask'),
    satitle:smp('satitle'),sastem:smp('sastem')||smp('text')||smp('num'),sasub:smp('sasub')||smp('ask')||smp('num'),saempty:smp('saempty')||smp('empty'),stdtitle:smp('stdtitle'),stdtbl:smp('stdtbl'),anytbl:A.S.anytbl!=null?P[A.S.anytbl]:null};
   if(!S.num)throw new Error('양식에서 문항 본보기(발문 문단)를 찾지 못했습니다. 양식 확인 화면에서 문단 종류를 지정하세요.');
@@ -4383,7 +4384,8 @@ const XB={
  pic(ctx,img,width){if(!ctx.picT){ctx.W.push('양식에 그림이 없어 그림을 넣지 못했습니다.');return null}
   const n=Math.max(0,...Object.keys(ctx.files).map(p=>+((/^BinData\/image(\d+)\./.exec(p)||[])[1]||0)),...ctx.bin.map(b=>+b.id.replace(/\D/g,'')))+1,ext=img.type==='image/jpeg'?'jpg':'png',id='image'+n;
   ctx.bin.push({id,path:`BinData/${id}.${ext}`,data:img.data,media:ext==='jpg'?'image/jpg':'image/png'});
-  const e=ctx.d.importNode(ctx.picT,true);const pxW=img.w||400,pxH=img.h||300,W0=Math.round(width),H0=Math.round(W0*pxH/pxW),dw=pxW*75,dh=pxH*75;
+  const e=ctx.d.importNode(ctx.picT,true);const pxW=img.w||400,pxH=img.h||300,dw=pxW*75,dh=pxH*75;let W0=Math.round(width),H0=Math.round(W0*pxH/pxW);
+  /* v44.4: 한 단보다 긴 그림은 단 높이(85%)에 맞게 줄임 — 그대로 두면 한글에서 아래가 잘리거나 쪽 밖으로 나감 */const mh=ctx.colH?Math.round(ctx.colH*0.85):0;if(mh&&H0>mh){const k=mh/H0;W0=Math.round(W0*k);H0=mh;ctx.W.push(`${ctx.lab?ctx.lab+': ':''}그림이 한 단보다 길어 단 높이에 맞게 ${Math.round(k*100)}%로 줄였습니다.`)}
   e.setAttribute('id',String(1e9+Math.floor(Math.random()*1e9)));if(e.hasAttribute('instid'))e.setAttribute('instid',String(1e8+Math.floor(Math.random()*9e8)));
   const set=(n,a)=>{const x=XB.kids(e,n)[0];if(x)for(const[k,v]of Object.entries(a))x.setAttribute(k,String(v));return x};
   set('orgSz',{width:W0,height:H0});set('curSz',{width:W0,height:H0});set('sz',{width:W0,height:H0});set('offset',{x:0,y:0});set('flip',{horizontal:0,vertical:0});set('rotationInfo',{angle:0,centerX:Math.round(W0/2),centerY:Math.round(H0/2)});
@@ -4399,6 +4401,9 @@ const XB={
   const tp=S.choice||S.anytbl;if(!tp){return imgs.flatMap(im=>XB.picPara(S,ctx,[im]))}
   const n=imgs.length,cell=cw/n;const grid=[imgs.map(im=>({obj:XB.pic(ctx,im,cell*0.92*(im.pct||100)/100)})),imgs.map((im,k)=>({t:im.cap||`(${'가나다라마바'[k]})`}))];
   return[XB.table(tp,grid,ctx,{center:true,noBorder:!!S.choice})]},
+ /* v44.4: 문항 그림 문단 + 정렬(it.imgAl L·C·R, 비우면 양식 그림 문단 정렬) */
+ imgsFor(S,ctx,it){const I=(it.imgs||[]).map(m=>XM.imgGet(m)).filter(Boolean);if(!I.length)return[];const E=XB.picPara(S,ctx,I),al={L:'LEFT',C:'CENTER',R:'RIGHT'}[it.imgAl];
+  if(al)for(const p of E){XB.pvar(ctx,p,{align:al});for(const t of XB.desc(p,'tbl')){const po=XB.kids(t,'pos')[0];if(po&&po.getAttribute('treatAsChar')!=='1'){po.setAttribute('horzRelTo','COLUMN');po.setAttribute('horzAlign',al)}}}return E},
  /* 표: 본보기 표 문단을 복제해 칸을 새로 만듦. grid[r][c] = {t: rich} 또는 {obj} 또는 {mark} */
  table(tplP,grid,ctx,opt={}){const p=XB.strip(tplP.cloneNode(true)),d=ctx.d,t=XB.desc(p,'tbl')[0];const tc0=XB.desc(t,'tc').find(c=>XB.kids(c,'cellSpan')[0]?.getAttribute('colSpan')==='1')||XB.desc(t,'tc')[0];
   const cellTpl=tc0.cloneNode(true),cp=XB.desc(cellTpl,'p')[0],base=XB.baseChar(cp),R=grid.length,C=Math.max(...grid.map(r=>r.length));
@@ -4495,6 +4500,7 @@ const XB={
  /* 한 문항의 문단을 '다음 문단과 함께'로 묶음(마지막 문단 제외): 문항이 단·쪽 경계에서 갈라지지 않게 */
  keepAll(ctx,arr){if(ctx.keepOn===false)return arr;const P=arr.filter(e=>e&&e.localName==='p');P.slice(0,-1).forEach(p=>{const cur=p.getAttribute('paraPrIDRef');const hang=ctx._hang?.get(p);XB.pvar(ctx,p,{hang:hang??null,keep:true})});return arr},
  /* v32: 단 너비(HWPUNIT) */
+ colH(sec){const g=(e,a,d)=>+(e?.getAttribute(a))||d;const sp=XB.desc(sec,'secPr')[0],pg=sp&&XB.desc(sp,'pagePr')[0],mg=pg&&XB.kids(pg,'margin')[0];return g(pg,'height',84188)-g(mg,'top',0)-g(mg,'bottom',0)-g(mg,'header',0)-g(mg,'footer',0)},
  colW(sec){const g=(e,a,d)=>+(e?.getAttribute(a))||d;const sp=XB.desc(sec,'secPr')[0],pg=sp&&XB.desc(sp,'pagePr')[0],mg=pg&&XB.kids(pg,'margin')[0],cp=XB.desc(sec,'colPr').at(-1);const cols=g(cp,'colCount',1),gap=g(cp,'sameGap',0)||g(sp,'spaceColumns',1134);return Math.round((g(pg,'width',59528)-g(mg,'left',0)-g(mg,'right',0)-g(mg,'gutter',0)-gap*(cols-1))/cols)},
  ppMg(pp){const ms=pp?[...pp.getElementsByTagNameNS('*','margin')]:[];const m=ms.find(x=>x.parentNode?.localName!=='default')||ms[0];const o={};for(const x of m?.children||[])o[x.localName]=+x.getAttribute('value')||0;return o},
  /* 마지막 줄에 점수가 들어가는지 어림: 어절 단위로 줄을 나눠 봄(한글 기본 줄 나눔) */
@@ -4508,28 +4514,30 @@ const XB={
  hpara(sample,rich,ctx,mark,re){const p=XB.para(sample,rich,ctx,mark);const h=/⟦p:/.test(rich)?0:XB.hangOf(ctx,p,rich,re);if(h){XB.pvar(ctx,p,{hang:h});(ctx._hang=ctx._hang||new Map()).set(p,h)}return p},
  mcItem(it,no,S,ctx){const o=[],mark=ctx.o.teacher,ask=XM.askText(it);const pts=`[${XM.fmt(+it.pts||0)}점]`;
   const stem=it.kind==='mc'?XM.stemBody(it):String(it.stem||'').trim(),head=XM.grpHead(it,no),numStem=!!stem&&!head;
-  const af=XM.askFirst(it);
-  if(af){o.push(...XB.ptsAt(ctx,S.num,`${no}. ${ask}`,pts,/^\d+\.\s*/));for(const l of stem.split('\n'))o.push(XB.hpara(S.text,l,ctx))}
+  const af=XM.askFirst(it);ctx.lab=no+'번';
+  /* v44.4: 그림 자리(it.imgAt): '' 발문 뒤 · Lk 발문 k째 줄 뒤 · ask 물음 뒤 · box <보기> 뒤 · end 선지 뒤 */const at=XM.imgAt(it,stem),Lk=at[0]==='L'?+at.slice(1):0;let imD=0;const IM=()=>{if(imD)return[];imD=1;return XB.imgsFor(S,ctx,it)};
+  if(af){o.push(...XB.ptsAt(ctx,S.num,`${no}. ${ask}`,pts,/^\d+\.\s*/));if(at==='ask')o.push(...IM());stem.split('\n').forEach((l,j)=>{o.push(XB.hpara(S.text,l,ctx));if(Lk===j+1)o.push(...IM())})}
   else{if(head)o.push(XB.para(S.text,head,ctx));
-  if(stem){const L=stem.split('\n');if(numStem){o.push(XB.hpara(S.num,`${no}. ${L[0]}`,ctx,false,/^\d+\.\s*/));for(const l of L.slice(1))o.push(XB.hpara(S.text,l,ctx))}else for(const l of L)o.push(XB.hpara(S.text,l,ctx))}}
-  if((it.imgs||[]).length){const I=it.imgs.map(m=>XM.imgGet(m)).filter(Boolean);o.push(...XB.picPara(S,ctx,I))}
+  if(stem){const L=stem.split('\n');L.forEach((l,j)=>{o.push(numStem&&!j?XB.hpara(S.num,`${no}. ${l}`,ctx,false,/^\d+\.\s*/):XB.hpara(S.text,l,ctx));if(Lk===j+1)o.push(...IM())})}}
+  if(at==='')o.push(...IM());
   if(String(it.tbl||'').trim()&&(S.anytbl||S.choice)){const R0=XM.tsv(it.tbl),C0=Math.max(...R0.map(r=>r.length)),g=R0.map(r=>[...r,...Array(C0-r.length).fill('')].map(c=>({t:c})));o.push(XB.table(S.anytbl||S.choice,g,ctx,{auto:true}))}
   for(const b of XM.boxes(it).filter(b=>b.pre)){if(S.box)o.push(XB.boxP(S,ctx,b.title,b.lines,null));else{o.push(XB.para(S.text,`[${b.title}]`,ctx));b.lines.forEach(l=>o.push(XB.para(S.text,l,ctx)))}}
   const boxL=XM.boxLines(it);
-  const askP=()=>af?[]:numStem?XB.ptsAt(ctx,S.ask,ask,pts,false):XB.ptsAt(ctx,S.ask,`${no}. ${ask}`,pts,/^\d+\.\s*/);
-  if(boxL&&S.box){if(it.askPos!=='after')o.push(...askP());o.push(XB.boxP(S,ctx,boxL.title,boxL.lines,mark?boxL.marks:null));if(it.askPos==='after')o.push(...askP())}
+  const askP=()=>{const r=af?[]:numStem?XB.ptsAt(ctx,S.ask,ask,pts,false):XB.ptsAt(ctx,S.ask,`${no}. ${ask}`,pts,/^\d+\.\s*/);if(at==='ask')r.push(...IM());return r};
+  if(boxL&&S.box){if(it.askPos!=='after')o.push(...askP());o.push(XB.boxP(S,ctx,boxL.title,boxL.lines,mark?boxL.marks:null));if(at==='box')o.push(...IM());if(it.askPos==='after')o.push(...askP())}
   else{if(boxL&&!S.box){ctx.W.push(`${no}번: 양식에 <보기> 상자가 없어 글로 넣었습니다.`);o.push(...askP());o.push(XB.para(S.text,`< ${boxL.title} >`,ctx));boxL.lines.forEach((l,k)=>o.push(XB.para(S.text,l,ctx,mark&&boxL.marks[k])))}else o.push(...askP())}
-  o.push(...XB.choices(S,ctx,it,mark));o.push(XB.emptyP(S,ctx));return XB.keepAll(ctx,o.filter(Boolean))},
+  if(at==='box')o.push(...IM());
+  o.push(...XB.choices(S,ctx,it,mark));o.push(...IM());o.push(XB.emptyP(S,ctx));return XB.keepAll(ctx,o.filter(Boolean))},
  saItem(it,n,N,S,ctx){const o=[],stem=String(it.stem||'').trim(),subs=(it.subs||[]).filter(s=>String(s.t||'').trim());
-  const pre=N>1?`[서술형 ${n}] `:'';
-  if(stem){const L=stem.split('\n'),E=[];L.forEach((l,j)=>{const t=(j?'':pre)+l,re=j?undefined:/^\[서술형\s*\d+\]\s*/;if(j===L.length-1&&!subs.length)E.push(...XB.ptsAt(ctx,S.sastem,t,`[${XM.fmt(+it.pts||0)}점]`,re));else E.push(XB.hpara(S.sastem,t,ctx,false,re))});XB.keepAll(ctx,[...E,{localName:'p'}]);o.push(...E)}
-  if((it.imgs||[]).length){const I=it.imgs.map(m=>XM.imgGet(m)).filter(Boolean);o.push(...XB.picPara(S,ctx,I))}
+  const pre=N>1?`[서술형 ${n}] `:'';ctx.lab='서술형 '+n;const at=XM.imgAt(it,stem),Lk=at[0]==='L'?+at.slice(1):0;let imD=0;const IM=()=>{if(imD)return[];imD=1;return XB.imgsFor(S,ctx,it)};
+  if(stem){const L=stem.split('\n'),E=[];L.forEach((l,j)=>{const t=(j?'':pre)+l,re=j?undefined:/^\[서술형\s*\d+\]\s*/;if(j===L.length-1&&!subs.length)E.push(...XB.ptsAt(ctx,S.sastem,t,`[${XM.fmt(+it.pts||0)}점]`,re));else E.push(XB.hpara(S.sastem,t,ctx,false,re));if(Lk===j+1)E.push(...IM())});XB.keepAll(ctx,[...E,{localName:'p'}]);o.push(...E)}
+  if(at==='')o.push(...IM());
   if(String(it.tbl||'').trim()&&(S.anytbl||S.choice)){const R0=XM.tsv(it.tbl),C0=Math.max(...R0.map(r=>r.length)),g=R0.map(r=>[...r,...Array(C0-r.length).fill('')].map(c=>({t:c})));o.push(XB.table(S.anytbl||S.choice,g,ctx,{}))}
   const blank=k=>{for(let j=0;j<k;j++)o.push(XB.emptyP({empty:S.saempty,num:S.sastem},ctx))};
-  if(!subs.length){blank(+it.lines||2);return o}
+  if(!subs.length){o.push(...IM());blank(+it.lines||2);return o}
   const T=ctx.o.teacher,ansP=s=>{const A=String(s.ans||'').trim(),C=String(s.crit||'').trim();if(!T||!(A||C))return false;
    if(A)A.split('\n').forEach((l,j)=>o.push(XB.hpara(S.sastem,(j?'':'[모범답안] ')+l,ctx,true,/^\[모범답안\]\s*/)));if(C)C.split('\n').forEach((l,j)=>o.push(XB.hpara(S.sastem,(j?'':'[채점기준] ')+l,ctx,true,/^\[채점기준\]\s*/)));return true};
-  subs.forEach((s,k)=>{const E=XB.ptsAt(ctx,S.sasub,`${n}-${k+1}) ${s.t}`,`[${XM.fmt(+s.pts||0)}점]`,/^\d+-\d+\)\s*/);XB.keepAll(ctx,[...E,{localName:'p'}]);o.push(...E);if(!ansP(s))blank(+s.lines||2)});return o},
+  subs.forEach((s,k)=>{const E=XB.ptsAt(ctx,S.sasub,`${n}-${k+1}) ${s.t}`,`[${XM.fmt(+s.pts||0)}점]`,/^\d+-\d+\)\s*/);XB.keepAll(ctx,[...E,{localName:'p'}]);o.push(...E);if(!ansP(s))blank(+s.lines||2)});o.push(...IM());return o},
  stdTable(p0,X,ctx){const p=XB.strip(p0.cloneNode(true)),t=XB.desc(p,'tbl')[0],rows=XB.kids(t,'tr');if(rows.length<2)return p;const tplR=rows[1];for(const r of rows.slice(1))r.remove();
   const MC=X.items.filter(i=>i.kind==='mc'),SA=X.items.filter(i=>i.kind==='sa');
   const data=[...MC.map((it,k)=>[`${k+1}(${it.diff||'중'})`,it.area||'',XM.stdCodes(it,true)]),...SA.map((it,k)=>[SA.length>1?`서술형${k+1}`:'서술형',it.area||'',XM.stdCodes(it,true)])];
@@ -4781,6 +4789,16 @@ const XM={
   else if((it.type==='box'||it.type==='exp'||it.type==='data')&&(it.box||[]).some(b=>String(b.t).trim())){const B=it.box;o.push({title:it.boxT||'보기',lines:B.map((b,k)=>`${XLAB[k]}. ${b.t}`),marks:B.map(b=>!!b.ok),pre:false})}
   return o},
  boxLines(it){return XM.boxes(it).find(b=>!b.pre)||null},
+ /* v44.4: 그림 자리 — 문항 안에서 고를 수 있는 곳(시험지 순서대로) */
+ imgSlots(it){const S=[],mc=it.kind==='mc',n=String(it.stem||'').split('\n').length,w=mc?'발문':'자료';for(let k=1;k<n;k++)S.push(['L'+k,`${w} ${['첫째','둘째','셋째','넷째','다섯째','여섯째','일곱째','여덟째','아홉째','열째'][k-1]||k+'번째'} 줄 뒤`]);S.push(['',w+' 뒤']);
+  if(mc){const bx=['box','exp','data','dialog'].includes(it.type),a=['ask','물음 뒤'],b=['box',it.type==='dialog'?'대화 상자 뒤':'<보기> 뒤'];if(XM.askFirst(it))S.unshift(a);else if(bx){if(it.askPos==='after')S.push(b,a);else S.push(a,b)}else S.push(a);if(bx&&XM.askFirst(it))S.push(b);S.push(['end','선지 뒤'])}
+  else S.push(['end','소문항 뒤']);return S},
+ imgAt(it,stem){let a=it.imgAt||'';if(!XM.imgSlots(it).some(s=>s[0]===a))a='';if(a[0]==='L'&&stem!=null&&+a.slice(1)>=String(stem).split('\n').length)a='';return a},
+ imgMove(id,d){const it=XM.it(id),S=XM.imgSlots(it),i=S.findIndex(s=>s[0]===XM.imgAt(it)),j=Math.max(0,Math.min(S.length-1,i+d));if(j!==i)XM.setv(id,'imgAt',S[j][0],true)},
+ imgCtl(it,doc){const S=XM.imgSlots(it),a=XM.imgAt(it),i=S.findIndex(s=>s[0]===a),id=it.id,b=(t,f,ti,on)=>`<button class="${on?'on':''}" onmousedown="event.preventDefault()" onclick="${f}" title="${ti}">${t}</button>`;
+  const pos=doc?`<span class="xseg">${b('▲',`XM.imgMove('${id}',-1)`,'그림을 앞 자리로',0)}<span class="ximl">📍 ${esc(S[i][1])}</span>${b('▼',`XM.imgMove('${id}',1)`,'그림을 뒤 자리로',0)}</span>`
+   :`<label>자리 <select onchange="XM.setv('${id}','imgAt',this.value,true)">${S.map(s=>`<option value="${s[0]}"${s[0]===a?' selected':''}>${esc(s[1])}</option>`).join('')}</select></label>`;
+  return`<span class="ximc">${pos} <span class="xseg" title="그림 정렬">${[['','양식대로'],['L','왼쪽'],['C','가운데'],['R','오른쪽']].map(([v,n])=>b(n,`XM.setv('${id}','imgAl','${v}',true)`,'그림 정렬: '+n,(it.imgAl||'')===v)).join('')}</span></span>`},
  imgGet(m){const c=XIMG[m.id];if(!c||!c.data)return null;return{data:c.data,type:m.type,w:m.w,h:m.h,pct:m.pct,cap:m.cap}},
  /* ---------- 저장 ---------- */
  save(now){if(!XC)return;clearTimeout(xsT);const f=async()=>{try{await xtx('k','readwrite',s=>{s.put(clone(XC),'X:'+XC.id)});const w=WS.list.find(x=>x.id===XC.id);if(w){w.upd=Date.now();Object.assign(w,{year:XC.info.year,sem:XC.info.sem,round:XC.info.round,subj:XC.info.subj,grade:XC.info.grade});wsSaveIdx().catch(()=>{})}const sv=$('#xsave');if(sv)sv.textContent='저장됨 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}catch(e){const sv=$('#xsave');if(sv)sv.textContent='⚠ 저장 안 됨';alert('⚠ 자동 저장에 실패했습니다: '+e.message+'\n💾 시험 백업 저장으로 파일을 남겨 두세요.')}};if(now)return f();xsT=setTimeout(f,500)},
@@ -4881,7 +4899,7 @@ const XM={
  edHtml(it){const no=XM.no(it),isMc=it.kind==='mc',dm=XM.docOn();const tsel=`<select onchange="XM.setType('${it.id}',this.value)">${XT.filter(t=>isMc?t[0]!=='sa':t[0]==='sa').map(([v,n])=>`<option value="${v}"${it.type===v?' selected':''}>${esc(n)}</option>`).join('')}</select>`;
   const by=XM.authors().length<2?'':`<select onchange="XM.setv('${it.id}','by',this.value)" title="공동 출제: 이 문항을 낸 교사"><option value="">${esc(XM.byDef()?XM.byDef()+'(기본)':'(출제 교사)')}</option>${XC.members.map(m=>`<option value="${m.id}"${it.by===m.id?' selected':''}>${esc(m.name||'(이름 없음)')}</option>`).join('')}</select>`;
   const std=`<span class="xstd">${(it.std||[]).map(id=>STDL.list.find(s=>s.id===id)).filter(Boolean).map(s=>`<span title="${esc(s.text)}">${esc(s.code||s.text.slice(0,16))}<button onclick="XM.stdDel('${it.id}','${s.id}')">✕</button></span>`).join('')}<button class="btn ghost sm" onclick="XM.stdPick('${it.id}')">+ 성취기준</button></span>`;
-  const imgs=`<div class="xsub"><b>그림</b> <label class="btn ghost sm">+ 그림 올리기<input type="file" hidden accept="image/*" multiple onchange="XM.imgAdd('${it.id}',this.files);this.value=''"></label><small class="hint">Ctrl+V로 클립보드 그림 붙여넣기 · 그림 2장 이상은 나란히(아래에 (가)(나))</small>
+  const imgs=`<div class="xsub"><b>그림</b> <label class="btn ghost sm">+ 그림 올리기<input type="file" hidden accept="image/*" multiple onchange="XM.imgAdd('${it.id}',this.files);this.value=''"></label><small class="hint">Ctrl+V로 클립보드 그림 붙여넣기 · 그림 2장 이상은 나란히(아래에 (가)(나))</small>${(it.imgs||[]).length?`<div class="f" style="margin-top:4px">${XM.imgCtl(it)}</div>`:''}
    <div class="ximgs">${(it.imgs||[]).map((m,k)=>`<div class="ximg"><img src="${XIMG[m.id]?.url||''}" alt=""><div class="f"><label>크기 <input type="number" min="10" max="100" value="${m.pct||((it.imgs.length>1)?100:70)}" style="width:70px" onchange="XM.imgSet('${it.id}',${k},'pct',+this.value)">%</label>${it.imgs.length>1?`<input value="${esc(m.cap||'')}" placeholder="(${'가나다라'[k]})" style="width:60px" onchange="XM.imgSet('${it.id}',${k},'cap',this.value)">`:''}<button class="btn ghost sm" onclick="XM.imgDel('${it.id}',${k})">✕</button></div></div>`).join('')}</div></div>`;
   const tbl=XM.tgHtml(it);
   let mid='';
@@ -4971,7 +4989,7 @@ const XM={
  DMULTI:{stem:1,exp:1,box:1,dia:1,scrit:1},GUT:56,
  docBlocks(it){const B=[],mc=it.kind==='mc',no=XM.no(it),T=it.type;const P=(r,v,a={})=>{if(XM.IND.test(r)){const q=XM.pind(v),ps=XM.pstr(q);if(ps)a={...a,ind:ps};v=q.s}B.push({r,h:XM.rEdit(v),a})};const lines=s=>String(s??'').split('\n');
   lines(it.stem).forEach((l,k)=>P('stem',l,k?{}:{ph:mc?'발문·자료 설명 (예: 다음은 … 나타낸 것이다.)':'공통 자료 (없으면 비워 두세요)'}));
-  if((it.imgs||[]).length)B.push({r:'img',fix:1,h:XM.docImgs(it)});
+  const IB=(it.imgs||[]).length?{r:'img',fix:1,h:XM.docImgs(it)}:null,iat=XM.imgAt(it);if(IB&&iat==='')B.push(IB);
   if(XM.tgRows(it).length)B.push({r:'tbl',fix:1,h:XM.tgHtml(it,1)});
   if(mc){const ask=()=>P('ask',it.ask||'',{ph:XM.askDef(it)||'물음을 쓰세요',pts:`[${XM.fmt(it.pts||0)}점]`});
    if(T==='exp')lines(it.exp).forEach((l,k)=>P('exp',l,k?{}:{ph:'[실험 과정] 내용을 줄마다 쓰세요'}));
@@ -4983,8 +5001,9 @@ const XM={
    else if(XM.chNum(it))B.push({r:'num',fix:1,h:XM.numChs(it)});
    else for(let k=0;k<5;k++)P('ch',(it.ch||[])[k]||'',{lab:'①②③④⑤'[k],ans:it.ans===k+1?1:0,ph:k?'':'선지 (줄마다 하나씩, 붙여넣으면 ①~⑤로 나눔)'})}
   else(it.subs||[]).forEach((s,k)=>{P('sub',s.t,{k,pts:`[${XM.fmt(s.pts||0)}점]`,ph:'물음'});P('sans',s.ans||'',{lab:'모범답안',ph:'모범답안'});lines(s.crit||'').forEach((l,j)=>P('scrit',l,j?{}:{ph:'채점 기준 (줄마다)'}))});
+  if(IB&&iat!==''){const rs=B.map(x=>x.r);let i=-1;if(iat[0]==='L'){let c=0;i=rs.findIndex(r=>r==='stem'&&++c===+iat.slice(1))}else if(iat==='ask')i=rs.lastIndexOf('ask');else if(iat==='box'){i=Math.max(rs.lastIndexOf('box'),rs.lastIndexOf('dia'));if(i<0)i=rs.lastIndexOf('ask')}else i=B.length-1;B.splice(i<0?B.length:i+1,0,IB)}
   return B},
- docImgs(it){return(it.imgs||[]).map((m,k)=>`<span class="xdimg" title="그림 ${k+1} · 크기·설명은 아래 '그림'에서"><img src="${XIMG[m.id]?.url||''}" alt=""><button class="btn ghost sm" onmousedown="event.preventDefault()" onclick="XM.imgDel('${it.id}',${k})" title="이 그림 빼기">✕</button></span>`).join('')},
+ docImgs(it){return`<div class="xdimc">${XM.imgCtl(it,1)}</div><div style="text-align:${{C:'center',R:'right'}[it.imgAl]||'left'}">`+(it.imgs||[]).map((m,k)=>`<span class="xdimg" title="그림 ${k+1} · 크기·설명은 아래 '그림'에서"><img src="${XIMG[m.id]?.url||''}" alt=""><button class="btn ghost sm" onmousedown="event.preventDefault()" onclick="XM.imgDel('${it.id}',${k})" title="이 그림 빼기">✕</button></span>`).join('')+'</div>'},
  autoChs(it){return XM.choiceList(it).map((c,k)=>`<span class="${it.ans===k+1?'xa':''}">${'①②③④⑤'[k]} ${esc(c)}</span>`).join('')||'<span class="hint">옳은 진술(또는 옳게 말한 학생)을 왼쪽 표시로 고르면 선지가 저절로 만들어집니다.</span>'},
  numChs(it){return[0,1,2,3,4].map(k=>`<span class="xnum${it.ans===k+1?' xa':''}" onmousedown="event.preventDefault();XM.docAns(${k+1})" title="정답으로">${'①②③④⑤'[k]}</span>`).join('')+'<small class="hint"> (지문 속 ①~⑤ · 눌러서 정답)</small>'},
  docHtml(it){return`<div class="xf xdoc" id="xdoc" contenteditable="true" spellcheck="false" data-i="${it.id}" onfocus="XM.ff(this)" oninput="XM.fin(this)" onpaste="XM.docPaste(event)" onclick="XM.chipClick(event)" onmousedown="XM.docDown(event)" onkeydown="XM.docKey(event)" onbeforeinput="XM.docBI(event)" oncompositionstart="XM._comp=1" oncompositionend="XM._comp=0;XM.docCE()">${XM.docBlocks(it).map(b=>b.fix?`<div class="xb xfix" data-r="${b.r}" contenteditable="false">${b.h}</div>`:`<div class="xb" data-r="${b.r}"${Object.entries(b.a).map(([k,v])=>` data-${k}="${esc(String(v))}"`).join('')}${b.a.ind?XM.indSty(b.a.ind):''}>${b.h||'<br>'}</div>`).join('')}</div>`},
@@ -5027,7 +5046,9 @@ const XM={
     else if(cur&&r==='scrit')(cur._c=cur._c||[]).push(XM.bser(b))}
    S.forEach(s=>{if(s._c)s.crit=s._c.join('\n').replace(/\n+$/,'');delete s._a;delete s._c});it.subs=S;by('sub').forEach((b,k)=>b.dataset.k=k)}},
  docSeq(R){return R.filter((r,k,a)=>!(XM.DMULTI[r]&&a[k-1]===r)).join(',')},
- docSync(doc){const it=XM.it(doc.dataset.i);if(!it)return;XM.docNorm(doc);const before=XM._ls;XM.docRead(doc,it);XM.autoCombo(it);const now=XM.snap(it);if(before!=null&&now!==before)XM.uPush(it,before);XM._ls=now;
+ /* 발문 줄을 더하거나 지우면 그림이 화면에 놓인 자리(몇째 줄 뒤)를 그대로 저장 */
+ docImgAt(doc,it){const B=[...doc.children],i=B.findIndex(b=>b.dataset?.r==='img');if(i<1)return;const pv=B[i-1];if(pv.dataset?.r!=='stem')return;const st=B.filter(b=>b.dataset?.r==='stem'),k=st.indexOf(pv)+1;it.imgAt=k>=st.length?'':'L'+k},
+ docSync(doc){const it=XM.it(doc.dataset.i);if(!it)return;XM.docNorm(doc);const before=XM._ls;XM.docRead(doc,it);XM.docImgAt(doc,it);XM.autoCombo(it);const now=XM.snap(it);if(before!=null&&now!==before)XM.uPush(it,before);XM._ls=now;
   XM.docFix(doc);XM.save();
   const want=XM.docSeq(XM.docBlocks(it).map(b=>b.r)),have=XM.docSeq([...doc.children].map(b=>b.dataset.r));
   if(want!==have||it.kind==='sa'&&(it.subs||[]).length!==XM._subN){if(XM._comp||XM._hold)XM._reDue=1;else XM.docRe();return}
@@ -5320,24 +5341,26 @@ const XM={
  async fpv(){const e=$('#xpv'),it=XM.it(XSEL);if(!e||!it||!XFORM)return;try{const r=await XM.build1(true);if(XM.it(XSEL)!==it)return;const G=r.groups.find(g=>g.id===it.id);   if(G&&RH.ready(()=>XM.it(XSEL)===it&&XM.fpv())){try{const d=await RH.open(r);if(XM.it(XSEL)!==it)return;const S=RH.spots(d,r);try{XM.tpPaint(d,r,G,S)}catch(x){console.warn('tp',x)}const R=RH.item(d,r,G,S);if(R){e.dataset.f='1';e.innerHTML=R.html+`<p class="hint" style="margin-top:4px">📄 ${RH.note()} 시험지 전체 ${R.N}쪽. <label><input type="checkbox" onchange="XC.opt.rhwp=!this.checked;XM.save();XM.pv()"> 어림 미리보기로</label></p>`;return}}catch(err){console.warn('rhwp',err);RH.err=err.message}}if(XM._fM)HPV.done(XM._fM);const M=XM._fM=HPV.prep(r.hd,r.files,r.bin,r.eqSrc);
    e.dataset.f='1';e.innerHTML=G?`<div class="hpwrap">${HPV.frag(M,G.els,r.colW)}</div><p class="hint" style="margin-top:4px">학교 양식에 넣은 모양 그대로(교사용·정답 형광펜). 줄 나눔은 한글과 조금 다를 수 있습니다. <label><input type="checkbox" onchange="XC.opt.fpv=!this.checked;XM.save();XM.pv()"> 간단히 보기</label>${RH.off()?` <button class="btn ghost sm" onclick="XC.opt.rhwp=true;XM.save();XM.pv()">📄 한글 엔진으로 정확히 보기</button>`:RH.err?` <span class="rhwarn">한글 엔진을 쓰지 못해 어림으로 보여 줍니다: ${esc(RH.err)}</span>`:!RH.ok()?' <span class="hint">⏳ 한글 엔진 준비 중(처음 한 번 약 10MB)…</span>':''}</p>`:`<p class="hint">비어 있는 문항은 시험지에 넣지 않습니다.</p>`;HPV.pts(e)}catch(err){console.error(err);e.dataset.f='';e.innerHTML=XM.itemPv(it,true)+`<p class="hint">⚠ 양식 미리보기를 만들지 못했습니다: ${esc(err.message)}</p>`;XM.ptsFix(e)}},
  itemPv(it,teach){const no=XM.no(it);let h='';const stem=it.kind==='mc'?XM.stemBody(it):String(it.stem||'').trim();
-  if(it.kind==='sa'){h+=`<p>${XC.items.filter(i=>i.kind==='sa').length>1?`[서술형 ${no}] `:''}${XM.rHtml(stem)}</p>`+XM.imgPv(it)+XM.tblPv(it)+(it.subs||[]).map((s,k)=>`<p>${no}-${k+1}) ${XM.rHtml(s.t)} ${XM.ptsH(s.pts)}</p>${'<p class="xbl"></p>'.repeat(Math.min(6,s.lines??3))}`).join('');return h}
+  const at=XM.imgAt(it,stem),Lk=at[0]==='L'?+at.slice(1):0;let imD=0;const IM=()=>{if(imD)return'';imD=1;return XM.imgPv(it)};
+  const sp=(pre,s)=>{const L=String(s).split('\n');return Lk?`<p>${pre}${XM.rHtml(L.slice(0,Lk).join('\n'))}</p>${IM()}<p>${XM.rHtml(L.slice(Lk).join('\n'))}</p>`:`<p>${pre}${XM.rHtml(s)}</p>`};
+  if(it.kind==='sa'){h+=sp(XC.items.filter(i=>i.kind==='sa').length>1?`[서술형 ${no}] `:'',stem)+(at===''?IM():'')+XM.tblPv(it)+(it.subs||[]).map((s,k)=>`<p>${no}-${k+1}) ${XM.rHtml(s.t)} ${XM.ptsH(s.pts)}</p>${'<p class="xbl"></p>'.repeat(Math.min(6,s.lines??3))}`).join('')+IM();return h}
   const head=XM.grpHead(it,no),numStem=!!stem&&!head;
   const af=XM.askFirst(it);
   let ask=`<p>${numStem?'':no+'. '}${XM.rHtml(XM.askText(it))} ${XM.ptsH(it.pts)}</p>`;
-  if(af){h+=`<p>${no}. ${XM.rHtml(XM.askText(it))} ${XM.ptsH(it.pts)}</p><p>${XM.rHtml(stem)}</p>`;ask=''}
-  else{if(head)h+=`<p class="xpvg">${esc(head)}</p>`;if(stem)h+=`<p>${numStem?no+'. ':''}${XM.rHtml(stem)}</p>`}h+=XM.imgPv(it)+XM.tblPv(it);
+  if(af){h+=`<p>${no}. ${XM.rHtml(XM.askText(it))} ${XM.ptsH(it.pts)}</p>`+(at==='ask'?IM():'')+sp('',stem);ask=''}
+  else{if(head)h+=`<p class="xpvg">${esc(head)}</p>`;if(stem)h+=sp(numStem?no+'. ':'',stem)}h+=(at===''?IM():'')+XM.tblPv(it);
   const B=XM.boxes(it);for(const b of B.filter(b=>b.pre))h+=XM.boxPv(b,teach);
-  const post=B.filter(b=>!b.pre);if(post.length&&it.askPos==='after'){for(const b of post)h+=XM.boxPv(b,teach);h+=ask}else{h+=ask;for(const b of post)h+=XM.boxPv(b,teach)}
+  const post=B.filter(b=>!b.pre),bx=()=>post.map(b=>XM.boxPv(b,teach)).join('')+(at==='box'?IM():''),ak=()=>ask+(at==='ask'?IM():'');if(post.length&&it.askPos==='after')h+=bx()+ak();else h+=ak()+bx();if(at==='box')h+=IM();
   const ch=XM.choiceList(it);
   if(it.type==='blank')h+=`<table class="xpvt"><tr><td></td>${(it.blanks||[]).map(b=>`<td>${esc(b)}</td>`).join('')}</tr>${[0,1,2,3,4].map(k=>`<tr class="${teach&&it.ans===k+1?'xa':''}"><td>${'①②③④⑤'[k]}</td>${(it.blanks||[]).map((_,j)=>`<td>${XM.rHtml(it.chb?.[k]?.[j]||'')}</td>`).join('')}</tr>`).join('')}</table>`;
   else if(XM.chNum(it))h+=`<div class="xpvc xpvn">${ch.map((c,k)=>`<span class="${teach&&it.ans===k+1?'xa':''}">${'①②③④⑤'[k]}</span>`).join('')}</div>`;
   else h+=`<div class="xpvc${ch.every(c=>XM.plain(c).length<=12)?' short':''}">${ch.map((c,k)=>`<span class="${teach&&it.ans===k+1?'xa':''}">${'①②③④⑤'[k]} ${XM.rHtml(c)}</span>`).join('')}</div>`;
-  return h},
+  h+=IM();return h},
  ptsH(v){return`<span class="xpts">[${XM.fmt(+v||0)}점]</span>`},
  /* 점수가 줄을 넘기면(혼자 다음 줄로 가면) 그 줄 오른쪽 끝으로 */
  ptsFix(root){if(!root)return;for(const e of root.querySelectorAll('.xpts')){e.classList.remove('xr');const p=e.parentElement;if(!p)continue;const r=e.getBoundingClientRect(),rg=document.createRange();const prev=e.previousSibling;if(!prev)continue;rg.setStart(p,0);rg.setEndBefore(e);const R=[...rg.getClientRects()].filter(x=>x.width>0);const last=R[R.length-1];if(last&&r.top>last.top+2)e.classList.add('xr')}},
  boxPv(b,teach){return`<div class="xpvb">${b.title?`<div class="xpvbt">&lt; ${esc(b.title)} &gt;</div>`:''}${b.lines.map((l,k)=>`<p class="${teach&&b.marks[k]?'xa':''}">${XM.rHtml(l)}</p>`).join('')}</div>`},
- imgPv(it){const I=it.imgs||[];if(!I.length)return'';return`<div class="xpvi">${I.map((m,k)=>`<figure style="width:${I.length>1?Math.floor(96/I.length):(m.pct||70)}%"><img src="${XIMG[m.id]?.url||''}" alt="">${I.length>1?`<figcaption>${esc(m.cap||`(${'가나다라'[k]})`)}</figcaption>`:''}</figure>`).join('')}</div>`},
+ imgPv(it){const I=it.imgs||[];if(!I.length)return'';return`<div class="xpvi" style="justify-content:${{L:'flex-start',R:'flex-end'}[it.imgAl]||'center'}">${I.map((m,k)=>`<figure style="width:${I.length>1?Math.floor(96/I.length):(m.pct||70)}%"><img src="${XIMG[m.id]?.url||''}" alt="">${I.length>1?`<figcaption>${esc(m.cap||`(${'가나다라'[k]})`)}</figcaption>`:''}</figure>`).join('')}</div>`},
  tblPv(it){const R=XM.tsv(it.tbl);if(!R.length)return'';const C=Math.max(...R.map(r=>r.length));return`<table class="xpvt">${R.map((r,i)=>`<tr${i?'':' class="xh"'}>${[...r,...Array(C-r.length).fill('')].map(c=>`<td>${XM.rHtml(c)}</td>`).join('')}</tr>`).join('')}</table>`},
  /* ---------- 수식 창 ---------- */
  mlState:0,
