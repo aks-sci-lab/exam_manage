@@ -4338,9 +4338,12 @@ const XB={
   let saEl=null;if(SA.length){out.push(saEl=XB.pvar(ctx,S.satitle?XB.strip(S.satitle.cloneNode(true)):XB.para(S.num,'서술형',ctx),{keep:true}));
    SA.forEach((it,k)=>{const E=XB.saItem(it,k+1,SA.length,S,ctx);ctx.groups.push({lab:'서술형 '+(k+1),els:E,sa:true,id:it.id});for(const e of E)out.push(e)})}
   /* v44.7: 자동 배치(문항이 단·쪽에서 잘리지 않게) — brk: 이 문항 앞에서 다음 단으로, sh: 문항 뒤 빈 줄 높이 %, gr: 문항 뒤 여백 더하기 */
-  const LY=o.lay;if(LY){const fs=ctx.groups.find(g=>g.sa);for(const g of ctx.groups){const E=g.els.filter(e=>e&&e.localName==='p');if(!E.length)continue;
+  const LY=o.lay;if(LY){const fs=ctx.groups.find(g=>g.sa),GG=ctx.groups;for(const g of GG){const E=g.els.filter(e=>e&&e.localName==='p');if(!E.length)continue;
    if(LY.brk?.has(g.id)){const f=g===fs&&saEl?saEl:E[0];f.setAttribute('columnBreak','1')}
-   const t=E[E.length-1],sh=LY.sh?.get(g.id),gr=LY.gr?.get(g.id);if((sh||gr)&&!XB.desc(t,'t').some(x=>x.textContent.trim())&&!XB.desc(t,'tbl').length&&!XB.desc(t,'pic').length)XB.pvar(ctx,t,{hang:null,ls:sh,nx:gr})}}
+   const t=E[E.length-1],nb=LY.brk?.has(GG[GG.indexOf(g)+1]?.id),sh=LY.sh?.get(g.id),gr=LY.gr?.get(g.id);
+   /* 단 끝 문항의 꼬리 빈 줄은 다음 쪽으로 넘쳐 빈 쪽을 만들 수 있어 뺌 */
+   if(nb&&E.length>1&&!XB.desc(t,'t').some(x=>x.textContent.trim())&&!XB.desc(t,'tbl').length&&!XB.desc(t,'pic').length&&t.getAttribute('columnBreak')!=='1'){const k=out.indexOf(t);if(k>=0){out.splice(k,1);g.els=g.els.filter(e=>e!==t);continue}}
+   if((sh||gr)&&!XB.desc(t,'t').some(x=>x.textContent.trim())&&!XB.desc(t,'tbl').length&&!XB.desc(t,'pic').length)XB.pvar(ctx,t,{hang:null,ls:sh,nx:gr})}}
   /* 꼬리: 성취기준 표 다시 만들기(학생용은 기본으로 뺌) */
   const keepStd=o.teacher||o.stdStu;
   for(const i of A.tail){const p=P[i],k=A.L[i].kind;if(k==='stdtitle'||k==='stdtbl'){if(!keepStd)continue;if(k==='stdtbl'){out.push(XB.stdTable(p,X,ctx));continue}XB.pvar(ctx,p,{keep:true})}out.push(p)}
@@ -5254,7 +5257,7 @@ const XM={
  tplSet(on){try{localStorage.setItem('xedTpl',on?'1':'0')}catch{}XM.body();XM.foc();if(on&&XC.form&&!XFORM)XM.formLoad().then(ok=>ok&&XM.pv());else XM.pv()},
  zoomGet(){try{return localStorage.getItem('xedZoom')||'fit'}catch{return'fit'}},
  zoomSet(z){try{localStorage.setItem('xedZoom',z)}catch{}const e=$('#xzsel');if(e)e.value=z;const fl=$('#xtflow'),y=fl?.getBoundingClientRect().top;XM.tpLay();if(fl&&y!=null){const E=$('#exam');if(E)E.scrollTop+=fl.getBoundingClientRect().top-y}},
- statOpts(){if(!XC.form)return'';const on=XM.tplOn(),z=XM.zoomGet();return`${on?`<span class="xzm"><button class="btn ghost sm" onclick="XM.zoomStep(-1)" title="축소 (Ctrl+마우스 휠)">−</button><select class="xsto" id="xzsel" onchange="XM.zoomSet(this.value)" title="화면 확대·축소 (Ctrl+마우스 휠)">${[['fit','쪽 폭에 맞춤'],...XM.ZST.map(v=>[String(v),Math.round(v*100)+'%'])].map(([v,t])=>`<option value="${v}"${v===z?' selected':''}>${t}</option>`).join('')}</select><button class="btn ghost sm" onclick="XM.zoomStep(1)" title="확대 (Ctrl+마우스 휠)">+</button></span>`:''}`},
+ statOpts(){if(!XC.form)return'';const on=XM.tplOn(),z=XM.zoomGet();return`${on&&XM.layOn()?`<button class="btn ghost sm" id="xordb" onclick="XM.ordGo()" title="여백이 가장 적게 남도록, 같은 성취기준에 든 문항끼리만 순서를 바꿔 봅니다(바꾸기 전에 물어봄)">🔀 순서 다듬기</button>${XM._ordUndo?'<button class="btn ghost sm" onclick="XM.ordUndo()">↩ 순서 되돌리기</button>':''}`:''}${on?`<span class="xzm"><button class="btn ghost sm" onclick="XM.zoomStep(-1)" title="축소 (Ctrl+마우스 휠)">−</button><select class="xsto" id="xzsel" onchange="XM.zoomSet(this.value)" title="화면 확대·축소 (Ctrl+마우스 휠)">${[['fit','쪽 폭에 맞춤'],...XM.ZST.map(v=>[String(v),Math.round(v*100)+'%'])].map(([v,t])=>`<option value="${v}"${v===z?' selected':''}>${t}</option>`).join('')}</select><button class="btn ghost sm" onclick="XM.zoomStep(1)" title="확대 (Ctrl+마우스 휠)">+</button></span>`:''}`},
  deskHtml(it){const tp=XM.tplOn()&&!!XC.form;
   if(!tp)return`<div class="xdesk" id="xdesk">${XM.docHtml(it)}</div>`;
   const w=!XFORM?`학교 양식을 열면 시험지 모양 그대로 편집합니다. <button class="btn ghost sm" onclick="XM.formLoad().then(ok=>ok&&XM.pv())">📄 양식 열기</button>`:RH.off()?`한글 엔진을 꺼 두어 양식 모양으로 그리지 못합니다. <button class="btn ghost sm" onclick="XC.opt.rhwp=true;XM.save();XM.pv()">한글 엔진 켜기</button>`:XC.opt?.fpv===false?`미리보기가 '간단히 보기'라 양식 모양으로 그리지 못합니다. <button class="btn ghost sm" onclick="XC.opt.fpv=true;XM.save();XM.pv()">양식 그대로 보기</button>`:'⏳ 학교 양식 쪽을 그리는 중… (처음 한 번은 한글 엔진 약 10MB를 받습니다)';
@@ -5411,12 +5414,70 @@ const XM={
  layOn(){return XC.opt?.relay!==false},
  async layRun(teacher=true,r0){let lay={brk:new Set(),sh:new Map(),gr:new Map(),tr:new Set()};let r=r0||await XM.build1(teacher);let d=await RH.open(r),S=RH.spots(d,r);if(!XM.layOn())return{r,d,S,lay:null};
   const key=JSON.stringify([teacher,XC.items,XC.opt,XC.form?.at]);const C=XM._layC?.[key];if(C){lay=C;r=await XM.build1(teacher,lay);d=await RH.open(r);return{r,d,S:RH.spots(d,r),lay}}
-  /* 고친 문항 앞쪽 결정은 그대로 이어 씀(앞 문항 자리는 안 바뀜) → 다시 그리는 횟수 줄임 */
-  const sig=XC.items.map(i=>i.id+JSON.stringify(i)),P0=XM._layP?.[teacher?1:0];if(P0&&P0.opt===JSON.stringify([XC.opt,XC.form?.at])){const ord=r.groups.map(g=>g.id);let k=0;while(k<ord.length){const i=sig.findIndex(x=>x.startsWith(ord[k]));if(i<0||P0.sig[i]!==sig[i]||sig.length!==P0.sig.length)break;k++}
-   const keep=new Set(ord.slice(0,k));if(k>0){for(const id of P0.lay.brk)if(keep.has(id))lay.brk.add(id);for(const[id,v]of P0.lay.sh)if(keep.has(id))lay.sh.set(id,v);for(const id of P0.lay.tr)if(keep.has(id))lay.tr.add(id);if(lay.brk.size||lay.sh.size){r=await XM.build1(teacher,lay);d=await RH.open(r);S=RH.spots(d,r)}}}
-  for(let n=0;n<14&&XM.layStep(r,S,lay);n++){r=await XM.build1(teacher,lay);d=await RH.open(r);S=RH.spots(d,r)}
-  if(XM.layGrow(r,S,lay)){r=await XM.build1(teacher,lay);d=await RH.open(r);S=RH.spots(d,r)}
-  XM._layC={[key]:lay};(XM._layP=XM._layP||{})[teacher?1:0]={lay,sig,opt:JSON.stringify([XC.opt,XC.form?.at])};return{r,d,S,lay}},
+  /* v44.7 여백 최소 배치: ① 문항마다 단 맨 위에서 시작하게 그려 높이를 재고 ② 문항 순서는 그대로, 단 나눔을 전체에서 한 번에 고름(단 수 최소 → 남는 여백 최소) ③ 단 안 간격을 고르게 나눔 ④ 그려 보고 어긋나면 바로잡음. 예전 방식(앞에서부터 차례로)과 견줘 단이 적고 여백이 적은 쪽을 씀 */
+  const r00=r,fix=async L=>{let rr=await XM.build1(teacher,L),dd=await RH.open(rr),SS=RH.spots(dd,rr);for(let n=0;n<14&&XM.layStep(rr,SS,L);n++){rr=await XM.build1(teacher,L);dd=await RH.open(rr);SS=RH.spots(dd,rr)}return{r:rr,d:dd,S:SS,lay:L,sc:XM.layScore(rr,SS)}};
+  let B=null,pc=0;try{const ids=r00.groups.map(g=>g.id);if(ids.length>1){const Sx=S;const r1=await XM.build1(teacher,{brk:new Set(ids.slice(1)),sh:new Map(),gr:new Map()}),d1=await RH.open(r1),S1=RH.spots(d1,r1),M=XM.layMeasure(r00,Sx,r1,S1);
+   if(M){await XM.layGmin(teacher,M,ids);const P=XM.layDP(M,ids);if(P){pc=P.cols;B=await fix(XM.layFromPlan(M,ids,P))}}}}catch(e){console.warn('layPlan',e)}
+  let A=null;if(!B||B.sc.cols>pc){try{let L={brk:new Set(),sh:new Map(),gr:new Map(),tr:new Set()};r=r00;d=await RH.open(r);S=RH.spots(d,r);for(let n=0;n<14&&XM.layStep(r,S,L);n++){r=await XM.build1(teacher,L);d=await RH.open(r);S=RH.spots(d,r)}if(XM.layGrow(r,S,L)){r=await XM.build1(teacher,L);d=await RH.open(r);S=RH.spots(d,r)}A={r,d,S,lay:L,sc:XM.layScore(r,S)}}catch(e){console.warn('greedy',e)}}
+  const W=!A?B:!B?A:(B.sc.cols<A.sc.cols||B.sc.cols===A.sc.cols&&B.sc.white<A.sc.white)?B:A;if(W){({r,lay}=W);d=await RH.open(r);S=RH.spots(d,r)}
+  XM._layC={[key]:lay};return{r,d,S,lay}},
+ /* 재기: 문항 높이(id별)·단 크기·보통 간격 */
+ layMeasure(r,S,r1,S1){const G=r1.groups,geo=XM.layGeo(S1),pos=[],H={};
+  for(const g of G){const P=S1.res.get(g);if(!P)return null;pos.push(P[0]);H[g.id]=P.reduce((a,x)=>a+x.y1-x.y0,0)}
+  /* 문항 뒤 빈 줄(서술형 답 칸 등)까지 넣은 실제 높이: 원래 그림에서 다음 문항 시작까지(같은 단일 때) − 보통 간격 */
+  const G0=r.groups,gs=[];for(let i=0;i+1<G0.length;i++){const a=S.res.get(G0[i]),b=S.res.get(G0[i+1]);if(!a||!b)continue;const x=a[a.length-1],y=b[0];if(a.length===1&&x.pg===y.pg&&x.c===y.c&&y.y0>x.y1)gs.push([G0[i].id,y.y0-x.y1])}
+  const gv=gs.map(x=>x[1]).sort((a,b)=>a-b),gMed=gv.length?gv[gv.length>>1]:20;const ex={};for(const[id,gp]of gs)ex[id]=Math.max(0,gp-gMed);
+  const lh=gMed;for(const g of G){if(ex[g.id]!=null)H[g.id]+=ex[g.id];else{const E=g.els.filter(e=>e&&e.localName==='p');let t=0;for(let q=E.length-2;q>=0;q--){if(XB.desc(E[q],'t').some(x=>x.textContent.trim())||XB.desc(E[q],'tbl').length||XB.desc(E[q],'pic').length)break;t++}H[g.id]+=t*lh}}
+  const tops=new Map();G.forEach((g,i)=>{const x=pos[i],k=x.pg+':'+x.c;if(!tops.has(k))tops.set(k,{y:x.y0,i})});
+  const saI=G.findIndex(g=>g.sa),ty=[...tops.values()].filter(t=>t.i!==0&&t.i!==saI).map(t=>t.y),Tb=ty.length?Math.min(...ty):null,tH=saI>0&&Tb!=null?Math.max(0,pos[saI].y0-Tb):0;
+  const nc=Math.max(1,...pos.map(x=>x.c+1)),NP=S1.info.length,cache=new Map();
+  const capOf=k=>{if(cache.has(k))return cache.get(k);const pg=pos[0].pg+Math.floor((pos[0].c+k)/nc),c=(pos[0].c+k)%nc,p=Math.min(pg,NP-1);const t=k===0?pos[0].y0:(tops.get(pg+':'+c)?.y??(pg===pos[0].pg?pos[0].y0:Tb??pos[0].y0));const v=Math.max(40,geo.cb(p)-t-2);cache.set(k,v);return v};
+  const g0=gMed;return{H,tH,sa:new Set(G.filter(g=>g.sa).map(g=>g.id)),capOf,nc,g0,gmin:g0*0.85,gmax:g0+48,tol:Math.min(10,g0*0.3)}},
+ /* 빈 줄을 가장 줄였을 때의 실제 간격을 그려서 잼 */
+ async layGmin(teacher,M,ids){const ck=XC.form?.at+'|'+teacher;if(XM._gmin?.[ck]){M.gmin=Math.min(M.g0,XM._gmin[ck]);return}try{const sh=new Map(ids.map(id=>[id,30])),r=await XM.build1(teacher,{brk:new Set(),sh,gr:new Map()}),d=await RH.open(r),S=RH.spots(d,r),v=[];for(let i=0;i+1<r.groups.length;i++){const a=S.res.get(r.groups[i]),b=S.res.get(r.groups[i+1]);if(!a||!b||a.length>1||r.groups[i].sa)continue;const x=a[0],y=b[0];if(x.pg===y.pg&&x.c===y.c&&y.y0>x.y1)v.push(y.y0-x.y1)}v.sort((a,b)=>a-b);if(v.length){M.gmin=Math.min(M.g0,v[v.length>>1]+1);(XM._gmin=XM._gmin||{})[ck]=M.gmin}}catch(e){console.warn(e)}},
+ /* 순서(id 배열)가 정해졌을 때 단 나눔을 전체에서 고름: 비용 = 단 수×큰 수 + 남는 여백² (마지막 단 제외) */
+ layDP(M,ids){const n=ids.length,BIG=1e9,K=n+8,{g0,gmin}=M;let fs=ids.findIndex(id=>M.sa.has(id));const H=ids.map((id,i)=>M.H[id]+(i===fs?M.tH:0));
+  const f=Array.from({length:n+1},()=>new Float64Array(K+2).fill(Infinity)),nx=Array.from({length:n+1},()=>new Int32Array(K+2));for(let k=0;k<=K+1;k++)f[n][k]=0;
+  for(let i=n-1;i>=0;i--)for(let k=K;k>=0;k--){const cap=M.capOf(k);let sh=0;
+   for(let j=i+1;j<=n;j++){sh+=H[j-1];const m=j-i-1;if(sh+m*gmin>cap+M.tol&&j>i+1)break;const span=j===i+1&&sh>cap?Math.ceil(sh/cap):1;if(k+span>K+1)break;
+    const left=cap-sh-m*g0;const c=j===n?0:left>=0?Math.max(0,left-m*48)**2:left*left*0.3;const t=BIG*span+c+f[j][k+span];if(t<f[i][k]){f[i][k]=t;nx[i][k]=j*100+span}}}
+  if(!isFinite(f[0][0]))return null;const plan=[];let i=0,k=0,cols=0;while(i<n){const v=nx[i][k],j=Math.floor(v/100),sp=v%100;plan.push({i,j,k,cap:M.capOf(k),sh:H.slice(i,j).reduce((a,b)=>a+b,0)});cols+=sp;i=j;k+=sp}
+  return{cost:f[0][0],cols,plan,white:f[0][0]-BIG*cols}},
+ layFromPlan(M,ids,P){const lay={brk:new Set(),sh:new Map(),gr:new Map(),tr:new Set()},{g0,gmin,gmax}=M,n=ids.length;
+  for(const c of P.plan){if(c.i>0)lay.brk.add(ids[c.i]);const m=c.j-c.i-1;if(m>0&&c.j<n){const gap=Math.min(gmax,Math.max(gmin,(c.cap-c.sh)/m));for(let q=c.i;q<c.j-1;q++){if(gap<g0-1)lay.sh.set(ids[q],Math.max(30,Math.round(gap/g0*100)));else if(gap>g0+1)lay.gr.set(ids[q],Math.round((gap-g0)*75))}}}
+  return lay},
+ layPlan(r,S,r1,S1){const M=XM.layMeasure(r,S,r1,S1);if(!M)return null;const ids=r1.groups.map(g=>g.id),P=XM.layDP(M,ids);return P?XM.layFromPlan(M,ids,P):null},
+ /* 같은 성취기준 안에서만 문항 순서를 바꿔 여백을 더 줄일 수 있는지 찾음(객관식끼리·서술형끼리) */
+ async ordFind(){if(!XFORM||RH.off())return null;if(!RH.m)await RH.load();const r=await XM.build1(true),d=await RH.open(r),S=RH.spots(d,r),ids=r.groups.map(g=>g.id);if(ids.length<3)return null;
+  const r1=await XM.build1(true,{brk:new Set(ids.slice(1)),sh:new Map(),gr:new Map()}),d1=await RH.open(r1),S1=RH.spots(d1,r1),M=XM.layMeasure(r,S,r1,S1);if(!M)return null;
+  const key=id=>{const it=XM.it(id);const st=[...(it?.std||[])].sort();return st.length?it.kind+'|'+JSON.stringify(st):'#'+id};
+  const base=XM.layDP(M,ids);if(!base)return null;let best={ids:[...ids],P:base};const slots=new Map();ids.forEach((id,i)=>{const k=key(id);if(!slots.has(k))slots.set(k,[]);slots.get(k).push(i)});
+  const groups=[...slots.values()].filter(a=>a.length>1);if(!groups.length)return{base,best,M,ids,none:true};
+  /* 담금질: 같은 묶음 안 두 자리 바꾸기 */
+  /* 같은 결과가 나오게 씨앗 고정 난수, 네 번 다시 시작해 서로 다른 후보 여럿을 모음 */
+  let sd=12345;const rnd=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const sc=p=>p.cost,C=new Map();
+  for(let rs=0;rs<4;rs++){let cur={ids:[...ids],P:base},T=Math.max(1,base.white||1)*0.5,bR={ids:[...ids],P:base};
+   for(let it=0;it<2500;it++){const g=groups[(rnd()*groups.length)|0],a=g[(rnd()*g.length)|0],b=g[(rnd()*g.length)|0];if(a===b)continue;const nx=[...cur.ids];[nx[a],nx[b]]=[nx[b],nx[a]];const P=XM.layDP(M,nx);if(!P)continue;
+    const dlt=sc(P)-sc(cur.P);if(dlt<0||rnd()<Math.exp(-dlt/T)){cur={ids:nx,P};if(sc(P)<sc(bR.P))bR={ids:nx,P}}T*=0.998}
+   if(bR.ids.join()!==ids.join())C.set(bR.ids.join(),bR);if(sc(bR.P)<sc(best.P))best=bR}
+  const cands=[...C.values()].sort((a,b)=>sc(a.P)-sc(b.P)).slice(0,3);
+  return{base,best,cands,M,ids}},
+ async ordGo(){const b=$('#xordb');if(b){b.disabled=true;b.textContent='⏳ 찾는 중…'}try{const R=await XM.ordFind();if(!R){alert('양식 모양으로 그릴 수 없어 순서 다듬기를 하지 못했습니다.');return}
+   if(R.none){alert('같은 성취기준에 든 문항이 둘 이상인 묶음이 없어 바꿀 수 있는 순서가 없습니다. 문항마다 성취기준을 넣어 주세요.');return}
+   if(!R.cands.length){alert('지금 순서가 이미 여백이 가장 적습니다(같은 성취기준 안에서 바꿔도 나아지지 않음).');return}
+   /* 어림 계산이 아니라 실제로 양식에 넣어 본 결과로 비교(후보 최대 세 개) */
+   const real=async()=>{XM._layC=null;const L=await XM.layRun(true);const sc=XM.layScore(L.r,L.S);return{cols:Math.ceil(sc.cols),white:sc.white,pages:L.d.pageCount()}};
+   const mk=ids=>{const pos=new Map(ids.map((id,i)=>[id,i])),si=XC.items.map((it,i)=>pos.has(it.id)?i:-1).filter(i=>i>=0).sort((a,b)=>R.ids.indexOf(XC.items[a].id)-R.ids.indexOf(XC.items[b].id));const nw=[...XC.items];si.forEach((x,k)=>{nw[x]=XM.it(ids[k])});return nw};
+   const old0=XC.items,A0=await real(),better=(a,b)=>a.pages<b.pages||a.pages===b.pages&&(a.cols<b.cols||a.cols===b.cols&&a.white<b.white*0.85-30);let win=null;
+   try{for(const c of R.cands){XC.items=mk(c.ids);const A1=await real();if(better(A1,win?win.A:A0))win={c,A:A1,nw:XC.items}}}finally{XC.items=old0;XM._layC=null}
+   if(!win){alert('지금 순서가 이미 여백이 가장 적습니다(같은 성취기준 안에서 바꿔도 실제로는 나아지지 않음).');return}
+   R.best=win.c;const nw=win.nw,A1=win.A,dc=A0.cols-A1.cols,dp=A0.pages-A1.pages;
+   const no=id=>{const it=XM.it(id);return it.kind==='mc'?XM.no(it)+'번':'서술형 '+XM.no(it)},mv=R.ids.map((id,i)=>R.best.ids[i]!==id?`${no(id)} 자리 ← ${no(R.best.ids[i])}`:'').filter(Boolean);
+   if(!confirm(`같은 성취기준 안에서만 순서를 바꾸면 ${dp>0?`시험지가 ${dp}쪽 줄고 `:''}${dc>0?`단이 ${dc}개 줄어듭니다`:'단 수는 같지만 남는 여백이 줄어듭니다'}.\n\n${mv.join('\n')}\n\n이렇게 바꿀까요? (번호·정답표·성취기준 표는 새 순서로 다시 매겨집니다. 바로 아래 '되돌리기'로 원래대로 돌릴 수 있습니다)`))return;
+   XM._ordUndo=XC.items.map(i=>i.id);XC.items=nw;XM._layC=null;XM.save();XM.render()}finally{const b2=$('#xordb');if(b2){b2.disabled=false;b2.textContent='🔀 순서 다듬기'}}},
+ ordUndo(){const U=XM._ordUndo;if(!U)return;const m=new Map(XC.items.map(i=>[i.id,i]));XC.items=U.map(id=>m.get(id)).filter(Boolean).concat(XC.items.filter(i=>!U.includes(i.id)));XM._ordUndo=null;XM._layC=null;XM.save();XM.render()},
+ layScore(r,S){const geo=XM.layGeo(S),cols=new Map();let split=0;for(const g of r.groups){const P=S.res.get(g)||[];if(P.length>1)split++;for(const x of P){const k=x.pg*10+x.c;cols.set(k,Math.max(cols.get(k)||0,x.y1))}}const ks=[...cols.keys()].sort((a,b)=>a-b);let w=0;ks.slice(0,-1).forEach(k=>{w+=Math.max(0,geo.cb(Math.floor(k/10))-cols.get(k))});return{cols:ks.length+split*0.5,white:w}},
  layGeo(S){const cb=p=>{const J=S.info[p];return J.footerArea?.y||(J.height-(J.marginBottom||0)-(J.marginFooter||0))},top=new Map();for(const P of S.res.values())for(const x of P){const k=x.pg+':'+x.c;top.set(k,Math.min(top.get(k)??1e9,x.y0))}return{cb,top}},
  layStep(r,S,lay){const G=r.groups,{cb,top}=XM.layGeo(S);
   for(let i=0;i<G.length;i++){const g=G[i],P=S.res.get(g);if(!P||P.length<2)continue;const f=P[0],h=P.reduce((a,x)=>a+(x.y1-x.y0),0),cap=cb(f.pg)-(top.get(f.pg+':'+f.c)??0);
