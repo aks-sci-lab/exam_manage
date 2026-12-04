@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>통합 평가 도우미</title>
-<meta name="evalai-ver" content="44.8">
+<meta name="evalai-ver" content="44.9">
 <!-- v24 보안: 외부 라이브러리는 무결성 값(integrity)이 맞을 때만 실행, CSP로 허용한 곳에만 연결 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://api.anthropic.com https://generativelanguage.googleapis.com https://*.apigw.ntruss.com https://*.apigw.fin-ntruss.com https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css" integrity="sha384-STKhRt1NV3HXjdmg+AShIj4xPalD60MD7yH6ukZ6j92lz4b5f/7O/FB+LFVBipAU" crossorigin="anonymous">
@@ -678,7 +678,7 @@ body.spc #autoPanel{margin-top:6px}
    <button onclick="xlsx()">📊 엑셀 저장 <small>학급별 점수표·문항별 상세</small></button>
    <button onclick="csv()">📄 CSV 저장</button>
    <button onclick="tsv()">📋 점수표 복사 <small>한글·시트에 붙여넣기</small></button>
-   <button onclick="stuReport()">🧾 학생별 채점 근거표 <small>학생 확인·이의신청용(인쇄)</small></button>
+   <button onclick="stuReport()">🧾 학생별 채점 근거표 <small>학생 확인·이의신청용(인쇄)</small></button><button onclick="go(dedBook,null,'📕 감점자 확인집')">📕 감점자 확인집 <small>감점 학생만 · 반·문항 단추 · 스캔 자리 그림</small></button>
    <button onclick="SR.xlsx()">📝 세특 초안 엑셀 <small>자기 보고서 정리·세특 초안</small></button></div></details>
   <button class="btn ghost" id="srb0" onclick="SR.open()" title="학생이 낸 활동 자기 보고서를 받아 채점 근거로 보고, 채점 결과와 함께 세특 초안을 만듭니다">📝 자기 보고서·세특</button>
   <button class="btn ghost" id="setb" onclick="setOpen()">⚙ 설정</button>
@@ -2506,6 +2506,46 @@ function stuReport(){const D=S.pages.map((p,i)=>[p,i]).filter(([p])=>!p.skip&&in
  const html=`<!doctype html><html lang="ko"><meta charset="utf-8"><title>채점 근거표 ${esc(S.cur||'전체')}</title><style>body{font:15px/1.6 'Malgun Gothic',sans-serif;color:#111;max-width:900px;margin:20px auto;padding:0 16px}h1{font-size:22px}section{page-break-after:always;border-top:3px solid #111;padding-top:8px;margin-top:20px}h2{display:flex;gap:10px;align-items:baseline;font-size:19px}h2 span{margin-left:auto}h2 small{color:#666;font-weight:400;font-size:13px}.q{border:1px solid #ccc;border-radius:8px;padding:8px 10px;margin:8px 0}.qh{display:flex;justify-content:space-between;font-size:16px}.ans{background:#f6f6f6;border-radius:6px;padding:6px 8px;margin:4px 0}small{color:#666}table{border-collapse:collapse;width:100%;margin-top:4px}td{border-top:1px solid #ddd;padding:3px 6px;vertical-align:top}td:nth-child(1){width:28px}td:nth-child(2){width:96px;white-space:nowrap}td:nth-child(3){width:70px;white-space:nowrap}.why{margin-top:4px}.tn{margin-top:4px;color:#0b5}.ap{page-break-before:always}@media print{body{margin:0}}</style>
 <h1>서술형 채점 근거표 <small>${esc(S.cur||'전체 학급')} · ${new Date().toLocaleDateString('ko-KR')}</small></h1><p>각 문항은 채점 기준의 득점 요소(①②③…)별로, 수행평가는 루브릭 평가 요소별 수준으로 판정했습니다. ✔ 인정 = 요소 점수 모두, ◐ 부분 인정 = 일부, ✘ 불인정 = 0점. 채점 기준은 맨 뒤에 있습니다.</p>${body}<div class="ap"><h1>채점 기준</h1>${appx}</div></html>`;
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=`채점근거표_${(S.cur||'전체').replace(/[\\/:*?"<>|]/g,'_')}.html`;a.click();msg('학생별 채점 근거표를 저장했습니다. 브라우저로 열어 인쇄(PDF 저장)하세요.')}
+/* v44.9 📕 감점자 확인집: 점수가 깎인 학생만 한 HTML 파일에 — 위쪽 반·문항(활동) 단추와 학번·이름·사유 검색, 학생 카드마다 문항별 점수·총점과
+   감점 요소(사유·학생 글 인용) + 스캔에서 그 자리를 잘라 빨간 상자를 그린 그림(📍 감점 위치를 찾은 요소만). 교사 검수·학생 확인(인쇄)용, 밖으로 보내지 않음 */
+async function dedCut(r,m,lb){const im=await load(r.crop),H=r.parts||[im.height],gap=r.gap||0,k=Math.min(m.part||0,H.length-1),y0=H.slice(0,k).reduce((a,x)=>a+x+gap,0),h=H[k],W=im.width;
+ const bx=m.x*W,by=y0+m.y*h,bw=m.w*W,bh=m.h*h,pad=Math.max(40,bh*.8),top=Math.max(y0,by-pad),bot=Math.min(y0+h,by+bh+pad),sc=Math.min(1,860/W),c=document.createElement('canvas');
+ c.width=Math.round(W*sc);c.height=Math.max(1,Math.round((bot-top)*sc));const g=c.getContext('2d');g.drawImage(im,0,top,W,bot-top,0,0,c.width,c.height);
+ g.lineWidth=Math.max(3,4*sc);g.strokeStyle='#e11d48';g.fillStyle='rgba(225,29,72,.10)';const rx=bx*sc,ry=(by-top)*sc;g.fillRect(rx,ry,bw*sc,bh*sc);g.strokeRect(rx,ry,bw*sc,bh*sc);
+ if(lb){g.font=`bold ${Math.round(15*Math.max(sc,.8))}px sans-serif`;const tw=g.measureText(lb).width+10,ly=Math.max(0,ry-22);g.fillStyle='#e11d48';g.fillRect(rx,ly,tw,21);g.fillStyle='#fff';g.fillText(lb,rx+5,ly+16)}
+ const u=c.toDataURL('image/jpeg',.82);c.width=0;return u}
+function dedList(p){const O=[];for(const q of S.qs){const r=p.res[q.id];if(!r)continue;const L=DED.L(r);
+  if(L.length)for(const e of L)O.push({q,r,e,pt:DED.pt(e)});
+  else if(r.score!==''&&r.score!=null&&+r.score<+q.pts&&!r.elems?.length)O.push({q,r,e:null,pt:Math.round((q.pts-r.score)*100)/100})}return O}
+async function dedBook(){const D=S.pages.map((p,i)=>[p,i]).filter(([p])=>!p.skip).map(([p,i])=>[p,i,dedList(p)]).filter(x=>x[2].length);if(!D.length)return alert('점수가 깎인 학생이 없습니다(채점을 먼저 하세요).');
+ let need=0;for(const[p]of D)for(const q of S.qs)if(DED.need(p.res[q.id]))need++;
+ if(need&&confirm(`스캔에서 감점 자리를 아직 찾지 않은 답안이 ${need}건 있습니다. 먼저 찾을까요?\n(이미지 AI ${need}회 · [취소]하면 그 요소는 그림 없이 사유·인용만 넣습니다)`))await DED.all(D.flatMap(([p,i])=>S.qs.map(q=>[i,q])));
+ const tp=S.qs.reduce((a,q)=>a+q.pts,0),C=[...new Set(D.map(([p])=>clsOf(p)))],Q=S.qs.map(q=>q.id);let n=0,ni=0;
+ const cards=[];for(const[p,i,L]of D){msg(`📕 감점자 확인집 만드는 중… ${++n}/${D.length}명`);const tot=Math.round(total(p)*100)/100,who=p.stu?`${p.stu.id||''} ${p.stu.name||''}`.trim():`${clsOf(p)} #${stuNo(i)}`;
+  const items=[];for(const{q,r,e,pt}of L){ni++;let im='';const m=e&&(r.marks||[]).find(x=>x.k=='ded'&&x.e===e.no);if(m&&r.crop)try{im=await dedCut(r,m,`${e.no} −${pt}`)}catch(er){console.warn('dedCut',er)}
+   items.push(`<div class="it" data-q="${esc(q.id)}"><div class="ih"><b>${esc(q.id)}번 ${e?esc(e.no):''}</b>${e?.lv?` <span class="lv">${esc(e.lv)} 수준</span>`:''} <span class="pt">−${pt}점</span>${e?` <small>${e.got}/${e.max}점</small>`:` <small>${r.score}/${q.pts}점</small>`}</div>
+    <div class="why">${esc(e?e.why||'':String(r.comment||'').replace(/ \(같은 답안 결과 재사용\)$/,''))}</div>${e?.q?`<div class="qt">학생 글: “${esc(e.q)}”</div>`:''}${im?`<img src="${im}" alt="감점 자리">`:e?'<div class="nl">스캔 자리 없음(답을 쓰지 않았거나 자리를 찾지 못함)</div>':''}${r.tnote?`<div class="tn">교사 의견: ${esc(r.tnote)}</div>`:''}</div>`)}
+  const txt=[who,clsOf(p),...L.map(x=>`${x.e?.why||x.r.comment||''} ${x.e?.q||''}`)].join(' ');
+  cards.push(`<section class="card" data-c="${esc(clsOf(p))}" data-q="${esc(JSON.stringify([...new Set(L.map(x=>x.q.id))]))}" data-t="${esc(txt.toLowerCase())}"><h2><span>${esc(who)}</span><small>${esc(clsOf(p))}${p.stu?'':' (명렬 미대조)'}</small><span class="tt">총점 ${tot} / ${tp}</span></h2>
+   <div class="sc">${S.qs.map(q=>{const v=p.res[q.id]?.score;return`<span class="${v!==''&&v!=null&&+v<q.pts?'dn':''}">${esc(q.id)}번 ${v===''||v==null?'-':v}/${q.pts}</span>`}).join('')}${pfOn()&&PF.absNote(p)?`<span class="ab">📭 ${esc(PF.absNote(p))}</span>`:''}</div>${items.join('')}</section>`)}
+ const B=(k,L)=>`<div class="g"><b>${k==='c'?'반':'문항'}</b><button class="on" data-${k}="">전체</button>${L.map(v=>`<button data-${k}="${esc(v)}">${esc(v)}${k==='q'?'번':''}</button>`).join('')}</div>`;
+ const html=`<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>감점자 확인집 ${esc(S.cur||'전체')}</title><style>
+body{font:15px/1.55 'Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:#111;background:#f4f5f7;margin:0}main{max-width:900px;margin:0 auto;padding:0 12px 40px}
+.bar{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #ddd;padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}.g{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.g b{font-size:13px;color:#555;margin-right:2px}
+.bar button{border:1px solid #ccc;background:#fff;border-radius:16px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer}.bar button.on{background:#1e3a8a;border-color:#1e3a8a;color:#fff}.bar input{flex:1;min-width:160px;padding:5px 9px;border:1px solid #ccc;border-radius:8px;font:inherit}#cnt{font-size:13px;color:#555}
+h1{font-size:21px;margin:14px 0 4px}.card{background:#fff;border:1px solid #ddd;border-radius:10px;padding:10px 12px;margin:10px 0;break-inside:avoid}h2{display:flex;gap:8px;align-items:baseline;font-size:18px;margin:0 0 4px}h2 small{color:#666;font-weight:400;font-size:13px}h2 .tt{margin-left:auto;font-size:15px}
+.sc{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}.sc span{font-size:13px;background:#eef2ff;border-radius:6px;padding:1px 7px}.sc .dn{background:#ffe4e6;color:#9f1239;font-weight:700}.sc .ab{background:#fef3c7}
+.it{border-top:1px dashed #ddd;padding:6px 0}.ih .pt{color:#e11d48;font-weight:700}.ih small,.lv{color:#666;font-size:13px}.why{margin:2px 0}.qt{background:#f6f6f6;border-radius:6px;padding:3px 8px;font-size:14px}.it img{display:block;max-width:100%;border:1px solid #ddd;border-radius:6px;margin-top:5px}.nl{font-size:13px;color:#888}.tn{color:#047857;font-size:14px}
+.it.hide,.card.hide{display:none}@media print{.bar{display:none}body{background:#fff}.card{border:none;border-top:2px solid #111;border-radius:0;page-break-inside:avoid}}</style>
+<div class="bar">${C.length>1?B('c',C):''}${Q.length>1?B('q',Q):''}<input id="s" placeholder="학번·이름·감점 사유 검색"><span id="cnt"></span><button onclick="print()">🖨 인쇄</button></div>
+<main><h1>감점자 확인집 <small style="font-size:14px;color:#666">${esc(S.cur||'전체 학급')} · ${new Date().toLocaleDateString('ko-KR')} · 학생 ${D.length}명 · 감점 ${ni}건</small></h1>
+<p style="font-size:13px;color:#555">점수가 깎인 학생만 모았습니다. 빨간 상자는 스캔에서 감점 근거가 된 자리입니다. 학생 손글씨가 들어 있으니 공개된 곳에 올리지 마세요.</p>${cards.join('')}</main>
+<script>let fc='',fq='';const $$=s=>[...document.querySelectorAll(s)];function ap(){const t=document.getElementById('s').value.trim().toLowerCase();let n=0;
+for(const c of $$('.card')){const qs=JSON.parse(c.dataset.q),ok=(!fc||c.dataset.c===fc)&&(!fq||qs.includes(fq))&&(!t||c.dataset.t.includes(t));c.classList.toggle('hide',!ok);if(ok)n++;for(const i of c.querySelectorAll('.it'))i.classList.toggle('hide',!!fq&&i.dataset.q!==fq)}
+document.getElementById('cnt').textContent=n+'명';}
+for(const b of $$('.bar button[data-c],.bar button[data-q]'))b.onclick=()=>{const k=b.dataset.c!=null?'c':'q';$$('.bar button[data-'+k+']').forEach(x=>x.classList.toggle('on',x===b));if(k=='c')fc=b.dataset.c;else fq=b.dataset.q;ap()};
+document.getElementById('s').oninput=ap;ap();<\/script></html>`;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=`감점자확인집_${(S.cur||'전체').replace(/[\\/:*?"<>|]/g,'_')}.html`;a.click();msg(`📕 감점자 확인집을 저장했습니다(학생 ${D.length}명 · 감점 ${ni}건). 브라우저로 열어 반·문항 단추로 골라 보고 인쇄할 수 있습니다.`)}
 /* 행별 채점기준: 접어 두고, 한 행에서 펼치면 같은 문항의 모든 행이 펼쳐짐(이 브라우저에 기억) */
 let CRO=(()=>{try{return JSON.parse(localStorage.crOpen||'{}')||{}}catch{return{}}})();
 function crTog(d,id){const v=d.open;if(!!CRO[id]===v)return;CRO[id]=v;try{localStorage.crOpen=JSON.stringify(CRO)}catch{}document.querySelectorAll('#list details.cr').forEach(x=>{if(x.dataset.q===id&&x.open!==v)x.open=v})}
@@ -3273,7 +3313,7 @@ var PF={
    const W=[unc?`<span class="iu" title="확실하지 않은 글자 — 스캔에 노란 상자로 표시">❓ 글자 ${unc}</span>`:'',amb?`<span class="ia" title="수준 판단이 애매 — 스캔에 빨간 상자로 표시">⚠ 애매 ${amb}</span>`:'',ab?`<span class="ib">📭 ${esc(ab)}</span>`:'',nmw?`<span class="in">👤 이름 확인</span>`:'',err?`<span class="ie">오류 ${err}</span>`:''].filter(Boolean);
    return{h:W.length,html:`<tr onclick="PF.goStu(${i})" class="${W.length?'w':''}"><td>${esc(labN(i))}</td><td class="n">${Math.round(total(p)*100)/100}<small>/${tp}</small></td><td>${W.join(' ')||'<span class="okl">확인할 것 없음</span>'}</td></tr>`}});
   const nW=rows.filter(r=>r.h).length;
-  return`<div class="pfres"><div class="h"><b>학생 ${P.length}명</b>${nW?`<button class="btn grn sm" onclick="CK.open()" title="확인할 학생만 한 명씩 큰 창에서: 문제 자리 확대, Enter 맞음·다음">🔎 확인 창으로 ${nW}명 보기</button><small>또는 줄을 누르면 그 학생 카드</small><button class="lnk" onclick="PFONLY=!window.PFONLY;render()">${only?'모두 보기':'확인할 학생만'}</button>`:'<small>확인할 것이 없습니다</small>'}<span style="flex:1"></span><button class="btn ghost sm" onclick="stuReport()">🧾 채점 근거표</button><button class="btn ghost sm" onclick="xlsx()">📊 엑셀 저장</button></div>
+  return`<div class="pfres"><div class="h"><b>학생 ${P.length}명</b>${nW?`<button class="btn grn sm" onclick="CK.open()" title="확인할 학생만 한 명씩 큰 창에서: 문제 자리 확대, Enter 맞음·다음">🔎 확인 창으로 ${nW}명 보기</button><small>또는 줄을 누르면 그 학생 카드</small><button class="lnk" onclick="PFONLY=!window.PFONLY;render()">${only?'모두 보기':'확인할 학생만'}</button>`:'<small>확인할 것이 없습니다</small>'}<span style="flex:1"></span><button class="btn ghost sm" onclick="stuReport()">🧾 채점 근거표</button><button class="btn ghost sm" onclick="go(dedBook,null,'📕 감점자 확인집')" title="감점된 학생만 모아 한 HTML 파일로(반·문항 단추, 검색, 스캔 자리 그림, 인쇄)">📕 감점자 확인집</button><button class="btn ghost sm" onclick="xlsx()">📊 엑셀 저장</button></div>
   <table><thead><tr><th>학생</th><th>점수</th><th>확인할 것</th></tr></thead><tbody>${rows.filter(r=>!only||r.h).map(r=>r.html).join('')}</tbody></table></div>`},
  /* v42.2 학생 한 명의 확인할 것(결과표와 같은 기준) */
  flags(p){if(!p||p.skip)return[];const R=S.qs.map(q=>p.res[q.id]).filter(Boolean),F=[];if(R.some(r=>hasT(r)&&!r.tok&&PF.uncT(r.text)))F.push('unc');if(R.some(r=>r.amb&&!r.checked))F.push('amb');if(R.some(r=>r.err))F.push('err');if(NM.has()&&(!p.stu||p.stu.conf<.6&&!p.stu.man))F.push('nm');return F},
