@@ -46,7 +46,7 @@ function findCli(n){const env=process.env[n.toUpperCase()+'_CMD'];if(env&&(fs.ex
   try{const o=execSync('where '+n,{windowsHide:true,stdio:['ignore','pipe','ignore'],timeout:1500}).toString().split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const pick=o.find(x=>/\.exe$/i.test(x))||o.find(x=>/\.cmd$/i.test(x))||o[0];if(pick)return pick}catch{}
   return null}
  return has(n)?n:(fs.existsSync(path.join(os.homedir(),'.local','bin',n))?path.join(os.homedir(),'.local','bin',n):null)}
-const VER='29';let CLIP={},HAS={},HAST=0;
+const VER='30';let CLIP={},HAS={},HAST=0;
 const recheck=(force)=>{if(force||Date.now()-HAST>(KINDS.some(k=>HAS[k])?60000:15000)){/* v23: 못 찾았을 때도 15초는 기억(where·reg 조회가 프로그램을 잠깐 멈추게 해서 다른 요청이 늦어졌음) */CLIP={};HAS={};for(const k of KINDS){CLIP[k]=findCli(k);HAS[k]=!!CLIP[k]}HAST=Date.now()}};recheck(true);/* 중계를 켠 뒤 CLI를 설치해도 알아챔 */
 const models=()=>{recheck();return[...(HAS.claude?['claude-cli/sonnet','claude-cli/opus','claude-cli/haiku']:[]),...(HAS.gemini?['gemini-cli/gemini-2.5-pro','gemini-cli/gemini-2.5-flash']:[]),...(HAS.codex?['codex-cli/default']:[]),...(HAS.agy?['agy-cli/default',...agyModels()]:[])]};
 /* v28: Antigravity CLI 모델 목록 — 'agy models' 출력에서 모델 이름(gemini-…·claude-… 등)만 골라 10분 기억. 못 읽으면 기본 모델만 */
@@ -225,7 +225,7 @@ const UPD_REPO=process.env.EVALAI_REPO||'aks-sci-lab/exam_manage',UPD_BRANCH='ma
 const CACHE=path.join(D,'app-cache.html'),CMAN=path.join(D,'app-cache.manifest.json');let UPD={exeNew:'',notes:'',checked:false,latestApp:'',latestExe:'',zipSha:'',url:'',step:'',msg:'',at:0};
 /* v21: 업데이트 서명 확인 — app/version.json에 desktop/sign.js로 붙인 ed25519 서명(app/version.json.sig)이 아래 공개 키와 맞고,
    받은 app/index.html의 SHA-256이 version.json의 sha256과 같을 때만 씀. 서명 열쇠(개인 키)는 저장소에 없음 → GitHub 계정·저장소만 털려서는 가짜 업데이트를 못 넣음 */
-const UPD_PUB=crypto.createPublicKey({key:Buffer.from('MCowBQYDK2VwAyEAH/OAP26MuSCdlZEwM23HCPeKTec0M7PUZ9A48Y+sVmA=','base64'),format:'der',type:'spki'});
+const UPD_PUB=crypto.createPublicKey({key:Buffer.from('MCowBQYDK2VwAyEAGvGnrHPmYXDyLCSsDj2kdRcI031nli4Ss11I0PS5y4M=','base64'),format:'der',type:'spki'});
 const sigOk=(txt,sig)=>{try{return !!txt&&!!sig&&crypto.verify(null,Buffer.from(txt,'utf8'),UPD_PUB,Buffer.from(String(sig).trim(),'base64'))}catch{return false}};
 const sha=t=>crypto.createHash('sha256').update(Buffer.from(t,'utf8')).digest('hex');
 const EXE_OK=u=>/^https:\/\/github\.com\/aks-sci-lab\/exam_manage\//.test(u);
